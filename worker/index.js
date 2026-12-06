@@ -18,6 +18,10 @@ const HOST_TTL = 30 * 24 * 3600 * 1000;     // the host stays logged in for 30 d
 const START_DELAY = 1500;                   // ms head start so every player is loaded at 0:00
 const EMPTY_PAUSE = 90 * 1000;              // pause the room if nobody is connected for this long
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const QUEUE_MAX = 200;                      // songs waiting in the room
+const QUEUE_PER_LISTENER = 10;              // the host has no per-person limit
+const PL_MAX = 40;                          // host playlists
+const PL_SONGS = 150;                       // songs per playlist
 
 // --------------------------------------------------------------------------
 // Worker entry
@@ -61,6 +65,12 @@ function fromB64u(s) {
 
 function clip(s, n) { s = String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 function cleanName(s) { return clip(String(s || '').replace(/[<>]/g, ''), 24); }
+function cleanListName(s) { return clip(String(s || '').replace(/[<>]/g, ''), 40); }
+function songOf(x) { return { id: x.id, title: x.title, channel: x.channel, duration: x.duration || 0 }; }
+function shuffled(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
 
 function decodeEntities(s) {
   return String(s || '')
@@ -107,6 +117,10 @@ export class PartyRoom extends DurableObject {
     ctx.blockConcurrencyWhile(async () => {
       this.s = (await ctx.storage.get('state')) || { now: null, status: 'idle', startedAt: 0, pausedAt: 0, queue: [], history: [], seq: 0 };
       this.cfg = (await ctx.storage.get('cfg')) || { period: 'daily', epoch: 1 };
+      // the host's playlists: an index plus one storage key per list
+      const meta = (await ctx.storage.get('plmeta')) || { seq: 0, order: [] };
+      const got = meta.order.length ? await ctx.storage.get(meta.order.map(pid => 'pl:' + pid)) : new Map();
+      this.pl = { seq: meta.seq, lists: meta.order.map(pid => got.get('pl:' + pid)).filter(Boolean) };
     });
     // Heartbeats are answered without waking the room
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"type":"hb"}', '{"type":"hb"}'));
@@ -320,6 +334,7 @@ export class PartyRoom extends DurableObject {
     } else {
       server.serializeAttachment({ cid: p.cid, role: p.r, name: '' });
       this.broadcast();
+      if (p.r === 'h') this.sendLists(server);
       await this.schedule();
     }
     return new Response(null, { status: 101, webSocket: client });
@@ -334,6 +349,7 @@ export class PartyRoom extends DurableObject {
 
     if (m.type === 'ping') { ws.send(JSON.stringify({ type: 'pong', t: m.t, s: Date.now() })); return; }
     if (this.flooding(a.cid)) return;
+    if (m.type.startsWith('pl_')) return a.role === 'h' ? this.playlist(ws, a, m) : undefined;
 
     const s = this.s;
     switch (m.type) {
@@ -350,12 +366,15 @@ export class PartyRoom extends DurableObject {
         if (m.v === 1 || m.v === -1) item.votes[a.cid] = m.v; else delete item.votes[a.cid];
         break;
       }
-      case 'remove': {
-        const item = s.queue.find(q => q.uid === m.uid);
-        if (!item || (item.byCid !== a.cid && a.role !== 'h')) return;
+      case 'remove': {                       // host only
+        if (a.role !== 'h' || !s.queue.some(q => q.uid === m.uid)) return;
         s.queue = s.queue.filter(q => q.uid !== m.uid);
         break;
       }
+      case 'clear':                          // host only
+        if (a.role !== 'h' || !s.queue.length) return;
+        s.queue = [];
+        break;
       case 'play':
         if (s.status === 'paused' && s.now) { s.startedAt = Date.now() - s.pausedAt * 1000; s.status = 'playing'; }
         else if (s.status === 'idle') this.advance();
@@ -456,13 +475,14 @@ export class PartyRoom extends DurableObject {
       by: item.by, byCid: item.byCid, at: at === undefined ? Date.now() : at, votes: {} };
   }
 
-  advance() {
+  // play the next song: the top of the queue, or a given one
+  advance(uid) {
     const s = this.s;
     if (s.now) {
       s.history.unshift({ id: s.now.id, title: s.now.title, channel: s.now.channel, duration: s.now.duration, by: s.now.by, byCid: s.now.byCid });
       s.history = s.history.slice(0, 20);
     }
-    const next = this.sorted()[0];
+    const next = (uid && s.queue.find(q => q.uid === uid)) || this.sorted()[0];
     if (next) {
       s.queue = s.queue.filter(q => q.uid !== next.uid);
       s.now = { id: next.id, title: next.title, channel: next.channel, duration: next.duration, by: next.by, byCid: next.byCid, unplayable: {} };
@@ -486,8 +506,10 @@ export class PartyRoom extends DurableObject {
       await this.commit();
       return this.tell(ws, "It's already queued, so you upvoted it instead.", 'ok');
     }
-    if (s.queue.length >= 60) return this.tell(ws, 'The queue is full for now.');
-    if (s.queue.filter(q => q.byCid === a.cid).length >= 10) return this.tell(ws, 'You have 10 songs queued. Let some play first.');
+    if (s.queue.length >= QUEUE_MAX) return this.tell(ws, 'The queue is full for now.');
+    if (a.role !== 'h' && s.queue.filter(q => q.byCid === a.cid).length >= QUEUE_PER_LISTENER) {
+      return this.tell(ws, 'You have ' + QUEUE_PER_LISTENER + ' songs queued. Let some play first.');
+    }
 
     const meta = await this.lookup(id).catch(() => ({ error: "Couldn't reach YouTube. Try again." }));
     if (meta.error) return this.tell(ws, meta.error);
@@ -500,8 +522,136 @@ export class PartyRoom extends DurableObject {
     this.tell(ws, 'Queued: ' + item.title, 'ok');
   }
 
-  tell(ws, text, kind) {
-    try { ws.send(JSON.stringify({ type: 'msg', text, kind: kind || 'error' })); } catch (e) { /* closed */ }
+  tell(ws, text, kind, to) {
+    try { ws.send(JSON.stringify({ type: 'msg', text, kind: kind || 'error', to })); } catch (e) { /* closed */ }
+  }
+
+  // ---- playlists (host only) ----------------------------------------------
+  hostSockets() { return this.ctx.getWebSockets().filter(w => (w.deserializeAttachment() || {}).role === 'h'); }
+
+  summary() {
+    return this.pl.lists.map(l => ({ pid: l.pid, name: l.name, count: l.songs.length,
+      duration: l.songs.reduce((n, x) => n + (x.duration || 0), 0) }));
+  }
+
+  sendLists(ws) {
+    try { ws.send(JSON.stringify({ type: 'playlists', lists: this.summary() })); } catch (e) { /* closed */ }
+  }
+
+  // save a changed list (or the removal of one) and show every host tab the result
+  async plSaved(list, removedPid, openFor) {
+    await this.ctx.storage.put({ plmeta: { seq: this.pl.seq, order: this.pl.lists.map(l => l.pid) }, ...(list ? { ['pl:' + list.pid]: list } : {}) });
+    if (removedPid) await this.ctx.storage.delete('pl:' + removedPid);
+    const lists = JSON.stringify({ type: 'playlists', lists: this.summary() });
+    for (const w of this.hostSockets()) {
+      try {
+        w.send(lists);
+        if (list) w.send(JSON.stringify({ type: 'playlist', list, open: w === openFor }));
+      } catch (e) { /* closed */ }
+    }
+  }
+
+  newList(name, songs) {
+    const pid = 'p' + (++this.pl.seq);
+    const list = { pid, name: cleanListName(name) || 'Playlist ' + this.pl.seq, songs: songs || [] };
+    this.pl.lists.unshift(list);
+    return list;
+  }
+
+  async playlist(ws, a, m) {
+    const P = this.pl, s = this.s;
+    const list = P.lists.find(l => l.pid === m.pid);
+    const say = (text, kind) => this.tell(ws, text, kind, 'pl');
+    switch (m.type) {
+      case 'pl_get':
+        if (list) ws.send(JSON.stringify({ type: 'playlist', list }));
+        else this.sendLists(ws);
+        return;
+      case 'pl_create': {
+        if (P.lists.length >= PL_MAX) return say('You have ' + PL_MAX + ' playlists. Delete one first.');
+        return this.plSaved(this.newList(m.name), null, ws);
+      }
+      case 'pl_save_queue': {
+        if (P.lists.length >= PL_MAX) return say('You have ' + PL_MAX + ' playlists. Delete one first.');
+        const seen = new Set();
+        const songs = [s.now, ...this.sorted()].filter(x => x && !seen.has(x.id) && seen.add(x.id)).slice(0, PL_SONGS).map(songOf);
+        if (!songs.length) return say('Nothing is playing or queued yet.');
+        const when = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' });
+        await this.plSaved(this.newList(m.name || 'Room, ' + when, songs), null, ws);
+        return say('Saved ' + songs.length + (songs.length === 1 ? ' song.' : ' songs.'), 'ok');
+      }
+      case 'pl_rename': {
+        const name = cleanListName(m.name);
+        if (!list || !name || name === list.name) return;
+        list.name = name;
+        return this.plSaved(list);
+      }
+      case 'pl_delete':
+        if (!list) return;
+        P.lists = P.lists.filter(l => l !== list);
+        return this.plSaved(null, list.pid);
+      case 'pl_add':
+      case 'pl_add_current': {
+        if (!list) return;
+        if (list.songs.length >= PL_SONGS) return say('This playlist is full (' + PL_SONGS + ' songs).');
+        let song;
+        if (m.type === 'pl_add_current') {
+          if (!s.now) return say('Nothing is playing.');
+          song = songOf(s.now);
+        } else {
+          const id = parseVideoId(m.input);
+          if (!id) return say('Paste a YouTube link, or search for a song.');
+          if (list.songs.some(x => x.id === id)) return say("It's already in this playlist.");
+          const meta = await this.lookup(id).catch(() => ({ error: "Couldn't reach YouTube. Try again." }));
+          if (meta.error) return say(meta.error);
+          song = { id, title: clip(meta.title, 140), channel: clip(meta.channel, 80), duration: meta.duration || 0 };
+        }
+        if (list.songs.some(x => x.id === song.id)) return say("It's already in this playlist.");
+        if (!P.lists.includes(list)) return;          // deleted meanwhile
+        list.songs.push(song);
+        await this.plSaved(list);
+        return say('Added: ' + song.title, 'ok');
+      }
+      case 'pl_remove':
+        if (!list || !list.songs.some(x => x.id === m.id)) return;
+        list.songs = list.songs.filter(x => x.id !== m.id);
+        return this.plSaved(list);
+      case 'pl_move': {
+        if (!list) return;
+        const i = list.songs.findIndex(x => x.id === m.id), j = i + (m.d > 0 ? 1 : -1);
+        if (i < 0 || j < 0 || j >= list.songs.length) return;
+        [list.songs[i], list.songs[j]] = [list.songs[j], list.songs[i]];
+        return this.plSaved(list);
+      }
+      case 'pl_play': {
+        if (!list || !list.songs.length) return;
+        const by = a.name || 'Host';
+        let songs = m.mode === 'shuffle' ? shuffled(list.songs.slice()) : list.songs.slice();
+        if (m.mode === 'queue') {
+          // add to the end, skipping songs that are already playing or queued
+          const have = new Set(s.queue.map(q => q.id));
+          if (s.now) have.add(s.now.id);
+          songs = songs.filter(x => !have.has(x.id));
+          const take = songs.slice(0, Math.max(0, QUEUE_MAX - s.queue.length));
+          if (!take.length) return say(songs.length ? 'The queue is full for now.' : 'Everything on it is already queued.');
+          const t = Date.now();
+          take.forEach((x, i) => s.queue.push(this.toQueue({ ...x, by, byCid: a.cid }, t + i)));
+          if (!s.now) this.advance();
+          await this.commit();
+          return say('Queued ' + take.length + ' of ' + list.songs.length + ' songs from ' + list.name + '.', 'ok');
+        }
+        // play now: the first song starts straight away, the rest go ahead of what was queued
+        const ids = new Set(songs.map(x => x.id));
+        s.queue = s.queue.filter(q => !ids.has(q.id));
+        songs = songs.slice(0, Math.max(1, QUEUE_MAX - s.queue.length));
+        const base = Math.min(Date.now(), ...s.queue.map(q => q.at)) - songs.length - 1;
+        const items = songs.map((x, i) => this.toQueue({ ...x, by, byCid: a.cid }, base + i));
+        s.queue.push(...items);
+        this.advance(items[0].uid);
+        await this.commit();
+        return say('Playing ' + list.name + '.', 'ok');
+      }
+    }
   }
 
   async commit() {

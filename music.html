@@ -98,7 +98,13 @@
 
               <!-- 3. the room -->
               <div class="scr-view scr-player" data-view="player" hidden>
-                <div class="yt-box"><div id="yt-player"></div></div>
+                <div class="yt-wrap">
+                  <div class="yt-box">
+                    <div class="yt-bar"><span data-big-title>XOTIC</span><button type="button" data-big-close>Close ✕</button></div>
+                    <div id="yt-player"></div>
+                  </div>
+                  <button type="button" class="yt-full" data-full hidden aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v2.4H5.4V10H3zM14 3h7v7h-2.4V5.4H14zM3 14h2.4v4.6H10V21H3zM18.6 14H21v7h-7v-2.4h4.6z"/></svg></button>
+                </div>
                 <div class="scr-meta">
                   <p class="scr-song"><span data-song>Nothing playing</span></p>
                   <p class="scr-artist" data-artist>Add a song below</p>
@@ -181,9 +187,44 @@
       </div>
 
       <div class="panel queue-panel" data-panel="queue" hidden>
-        <div class="panel-head"><p class="eyebrow">Up next</p><span class="mono-caption" data-queue-count></span></div>
+        <div class="panel-head"><p class="eyebrow">Up next</p><span class="panel-head-side"><span class="mono-caption" data-queue-count></span><button type="button" class="linkish" data-clear hidden>Clear</button></span></div>
         <ol class="queue" data-queue></ol>
         <p class="panel-empty" data-queue-empty>Nothing queued. Add a song above.</p>
+      </div>
+
+      <div class="panel pl-panel" data-panel="playlists" hidden>
+        <div class="panel-head"><p class="eyebrow">Playlists</p><span class="mono-caption">Only you see these</span></div>
+
+        <div data-pl-home>
+          <form class="add-form" data-pl-new>
+            <input type="text" data-pl-new-name maxlength="40" placeholder="New playlist name" aria-label="New playlist name" autocomplete="off">
+            <button type="submit" class="btn btn-solid">Make</button>
+          </form>
+          <div class="pl-chips"><button type="button" class="chip" data-pl-save-queue>Save the queue as a playlist</button></div>
+          <ul class="pl-lists" data-pl-lists></ul>
+          <p class="panel-empty" data-pl-empty>No playlists yet. Make one, or save what's queued right now.</p>
+        </div>
+
+        <div class="pl-open" data-pl-open hidden>
+          <button type="button" class="linkish pl-back" data-pl-back>← All playlists</button>
+          <input class="pl-name" data-pl-name maxlength="40" aria-label="Playlist name (type to rename)" autocomplete="off">
+          <p class="mono-caption pl-info" data-pl-info></p>
+          <div class="pl-play">
+            <button type="button" class="btn btn-solid" data-pl-play="now">▶ Play now</button>
+            <button type="button" class="btn" data-pl-play="shuffle">Shuffle</button>
+            <button type="button" class="btn" data-pl-play="queue">Add to queue</button>
+          </div>
+          <form class="add-form" data-pl-add>
+            <input type="text" data-pl-add-input placeholder="Search, or paste a YouTube link" aria-label="Add to this playlist: search or paste a YouTube link" autocomplete="off" enterkeyhint="search">
+            <button type="submit" class="btn btn-solid">Go</button>
+          </form>
+          <div class="pl-chips"><button type="button" class="chip" data-pl-add-current>+ Add what's playing</button></div>
+          <p class="add-msg" data-pl-msg role="status"></p>
+          <ul class="results" data-pl-results></ul>
+          <ol class="queue pl-songs" data-pl-songs></ol>
+          <p class="panel-empty" data-pl-songs-empty>Empty for now. Search above, or add what's playing.</p>
+          <p class="panel-fine pl-fine">Play now starts the first song straight away and puts the rest ahead of the queue. <button type="button" class="linkish pl-delete" data-pl-delete>Delete this playlist</button></p>
+        </div>
       </div>
 
       <div class="panel room-panel" data-panel="room" hidden>
