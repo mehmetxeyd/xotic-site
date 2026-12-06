@@ -84,7 +84,7 @@
 @media print {
   @page { margin: 16mm 14mm; }
 
-  :root {
+  :root, :root[data-theme="dark"] {
     --bg: #fff;
     --text: #111;
     --text-dim: #444;

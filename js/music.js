@@ -13,6 +13,8 @@
   if (mini) document.documentElement.classList.add('mini');
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // iPhone and iPad keep volume on the side buttons: websites can't change it there
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   // ---- per-device storage (pass, name, volume) ----
   function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -87,11 +89,51 @@
   if (hashCode) codeIn.value = hashCode[1];
   nameIn.value = load('xotic-party-name') || '';
 
+  // ---- the diary: "How it works" before joining, then four tabs ----
+  var diary = $('[data-diary]'), tabList = $('[data-tabs]');
+  var tabs = $$('[role="tab"]', tabList), tabPanels = $$('[data-tabpanel]');
+  var activeTab = 'playing';
+  $('[data-date]').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+  function selectTab(name, focus) {
+    activeTab = name;
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    tabPanels.forEach(function (tp) { tp.hidden = tp.getAttribute('data-tabpanel') !== name; });
+    diary.setAttribute('data-tab', name);
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(t.getAttribute('data-tab')); });
+    t.addEventListener('keydown', function (e) {
+      var k = e.key, j = null;
+      if (k === 'ArrowDown' || k === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (k === 'ArrowUp' || k === 'ArrowLeft') j = (i + tabs.length - 1) % tabs.length;
+      else if (k === 'Home') j = 0;
+      else if (k === 'End') j = tabs.length - 1;
+      if (j === null) return;
+      e.preventDefault();
+      selectTab(tabs[j].getAttribute('data-tab'), true);
+    });
+  });
+
   function revealPanels(joined) {
     if (mini) return;
+    var host = !!(joined && session && session.role === 'h');
     panels.intro.hidden = joined;
-    ['add', 'queue', 'room', 'history'].forEach(function (k) { panels[k].hidden = !joined; });
-    panels.host.hidden = panels.playlists.hidden = !(joined && session && session.role === 'h');
+    tabList.hidden = !joined;
+    panels.host.hidden = !host;
+    diary.classList.toggle('is-host', host);
+    $('[data-pl-name]').readOnly = !host;
+    $('[data-pl-caption]').textContent = host ? 'Everyone can play these. Only you can change them.' : 'Made by the host';
+    if (joined) selectTab('playing');
+    else {
+      tabPanels.forEach(function (tp) { tp.hidden = true; });
+      diary.setAttribute('data-tab', 'intro');
+    }
   }
 
   // Windows of this site talk to each other, so the room never plays twice:
@@ -177,7 +219,7 @@
     connect();
     if (!away) loadYouTube(createPlayer);
     if (session.role === 'h') refreshCode();
-    if (!mini) popBtn.hidden = false;
+    if (fine && !mini) popBtn.hidden = false;
   }
 
   function leave(message) {
@@ -192,7 +234,6 @@
     save('xotic-party', null);
     revealPanels(false);
     popBtn.hidden = true;
-    howto.hidden = true;
     show('lock');
     lockMsg.textContent = message || '';
   }
@@ -259,6 +300,7 @@
         return;
       }
       addMsg(m.text, m.kind);
+      if (m.kind === 'ok' && activeTab !== 'playing') flash(m.text, 'ok', 2200);
       if (m.kind !== 'ok') flash(m.text);
       return;
     }
@@ -315,7 +357,7 @@
       // controls stay on, because its full-screen button is the way into the phone's picture-in-picture.
       playerVars: { controls: fine ? 0 : 1, disablekb: 1, playsinline: 1, rel: 0, fs: fine ? 0 : 1, iv_load_policy: 3, origin: location.origin },
       events: {
-        onReady: function () { ytReady = true; applyVolume(); pod.classList.add('is-live'); fullBtn.hidden = mini || !fine; sync(); },
+        onReady: function () { ytReady = true; applyVolume(); pod.classList.add('is-live'); fullBtn.hidden = mini; sync(); },
         onStateChange: function (e) {
           if (e.data === 0 && S && S.now && loadedId === S.now.id) send({ type: 'ended', id: S.now.id });
         },
@@ -528,7 +570,7 @@
       li.appendChild(b);
       ol.appendChild(li);
     });
-    panels.history.hidden = !S.history.length;
+    $('[data-history-empty]').hidden = S.history.length > 0;
   }
 
   // progress bar + times, always from the room's clock
@@ -662,6 +704,7 @@
       var li = el('li');
       li.appendChild(el('span', 'q-pos', String(i + 1)));
       songRow(x, x.channel + (x.duration ? ' · ' + fmt(x.duration) : '')).forEach(function (n) { li.appendChild(n); });
+      if (!isHost()) { ol.appendChild(li); return; }      // only the host changes playlists
       var side = el('div', 'q-side'), mv = el('div', 'q-move');
       [['▲', -1, 'Move up', i === 0], ['▼', 1, 'Move down', i === l.songs.length - 1]].forEach(function (d) {
         var b = el('button', '', d[0]);
@@ -805,7 +848,9 @@
       wheelDragged = true;
       wheel.classList.add('is-turning');
       try { wheel.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      if (ios) flash('On iPhone and iPad, use the side buttons for volume. Mute works here.', 'ok', 3200);
     }
+    if (ios) return;
     var a = angleOf(e), d = a - wheelAngle;
     if (d > 180) d -= 360;
     if (d < -180) d += 360;
@@ -865,35 +910,8 @@
     var left = Math.max(0, (window.screen && screen.availWidth ? screen.availWidth : 1280) - 380);
     return window.open('/music?mini=1', 'xotic-player', 'popup,width=344,height=660,left=' + left + ',top=90');
   }
-  // Phones and tablets can't float a web page, only a video: the steps for this device
-  var howto = $('[data-howto]');
-  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var android = /Android/i.test(navigator.userAgent);
-  function showHowto() {
-    howto.textContent = '';
-    var steps = [
-      'Tap the video, then tap ⛶ (full screen) in YouTube\'s player.',
-      ios ? 'Swipe up to your home screen, or tap the picture-in-picture button if you see it.' : 'Go to your home screen.',
-      'The video keeps playing in a small window you can move around. Tap it to come back here.'
-    ];
-    var ol = el('ol');
-    steps.forEach(function (t) { ol.appendChild(el('li', '', t)); });
-    howto.appendChild(ol);
-    howto.appendChild(el('p', '', ios
-      ? "If it doesn't float: Settings › General › Picture in Picture › Start PiP Automatically."
-      : android
-        ? "If it doesn't float: Android settings › Apps › Chrome › Picture-in-picture, and allow it."
-        : 'Your browser decides whether videos can float. Most phone browsers can.'));
-    howto.appendChild(el('p', '', 'The room keeps going while it floats. If a new song doesn\'t start in the small window, open this page again.'));
-  }
   popBtn.addEventListener('click', function () {
     if (!session) return;
-    if (!fine) {
-      if (howto.hidden) showHowto();
-      howto.hidden = !howto.hidden;
-      popBtn.setAttribute('aria-expanded', String(!howto.hidden));
-      return;
-    }
     var url = '/music?mini=1';
     function popup() {
       var w = openWindow();

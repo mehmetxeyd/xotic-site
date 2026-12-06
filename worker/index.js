@@ -114,6 +114,7 @@ export class PartyRoom extends DurableObject {
     this.flood = new Map();        // cid -> { n, t }  messages per window
     this.searchCache = new Map();  // query -> { t, results }
     this.lastSearch = new Map();   // cid -> time
+    this.plPlayAt = new Map();     // cid -> time a listener last started a playlist
     ctx.blockConcurrencyWhile(async () => {
       this.s = (await ctx.storage.get('state')) || { now: null, status: 'idle', startedAt: 0, pausedAt: 0, queue: [], history: [], seq: 0 };
       this.cfg = (await ctx.storage.get('cfg')) || { period: 'daily', epoch: 1 };
@@ -334,7 +335,7 @@ export class PartyRoom extends DurableObject {
     } else {
       server.serializeAttachment({ cid: p.cid, role: p.r, name: '' });
       this.broadcast();
-      if (p.r === 'h') this.sendLists(server);
+      this.sendLists(server);
       await this.schedule();
     }
     return new Response(null, { status: 101, webSocket: client });
@@ -349,7 +350,8 @@ export class PartyRoom extends DurableObject {
 
     if (m.type === 'ping') { ws.send(JSON.stringify({ type: 'pong', t: m.t, s: Date.now() })); return; }
     if (this.flooding(a.cid)) return;
-    if (m.type.startsWith('pl_')) return a.role === 'h' ? this.playlist(ws, a, m) : undefined;
+    // playlists: everyone can look at them and play them; only the host makes and changes them
+    if (m.type.startsWith('pl_')) return (a.role === 'h' || m.type === 'pl_get' || m.type === 'pl_play') ? this.playlist(ws, a, m) : undefined;
 
     const s = this.s;
     switch (m.type) {
@@ -526,8 +528,7 @@ export class PartyRoom extends DurableObject {
     try { ws.send(JSON.stringify({ type: 'msg', text, kind: kind || 'error', to })); } catch (e) { /* closed */ }
   }
 
-  // ---- playlists (host only) ----------------------------------------------
-  hostSockets() { return this.ctx.getWebSockets().filter(w => (w.deserializeAttachment() || {}).role === 'h'); }
+  // ---- playlists (the host edits, everyone can play) ------------------------
 
   summary() {
     return this.pl.lists.map(l => ({ pid: l.pid, name: l.name, count: l.songs.length,
@@ -543,7 +544,7 @@ export class PartyRoom extends DurableObject {
     await this.ctx.storage.put({ plmeta: { seq: this.pl.seq, order: this.pl.lists.map(l => l.pid) }, ...(list ? { ['pl:' + list.pid]: list } : {}) });
     if (removedPid) await this.ctx.storage.delete('pl:' + removedPid);
     const lists = JSON.stringify({ type: 'playlists', lists: this.summary() });
-    for (const w of this.hostSockets()) {
+    for (const w of this.ctx.getWebSockets()) {
       try {
         w.send(lists);
         if (list) w.send(JSON.stringify({ type: 'playlist', list, open: w === openFor }));
@@ -625,7 +626,12 @@ export class PartyRoom extends DurableObject {
       }
       case 'pl_play': {
         if (!list || !list.songs.length) return;
-        const by = a.name || 'Host';
+        if (a.role !== 'h') {
+          const last = this.plPlayAt.get(a.cid) || 0;
+          if (Date.now() - last < 10000) return say('Give it a moment.');
+          this.plPlayAt.set(a.cid, Date.now());
+        }
+        const by = a.name || (a.role === 'h' ? 'Host' : 'Someone');
         let songs = m.mode === 'shuffle' ? shuffled(list.songs.slice()) : list.songs.slice();
         if (m.mode === 'queue') {
           // add to the end, skipping songs that are already playing or queued
@@ -635,7 +641,7 @@ export class PartyRoom extends DurableObject {
           const take = songs.slice(0, Math.max(0, QUEUE_MAX - s.queue.length));
           if (!take.length) return say(songs.length ? 'The queue is full for now.' : 'Everything on it is already queued.');
           const t = Date.now();
-          take.forEach((x, i) => s.queue.push(this.toQueue({ ...x, by, byCid: a.cid }, t + i)));
+          take.forEach((x, i) => s.queue.push(this.toQueue({ ...x, by, byCid: 'pl' }, t + i)));
           if (!s.now) this.advance();
           await this.commit();
           return say('Queued ' + take.length + ' of ' + list.songs.length + ' songs from ' + list.name + '.', 'ok');
@@ -645,7 +651,7 @@ export class PartyRoom extends DurableObject {
         s.queue = s.queue.filter(q => !ids.has(q.id));
         songs = songs.slice(0, Math.max(1, QUEUE_MAX - s.queue.length));
         const base = Math.min(Date.now(), ...s.queue.map(q => q.at)) - songs.length - 1;
-        const items = songs.map((x, i) => this.toQueue({ ...x, by, byCid: a.cid }, base + i));
+        const items = songs.map((x, i) => this.toQueue({ ...x, by, byCid: 'pl' }, base + i));
         s.queue.push(...items);
         this.advance(items[0].uid);
         await this.commit();

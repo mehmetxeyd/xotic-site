@@ -17,7 +17,7 @@
 
 /* ---- The cabinet: a strip of film with a screen in it ---- */
 .cabinet {
-  --hole: #E9E3D5;
+  --hole: var(--page);
   position: relative;
   padding: 40px 18px;
   box-shadow: 0 40px 80px -40px rgba(40, 25, 10, 0.6);
@@ -145,7 +145,7 @@ kbd {
   font-weight: 600;
   font-size: 0.66rem;
   color: var(--text);
-  background: #F3EEE3;
+  background: var(--paper);
   border: 1.5px solid var(--text);
   border-bottom-width: 3.5px;
 }
@@ -221,7 +221,7 @@ kbd {
   left: 0;
   right: 0;
   height: 12px;
-  background: radial-gradient(7px 4.5px at 50% 50%, #E9E3D5 94%, transparent 100%) 0 0 / 28px 12px repeat-x;
+  background: radial-gradient(7px 4.5px at 50% 50%, var(--page) 94%, transparent 100%) 0 0 / 28px 12px repeat-x;
   opacity: 0.9;
 }
 .hayu-frames::before { top: 14px; }
