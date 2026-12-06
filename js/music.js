@@ -318,10 +318,14 @@
     if (m.type === 'state') {
       if (!S && bestRtt === Infinity) offset = m.serverTime - Date.now();
       var newSong = !S || !S.now || !m.now || S.now.id !== m.now.id;
+      var was = S;
       S = m;
       if (newSong) stuckHint = false;
       render();
       sync();
+      // someone changed shuffle or repeat: say so on everyone's screen
+      if (was && was.repeat !== S.repeat) flash(REPEAT_SAY[S.repeat] || 'Repeat off', 'ok', 1800);
+      else if (was && was.shuffle !== S.shuffle) flash(S.shuffle ? 'Shuffle on' : 'Shuffle off', 'ok', 1800);
     }
   }
 
@@ -435,6 +439,9 @@
     var st = player.getPlayerState(), cur = player.getCurrentTime() || 0;
     if (S.status === 'playing') {
       if (pos < 0) { if (st === 1) player.pauseVideo(); return; }     // starts in a moment
+      // the video ended here but the room still plays it (repeat one): back to the room's spot
+      var d = duration();
+      if (st === 0 && (!d || pos < d - 2)) { player.seekTo(pos, true); lastSeek = Date.now(); }
       if (st !== 1 && st !== 3) player.playVideo();
       if (st === 1 && Math.abs(cur - pos) > 0.7 && Date.now() - lastSeek > 1500) { player.seekTo(pos, true); lastSeek = Date.now(); }
       // autoplay blocked (iPhone): ask for one tap on the video itself
@@ -499,8 +506,43 @@
       setSong('Nothing playing');
       artistEl.textContent = 'Add a song below';
     }
+    renderModes();
     if (!mini) { renderQueue(); renderPeople(); renderHistory(); }
   }
+
+  // ---- shuffle and repeat (the whole room) ----
+  var shufBtn = $('[data-shuffle]'), repBtn = $('[data-repeat]');
+  var REPEAT_NEXT = { off: 'all', all: 'one', one: 'off' };
+  var REPEAT_LABEL = { off: 'Repeat', all: 'Repeat all', one: 'Repeat one' };
+  var REPEAT_SAY = { off: 'Repeat off', all: 'Repeat all: the queue goes round', one: 'Repeat one: this song again' };
+  function renderModes() {
+    var r = S.repeat || 'off', sh = !!S.shuffle;
+    shufBtn.classList.toggle('is-on', sh);
+    shufBtn.setAttribute('aria-pressed', String(sh));
+    $('[data-shuffle-label]').textContent = sh ? 'Shuffle on' : 'Shuffle';
+    repBtn.classList.toggle('is-on', r !== 'off');
+    repBtn.setAttribute('data-mode', r);
+    $('[data-repeat-label]').textContent = REPEAT_LABEL[r];
+    repBtn.setAttribute('aria-label', r === 'off' ? 'Repeat is off. Press to repeat the queue, for everyone'
+      : r === 'all' ? 'Repeating the queue. Press to repeat just this song, for everyone'
+      : 'Repeating this song. Press to turn repeat off, for everyone');
+    if (mini) return;
+    var lines = [];
+    if (r === 'one') lines.push('Repeat one: this song keeps playing until someone skips it.');
+    else if (r === 'all') lines.push('Repeat all: each song goes back to the end of the queue after it plays.');
+    if (sh && r !== 'one') lines.push('Shuffle: the next song is picked at random, but upvoted songs still go first.');
+    var qm = $('[data-queue-mode]');
+    qm.textContent = lines.join(' ');
+    qm.hidden = !lines.length;
+  }
+  shufBtn.addEventListener('click', function () {
+    if (!session || !S || current !== 'player') return;
+    send({ type: 'shuffle', v: !S.shuffle });
+  });
+  repBtn.addEventListener('click', function () {
+    if (!session || !S || current !== 'player') return;
+    send({ type: 'repeat', v: REPEAT_NEXT[S.repeat || 'off'] });
+  });
 
   function songRow(item, meta) {
     var img = el('img', 'thumb');

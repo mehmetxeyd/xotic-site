@@ -134,6 +134,16 @@
               <p class="scr-note" data-note role="status"></p>
             </div>
 
+            <!-- shuffle and repeat, for the whole room: each press moves to the next mode -->
+            <button type="button" class="pod-mode pod-shuffle" data-shuffle aria-pressed="false" aria-label="Shuffle, for everyone">
+              <span class="pm-key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.2c2.1 0 3.3 1 4.4 2.8l2.8 4.6c1.1 1.8 2.3 2.6 4.4 2.6H20M3 17h3.2c2.1 0 3.3-.9 4.3-2.4M13.5 9.4C14.5 7.9 15.7 7 17.8 7H20M17.5 4.2 20.3 7l-2.8 2.8M17.5 14.2l2.8 2.8-2.8 2.8"/></svg></span>
+              <span class="pm-label" data-shuffle-label>Shuffle</span>
+            </button>
+            <button type="button" class="pod-mode pod-repeat" data-repeat aria-label="Repeat, for everyone">
+              <span class="pm-key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5V10a3 3 0 0 1 3-3h12.5M16.7 4.2 19.5 7l-2.8 2.8M20 12.5V14a3 3 0 0 1-3 3H4.5M7.3 19.8 4.5 17l2.8-2.8"/></svg><b class="pm-one" aria-hidden="true">1</b></span>
+              <span class="pm-label" data-repeat-label>Repeat</span>
+            </button>
+
             <div class="pod-wheel" data-wheel>
               <button type="button" class="wh wh-top" data-act="mute" aria-label="Mute, just for you">MUTE</button>
               <button type="button" class="wh wh-left" data-act="prev" aria-label="Previous song or restart, for everyone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.2v14H5zM13 12l7-7v14zM6.8 12l7-7v14z"/></svg></button>
@@ -146,7 +156,7 @@
       </div>
       <div class="pod-tools">
         <button type="button" class="btn" data-popout hidden>Pop out ↗</button>
-        <p class="mono-caption pod-hint">Circle the wheel for volume. Mute and volume are just for you; play, pause, skip and the position bar move the whole room.</p>
+        <p class="mono-caption pod-hint">Circle the wheel for volume. Mute and volume are just for you; play, pause, skip, shuffle, repeat and the position bar move the whole room.</p>
       </div>
     </div>
 
@@ -189,6 +199,7 @@
             </div>
             <div class="panel queue-panel" data-panel="queue">
               <div class="panel-head"><p class="eyebrow">Up next</p><span class="panel-head-side"><span class="mono-caption" data-queue-count></span><button type="button" class="linkish" data-clear hidden>Clear</button></span></div>
+              <p class="queue-mode" data-queue-mode hidden></p>
               <ol class="queue" data-queue></ol>
               <p class="panel-empty" data-queue-empty>Nothing queued. Add a song above.</p>
             </div>

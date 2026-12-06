@@ -277,6 +277,52 @@
 .wh-center .mark { height: 30px; }
 .pod[data-locked] .wh, .pod[data-locked] .wh-center { opacity: 0.45; pointer-events: none; }
 
+/* ---- shuffle (left) and repeat (right): small keys on the body, beside the top of the wheel ---- */
+.pod-mode {
+  position: absolute; z-index: 2;
+  top: calc(var(--pad) + 318px + 11px);
+  width: 64px;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 0; border: 0; background: none;
+  color: rgba(237, 230, 214, 0.62);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s;
+}
+.pod-shuffle { left: calc(var(--pad) - 4px); }
+.pod-repeat { right: calc(var(--pad) - 4px); }
+.pm-key {
+  position: relative;
+  display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(165deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.08));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 220, 190, 0.16);
+  transition: transform 0.1s, box-shadow 0.2s;
+}
+.pm-key svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pm-one {
+  position: absolute; right: 3px; top: 3px;
+  width: 11px; height: 11px; border-radius: 50%;
+  display: none; place-items: center;
+  background: #E8A33D; color: #3A170A;
+  font: 700 7.5px/1 var(--font-mono);
+}
+.pm-label {
+  font-family: var(--font-mono); font-stretch: 125%; font-weight: 700;
+  font-size: 7.5px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+}
+.pod-mode:hover, .pod-mode:focus-visible { color: #EDE6D6; }
+.pod-mode:focus-visible { outline: none; }
+.pod-mode:focus-visible .pm-key { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 2px #E8A33D; }
+.pod-mode:active .pm-key { transform: scale(0.92); }
+/* on: amber, with a small lit dot like a key light */
+.pod-mode.is-on { color: #F2B65A; }
+.pod-mode.is-on .pm-key { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 220, 190, 0.16), 0 0 12px -2px rgba(232, 163, 61, 0.55); }
+.pod-repeat[data-mode="one"] .pm-one { display: grid; }
+.pod[data-locked] .pod-mode { opacity: 0.45; pointer-events: none; }
+.queue-mode { margin: -0.3rem 0 0.9rem; max-width: none; font-size: 0.92rem; color: var(--text-dim); font-style: italic; }
+.queue-mode[hidden] { display: none; }
+
 .pod-tools { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; margin-top: 0.4rem; max-width: 330px; text-align: center; }
 .pod-tools .btn[hidden] { display: none; }
 .pod-hint { margin: 0; max-width: 40ch; line-height: 1.6; }
