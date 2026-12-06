@@ -177,7 +177,7 @@
     connect();
     if (!away) loadYouTube(createPlayer);
     if (session.role === 'h') refreshCode();
-    if (fine && !mini) popBtn.hidden = false;
+    if (!mini) popBtn.hidden = false;
   }
 
   function leave(message) {
@@ -192,6 +192,7 @@
     save('xotic-party', null);
     revealPanels(false);
     popBtn.hidden = true;
+    howto.hidden = true;
     show('lock');
     lockMsg.textContent = message || '';
   }
@@ -310,9 +311,11 @@
       host: 'https://www.youtube-nocookie.com',
       width: 200,
       height: 200,
-      playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0, iv_load_policy: 3, origin: location.origin },
+      // Computers: no YouTube controls (the wheel runs the room). Phones and tablets: YouTube's
+      // controls stay on, because its full-screen button is the way into the phone's picture-in-picture.
+      playerVars: { controls: fine ? 0 : 1, disablekb: 1, playsinline: 1, rel: 0, fs: fine ? 0 : 1, iv_load_policy: 3, origin: location.origin },
       events: {
-        onReady: function () { ytReady = true; applyVolume(); pod.classList.add('is-live'); fullBtn.hidden = mini; sync(); },
+        onReady: function () { ytReady = true; applyVolume(); pod.classList.add('is-live'); fullBtn.hidden = mini || !fine; sync(); },
         onStateChange: function (e) {
           if (e.data === 0 && S && S.now && loadedId === S.now.id) send({ type: 'ended', id: S.now.id });
         },
@@ -862,8 +865,35 @@
     var left = Math.max(0, (window.screen && screen.availWidth ? screen.availWidth : 1280) - 380);
     return window.open('/music?mini=1', 'xotic-player', 'popup,width=344,height=660,left=' + left + ',top=90');
   }
+  // Phones and tablets can't float a web page, only a video: the steps for this device
+  var howto = $('[data-howto]');
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(navigator.userAgent);
+  function showHowto() {
+    howto.textContent = '';
+    var steps = [
+      'Tap the video, then tap ⛶ (full screen) in YouTube\'s player.',
+      ios ? 'Swipe up to your home screen, or tap the picture-in-picture button if you see it.' : 'Go to your home screen.',
+      'The video keeps playing in a small window you can move around. Tap it to come back here.'
+    ];
+    var ol = el('ol');
+    steps.forEach(function (t) { ol.appendChild(el('li', '', t)); });
+    howto.appendChild(ol);
+    howto.appendChild(el('p', '', ios
+      ? "If it doesn't float: Settings › General › Picture in Picture › Start PiP Automatically."
+      : android
+        ? "If it doesn't float: Android settings › Apps › Chrome › Picture-in-picture, and allow it."
+        : 'Your browser decides whether videos can float. Most phone browsers can.'));
+    howto.appendChild(el('p', '', 'The room keeps going while it floats. If a new song doesn\'t start in the small window, open this page again.'));
+  }
   popBtn.addEventListener('click', function () {
     if (!session) return;
+    if (!fine) {
+      if (howto.hidden) showHowto();
+      howto.hidden = !howto.hidden;
+      popBtn.setAttribute('aria-expanded', String(!howto.hidden));
+      return;
+    }
     var url = '/music?mini=1';
     function popup() {
       var w = openWindow();

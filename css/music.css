@@ -280,6 +280,15 @@
 .pod-tools { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; margin-top: 0.4rem; max-width: 330px; text-align: center; }
 .pod-tools .btn[hidden] { display: none; }
 .pod-hint { margin: 0; max-width: 40ch; line-height: 1.6; }
+.pod-howto {
+  width: 100%; max-width: 330px; text-align: left;
+  background: #F3EEE3; border: 1.5px solid var(--text); padding: 0.9rem 1rem 1rem;
+  font-size: 0.95rem; line-height: 1.45; color: var(--text);
+}
+.pod-howto[hidden] { display: none; }
+.pod-howto ol { margin: 0; padding-left: 1.2rem; }
+.pod-howto li + li { margin-top: 0.35rem; }
+.pod-howto p { margin: 0.7rem 0 0; max-width: none; font-size: 0.85rem; color: var(--text-dim); }
 
 /* ============================================
    PANELS
