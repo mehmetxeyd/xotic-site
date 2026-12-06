@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music, a listening party — XOTIC</title>
+<meta name="description" content="A listening room on xotic.dev: friends in different places hear the same song at the same second, queue songs and vote on what plays next.">
+<link rel="canonical" href="https://xotic.dev/music">
+<meta name="theme-color" content="#E9E3D5">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XOTIC">
+<meta property="og:title" content="Music, a listening party on XOTIC">
+<meta property="og:description" content="Same song, same second, wherever you are.">
+<meta property="og:url" content="https://xotic.dev/music">
+<meta property="og:image" content="https://xotic.dev/images/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/music.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<nav class="site-nav">
+  <a href="index.html" class="logo" aria-label="XOTIC home">
+    <svg class="mark" viewBox="8 6 84 88" aria-hidden="true">
+    <defs><mask id="xm"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><polygon points="14,10 40,10 86,90 60,90" fill="#000" stroke="#000" stroke-width="9"/></mask></defs>
+    <g mask="url(#xm)"><polygon class="mk-b mk-b1" points="60,10 70,10 24,90 14,90"/><polygon class="mk-b mk-b2" points="76,10 86,10 40,90 30,90"/></g>
+    <polygon class="mk-a" points="14,10 40,10 86,90 60,90"/>
+    <circle class="mk-dot" cx="50" cy="50" r="6.5"/>
+    </svg><span>OTIC</span>
+  </a>
+  <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="work.html">Work</a></li>
+    <li><a href="music.html">Music</a></li>
+    <li><a href="cv.html">CV</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+
+<header class="page-header music-header">
+  <div class="container">
+    <p class="eyebrow reveal">Listening party</p>
+    <div class="music-head-row">
+      <h1 class="page-title reveal">Music. <em>Same song, same second.</em></h1>
+      <p class="page-lede reveal">A room for friends in different cities. Everyone hears the same song at the same moment, anyone in the room can queue, and votes decide what plays next.</p>
+    </div>
+  </div>
+</header>
+
+<section class="party" aria-label="Listening party">
+  <div class="container party-grid">
+
+    <!-- THE PLAYER (not an iPod) -->
+    <div class="pod-col">
+      <div class="pod-stage" data-stage>
+        <div class="pod" data-pod>
+          <div class="pod-depth" aria-hidden="true"><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i></div>
+          <div class="pod-face">
+            <div class="pod-screen">
+              <div class="scr-top">
+                <span class="scr-state" data-state aria-hidden="true"></span>
+                <span class="scr-head" data-head>XOTIC</span>
+                <span class="scr-right"><span data-count></span><span class="scr-mute" data-mute-icon hidden aria-label="Muted">MUTE</span></span>
+              </div>
+
+              <!-- 1. enter the code -->
+              <form class="scr-view scr-lock" data-view="lock" data-join novalidate>
+                <p class="lock-title">Enter the room code</p>
+                <input class="lock-code" data-code inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-label="6-digit room code">
+                <input class="lock-name" data-name maxlength="24" placeholder="Your name (optional)" aria-label="Your name" autocomplete="nickname">
+                <button class="lock-go" type="submit">Join the room ▸</button>
+                <p class="lock-msg" data-lock-msg role="alert"></p>
+                <p class="lock-fine">Joining loads YouTube · <a href="privacy.html#music" target="_top">Privacy</a> · <button type="button" class="linkish" data-host-toggle>Host</button></p>
+                <div class="lock-host" data-host-box hidden>
+                  <input type="password" data-host-key placeholder="Host key" aria-label="Host key" autocomplete="current-password">
+                  <button type="button" data-host-login>Log in</button>
+                </div>
+              </form>
+
+              <!-- 2. welcome back (a tap is needed before sound can play) -->
+              <div class="scr-view scr-resume" data-view="resume" hidden>
+                <p class="lock-title">Welcome back<span data-resume-name></span></p>
+                <button class="lock-go" type="button" data-resume>▶ Listen in</button>
+                <button class="linkish" type="button" data-leave>Leave the room</button>
+              </div>
+
+              <!-- 3. the room -->
+              <div class="scr-view scr-player" data-view="player" hidden>
+                <div class="yt-box"><div id="yt-player"></div></div>
+                <div class="scr-meta">
+                  <p class="scr-song"><span data-song>Nothing playing</span></p>
+                  <p class="scr-artist" data-artist>Add a song below</p>
+                </div>
+                <div class="scr-progress">
+                  <span data-cur>0:00</span>
+                  <div class="scr-track" data-seek role="slider" tabindex="0" aria-label="Song position (moves it for everyone)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-fill></i><b data-knob></b></div>
+                  <span data-rem>-0:00</span>
+                </div>
+                <div class="scr-vol" data-vol hidden><span>Volume</span><div><i data-vol-fill></i></div></div>
+              </div>
+
+              <!-- 4. popped out -->
+              <div class="scr-view scr-away" data-view="away" hidden>
+                <p class="lock-title">Playing in the pop-out</p>
+                <button class="lock-go" type="button" data-bring-back>Bring it back</button>
+              </div>
+
+              <!-- 0. not switched on -->
+              <div class="scr-view scr-off" data-view="off" hidden>
+                <p class="lock-title">The room is closed</p>
+                <p class="lock-msg">The listening room isn't switched on yet. Check back soon.</p>
+              </div>
+
+              <p class="scr-note" data-note role="status"></p>
+            </div>
+
+            <div class="pod-wheel" data-wheel>
+              <button type="button" class="wh wh-top" data-act="mute" aria-label="Mute, just for you">MUTE</button>
+              <button type="button" class="wh wh-left" data-act="prev" aria-label="Previous song or restart, for everyone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.2v14H5zM13 12l7-7v14zM6.8 12l7-7v14z"/></svg></button>
+              <button type="button" class="wh wh-right" data-act="next" aria-label="Skip to the next song, for everyone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.8 5H19v14h-2.8zM11 12 4 5v14zM17.2 12 10 5v14z"/></svg></button>
+              <button type="button" class="wh wh-bottom" data-act="toggle" aria-label="Play or pause, for everyone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14l9-7zM14 5h2.6v14H14zM18.4 5H21v14h-2.6z"/></svg></button>
+              <button type="button" class="wh-center" data-act="toggle" aria-label="Play or pause, for everyone"><svg class="mark" viewBox="8 6 84 88" aria-hidden="true"><defs><mask id="xm-pod"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><polygon points="14,10 40,10 86,90 60,90" fill="#000" stroke="#000" stroke-width="9"/></mask></defs><g mask="url(#xm-pod)"><polygon class="mk-b mk-b1" points="60,10 70,10 24,90 14,90"/><polygon class="mk-b mk-b2" points="76,10 86,10 40,90 30,90"/></g><polygon class="mk-a" points="14,10 40,10 86,90 60,90"/><circle class="mk-dot" cx="50" cy="50" r="6.5"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pod-tools">
+        <button type="button" class="btn" data-popout hidden>Pop out ↗</button>
+        <p class="mono-caption pod-hint">Circle the wheel for volume. Mute and volume are just for you; play, pause, skip and the position bar move the whole room.</p>
+      </div>
+    </div>
+
+    <!-- PANELS -->
+    <div class="panel-col">
+      <div class="panel intro-panel" data-panel="intro">
+        <p class="eyebrow">How it works</p>
+        <ol class="steps">
+          <li><b>Get the code.</b> The room opens with a 6-digit code that changes every day. Ask me for today's.</li>
+          <li><b>Join on the player.</b> Everyone hears the same song at the same second, wherever they are.</li>
+          <li><b>Queue and vote.</b> First come, first served, unless the room votes a song up or down.</li>
+        </ol>
+        <p class="panel-fine">Keep the page open while you listen. On a phone, keep the screen on.</p>
+      </div>
+
+      <div class="panel host-panel" data-panel="host" hidden>
+        <p class="eyebrow">You're the host</p>
+        <p class="host-code" data-host-code>••• •••</p>
+        <p class="panel-fine" data-host-when></p>
+        <div class="host-actions">
+          <button type="button" class="btn" data-copy-code>Copy code</button>
+          <button type="button" class="btn" data-copy-link>Copy invite link</button>
+        </div>
+        <div class="host-period" role="group" aria-label="How often the code changes">
+          <button type="button" class="chip" data-period="daily">Daily</button>
+          <button type="button" class="chip" data-period="hourly">Hourly</button>
+          <button type="button" class="chip chip-warn" data-rotate>New code now</button>
+        </div>
+        <p class="panel-fine">"New code now" sends everyone out until they enter the new one.</p>
+      </div>
+
+      <div class="panel add-panel" data-panel="add" hidden>
+        <p class="eyebrow">Add a song</p>
+        <form class="add-form" data-add>
+          <input type="text" data-add-input placeholder="Search, or paste a YouTube link" aria-label="Search or paste a YouTube link" autocomplete="off" enterkeyhint="search">
+          <button type="submit" class="btn btn-solid">Go</button>
+        </form>
+        <p class="add-msg" data-add-msg role="status"></p>
+        <ul class="results" data-results></ul>
+      </div>
+
+      <div class="panel queue-panel" data-panel="queue" hidden>
+        <div class="panel-head"><p class="eyebrow">Up next</p><span class="mono-caption" data-queue-count></span></div>
+        <ol class="queue" data-queue></ol>
+        <p class="panel-empty" data-queue-empty>Nothing queued. Add a song above.</p>
+      </div>
+
+      <div class="panel room-panel" data-panel="room" hidden>
+        <div class="panel-head"><p class="eyebrow">In the room</p><button type="button" class="linkish" data-leave>Leave</button></div>
+        <ul class="people" data-people></ul>
+        <form class="name-form" data-name-form>
+          <input type="text" data-name-edit maxlength="24" placeholder="Your name" aria-label="Your name">
+          <button type="submit" class="btn">Save</button>
+        </form>
+      </div>
+
+      <div class="panel history-panel" data-panel="history" hidden>
+        <p class="eyebrow">Recently played</p>
+        <ol class="history" data-history></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <p class="mono-caption">© 2026 XOTIC · Mehmet X, Berlin. Photos may not be reused without permission.</p>
+    <ul class="footer-links">
+      <li><a href="mailto:mehmet.xeyd@gmail.com">Email</a></li>
+      <li><a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="imprint.html">Legal notice</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/music.js"></script>
+</body>
+</html>

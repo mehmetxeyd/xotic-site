@@ -39,6 +39,7 @@
   <ul class="nav-links">
     <li><a href="index.html">Home</a></li>
     <li><a href="work.html">Work</a></li>
+    <li><a href="music.html">Music</a></li>
     <li><a href="cv.html">CV</a></li>
     <li><a href="about.html">About</a></li>
     <li><a href="contact.html">Contact</a></li>
@@ -88,10 +89,21 @@ Berlin, Germany
 <p>The Hayu page lets you play my game in your browser. The game only loads when you press <strong>Play</strong>, and it loads entirely from this website. No third-party servers are involved, and nothing about your play is sent to us or anyone else.</p>
 <p>While you play, the game keeps its own settings and your best score in your browser's storage on your device (IndexedDB), and the page remembers your volume setting (local storage). This data stays on your device. You can delete it at any time by clearing this site's data in your browser settings. Storing it is necessary for the game you chose to play (§ 25(2) no. 2 TDDDG).</p>
 
-<h2>8. Links to other websites</h2>
+<h2 id="music">8. Listening party (Music page)</h2>
+<p>The Music page is a shared listening room. Nothing on it loads from third parties until you join.</p>
+<h3>Joining</h3>
+<p>You join with a 6-digit room code. Your browser then keeps a pass in its local storage, so you stay in the room for 24 hours, along with your nickname and volume settings. The pass ends earlier if the host issues a new code. You can delete all of this at any time by pressing "Leave" or clearing this site's data in your browser.</p>
+<h3>What the room stores</h3>
+<p>The room runs on Cloudflare (see section 2) and keeps the current song, the queue, and the last 20 songs played. For each song, it stores who added it (your nickname, if you set one) and the votes, which other people only see as a total. While you're connected, others see your nickname, or "Listener" if you didn't set one. Songs leave the queue once they've played or been removed. The legal basis is providing the room you chose to join (Art. 6(1)(b) GDPR).</p>
+<h3>YouTube</h3>
+<p>The music plays through YouTube's own player, embedded in privacy-enhanced mode (youtube-nocookie.com). It only loads after you press <strong>Join</strong> or <strong>Listen in</strong>. From then on your browser connects to YouTube, a service of Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Google receives your IP address and browser details, may store cookies or similar data on your device once a video plays, and may process data in the USA. Google is certified under the EU–US Data Privacy Framework. Song thumbnails also load from Google (i.ytimg.com). YouTube may show ads; this site has no influence on them. The legal basis is your consent, given by pressing Join (Art. 6(1)(a) GDPR, § 25(1) TDDDG). You can withdraw it by leaving the room. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's privacy policy</a>.</p>
+<h3>Search and links</h3>
+<p>When you search for a song or paste a link, this site's server looks it up with YouTube (the YouTube Data API or YouTube's oEmbed service). Only the search words or the link are sent, not your IP address. The legal basis is providing the search you asked for (Art. 6(1)(b) GDPR).</p>
+
+<h2>9. Links to other websites</h2>
 <p>This site links to other websites, such as Instagram (Meta Platforms Ireland Ltd.), itch.io (Itch Corp., where Hayu is also published), GitHub, a project demo hosted on GitHub Pages, and zen.xotic.dev. No Instagram content is embedded on this site. Those sites only receive data from you if you follow a link. Their own privacy policies then apply.</p>
 
-<h2>9. Your rights</h2>
+<h2>10. Your rights</h2>
 <p>Under the GDPR, you have the right to:</p>
 <ul>
   <li>access the data we hold about you (Art. 15)</li>
@@ -104,7 +116,7 @@ Berlin, Germany
 </ul>
 <p>To use any of these rights, email <a href="mailto:mehmet.xeyd@gmail.com">mehmet.xeyd@gmail.com</a>.</p>
 
-<h2>10. No automated decisions</h2>
+<h2>11. No automated decisions</h2>
 <p>We do not use automated decision-making or profiling.</p>
 
 <p class="mono-caption legal-updated">Last updated: November 2026</p>

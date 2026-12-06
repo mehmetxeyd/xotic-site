@@ -1,14 +1,25 @@
-// Cloudflare Workers config for xotic.dev (static assets only, no server code).
-// If a deploy ever fails because of this file, deleting it restores the old behaviour.
+// Cloudflare Workers config for xotic.dev.
+// Static files are served straight from the assets store (free, no Worker run).
+// Only /api/* runs worker/index.js: the listening-party room on the Music page.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "xotic-site",
+  "main": "worker/index.js",
   "compatibility_date": "2026-06-19",
   "assets": {
     "directory": "./",
+    "binding": "ASSETS",
     // Serve 404.html (with a real 404 status) for unknown URLs
     "not_found_handling": "404-page",
     // /work serves work.html
-    "html_handling": "auto-trailing-slash"
-  }
+    "html_handling": "auto-trailing-slash",
+    // Only API requests reach the Worker code
+    "run_worker_first": ["/api/*"]
+  },
+  // The listening room: one Durable Object (SQLite-backed, available on the free plan)
+  "durable_objects": {
+    "bindings": [{ "name": "PARTY", "class_name": "PartyRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PartyRoom"] }],
+  "observability": { "enabled": true }
 }
