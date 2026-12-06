@@ -108,7 +108,7 @@
 
 /* ---- Film strip ---- */
 .strip {
-  --hole: #E9E3D5;
+  --hole: var(--page);
   padding: 22px 14px;
   position: relative;
   rotate: -1.6deg;
@@ -249,7 +249,7 @@
   left: 0;
   right: 0;
   height: 12px;
-  background: radial-gradient(7px 4.5px at 50% 50%, #E9E3D5 94%, transparent 100%) 0 0 / 28px 12px repeat-x;
+  background: radial-gradient(7px 4.5px at 50% 50%, var(--page) 94%, transparent 100%) 0 0 / 28px 12px repeat-x;
   opacity: 0.9;
 }
 .gallery-section::before { top: 14px; }
@@ -506,7 +506,7 @@
 
 .teaser {
   position: relative;
-  background: #F3EEE3;
+  background: var(--paper);
   border: 1.5px solid var(--text);
   padding: 2rem 1.8rem 1.8rem;
   display: flex;

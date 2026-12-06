@@ -16,6 +16,7 @@ const PERIODS = { hourly: 3600000, daily: 86400000 };
 const LISTENER_TTL = 24 * 3600 * 1000;      // a listener pass lasts a day
 const HOST_TTL = 30 * 24 * 3600 * 1000;     // the host stays logged in for 30 days
 const START_DELAY = 1500;                   // ms head start so every player is loaded at 0:00
+const REPEATS = ['off', 'all', 'one'];
 const EMPTY_PAUSE = 90 * 1000;              // pause the room if nobody is connected for this long
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const QUEUE_MAX = 200;                      // songs waiting in the room
@@ -114,6 +115,7 @@ export class PartyRoom extends DurableObject {
     this.flood = new Map();        // cid -> { n, t }  messages per window
     this.searchCache = new Map();  // query -> { t, results }
     this.lastSearch = new Map();   // cid -> time
+    this.plPlayAt = new Map();     // cid -> time a listener last started a playlist
     ctx.blockConcurrencyWhile(async () => {
       this.s = (await ctx.storage.get('state')) || { now: null, status: 'idle', startedAt: 0, pausedAt: 0, queue: [], history: [], seq: 0 };
       this.cfg = (await ctx.storage.get('cfg')) || { period: 'daily', epoch: 1 };
@@ -334,7 +336,7 @@ export class PartyRoom extends DurableObject {
     } else {
       server.serializeAttachment({ cid: p.cid, role: p.r, name: '' });
       this.broadcast();
-      if (p.r === 'h') this.sendLists(server);
+      this.sendLists(server);
       await this.schedule();
     }
     return new Response(null, { status: 101, webSocket: client });
@@ -349,7 +351,8 @@ export class PartyRoom extends DurableObject {
 
     if (m.type === 'ping') { ws.send(JSON.stringify({ type: 'pong', t: m.t, s: Date.now() })); return; }
     if (this.flooding(a.cid)) return;
-    if (m.type.startsWith('pl_')) return a.role === 'h' ? this.playlist(ws, a, m) : undefined;
+    // playlists: everyone can look at them and play them; only the host makes and changes them
+    if (m.type.startsWith('pl_')) return (a.role === 'h' || m.type === 'pl_get' || m.type === 'pl_play') ? this.playlist(ws, a, m) : undefined;
 
     const s = this.s;
     switch (m.type) {
@@ -406,11 +409,19 @@ export class PartyRoom extends DurableObject {
           s.status = 'playing'; s.startedAt = Date.now() + START_DELAY; s.pausedAt = 0;
         } else return;
         break;
+      case 'repeat':                         // off -> all (the queue loops) -> one (this song again)
+        if (!REPEATS.includes(m.v) || (s.repeat || 'off') === m.v) return;
+        s.repeat = m.v;
+        break;
+      case 'shuffle':                        // the next song is picked at random; votes still count
+        if (typeof m.v !== 'boolean' || !!s.shuffle === m.v) return;
+        s.shuffle = m.v;
+        break;
       case 'ended': {
         if (!s.now || s.now.id !== m.id || s.status !== 'playing') return;
         const p = this.pos();
         if (s.now.duration ? p < s.now.duration - 3 : p < 5) return;
-        this.advance();
+        this.songEnded();
         break;
       }
       case 'duration': {
@@ -426,7 +437,7 @@ export class PartyRoom extends DurableObject {
         const listeners = new Set(this.ctx.getWebSockets().map(w => (w.deserializeAttachment() || {}).cid).filter(Boolean));
         // skip it for everyone once at least half the room can't play it
         if (Object.keys(s.now.unplayable).length * 2 < listeners.size) return;
-        this.advance();
+        this.advance(undefined, true);       // and don't loop it back in
         break;
       }
       default:
@@ -475,14 +486,38 @@ export class PartyRoom extends DurableObject {
       by: item.by, byCid: item.byCid, at: at === undefined ? Date.now() : at, votes: {} };
   }
 
-  // play the next song: the top of the queue, or a given one
-  advance(uid) {
+  // a song played to the end: repeat one starts it again, otherwise on to the next
+  songEnded() {
     const s = this.s;
+    if (s.repeat === 'one' && s.now) {
+      s.status = 'playing';
+      s.startedAt = Date.now() + START_DELAY;
+      s.pausedAt = 0;
+      return;
+    }
+    this.advance();
+  }
+
+  // the next song on shuffle: random among the songs with the most votes, not the one that just played
+  pickShuffled(order, justPlayed) {
+    if (order.length < 2) return order[0];
+    const top = this.score(order[0]);
+    let pool = order.filter(q => this.score(q) === top);
+    if (pool.length > 1 && justPlayed) pool = pool.filter(q => q.id !== justPlayed);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // play the next song: the top of the queue (or a random one on shuffle), or a given one.
+  // On repeat all, the song that was playing goes back to the end of the queue, unless `drop`.
+  advance(uid, drop) {
+    const s = this.s;
+    const justPlayed = s.now && s.now.id;
     if (s.now) {
       s.history.unshift({ id: s.now.id, title: s.now.title, channel: s.now.channel, duration: s.now.duration, by: s.now.by, byCid: s.now.byCid });
       s.history = s.history.slice(0, 20);
+      if (s.repeat === 'all' && !drop && s.queue.length < QUEUE_MAX && !s.queue.some(q => q.id === s.now.id)) s.queue.push(this.toQueue(s.now));
     }
-    const next = (uid && s.queue.find(q => q.uid === uid)) || this.sorted()[0];
+    const next = (uid && s.queue.find(q => q.uid === uid)) || (s.shuffle ? this.pickShuffled(this.sorted(), justPlayed) : this.sorted()[0]);
     if (next) {
       s.queue = s.queue.filter(q => q.uid !== next.uid);
       s.now = { id: next.id, title: next.title, channel: next.channel, duration: next.duration, by: next.by, byCid: next.byCid, unplayable: {} };
@@ -526,8 +561,7 @@ export class PartyRoom extends DurableObject {
     try { ws.send(JSON.stringify({ type: 'msg', text, kind: kind || 'error', to })); } catch (e) { /* closed */ }
   }
 
-  // ---- playlists (host only) ----------------------------------------------
-  hostSockets() { return this.ctx.getWebSockets().filter(w => (w.deserializeAttachment() || {}).role === 'h'); }
+  // ---- playlists (the host edits, everyone can play) ------------------------
 
   summary() {
     return this.pl.lists.map(l => ({ pid: l.pid, name: l.name, count: l.songs.length,
@@ -543,7 +577,7 @@ export class PartyRoom extends DurableObject {
     await this.ctx.storage.put({ plmeta: { seq: this.pl.seq, order: this.pl.lists.map(l => l.pid) }, ...(list ? { ['pl:' + list.pid]: list } : {}) });
     if (removedPid) await this.ctx.storage.delete('pl:' + removedPid);
     const lists = JSON.stringify({ type: 'playlists', lists: this.summary() });
-    for (const w of this.hostSockets()) {
+    for (const w of this.ctx.getWebSockets()) {
       try {
         w.send(lists);
         if (list) w.send(JSON.stringify({ type: 'playlist', list, open: w === openFor }));
@@ -625,7 +659,12 @@ export class PartyRoom extends DurableObject {
       }
       case 'pl_play': {
         if (!list || !list.songs.length) return;
-        const by = a.name || 'Host';
+        if (a.role !== 'h') {
+          const last = this.plPlayAt.get(a.cid) || 0;
+          if (Date.now() - last < 10000) return say('Give it a moment.');
+          this.plPlayAt.set(a.cid, Date.now());
+        }
+        const by = a.name || (a.role === 'h' ? 'Host' : 'Someone');
         let songs = m.mode === 'shuffle' ? shuffled(list.songs.slice()) : list.songs.slice();
         if (m.mode === 'queue') {
           // add to the end, skipping songs that are already playing or queued
@@ -635,7 +674,7 @@ export class PartyRoom extends DurableObject {
           const take = songs.slice(0, Math.max(0, QUEUE_MAX - s.queue.length));
           if (!take.length) return say(songs.length ? 'The queue is full for now.' : 'Everything on it is already queued.');
           const t = Date.now();
-          take.forEach((x, i) => s.queue.push(this.toQueue({ ...x, by, byCid: a.cid }, t + i)));
+          take.forEach((x, i) => s.queue.push(this.toQueue({ ...x, by, byCid: 'pl' }, t + i)));
           if (!s.now) this.advance();
           await this.commit();
           return say('Queued ' + take.length + ' of ' + list.songs.length + ' songs from ' + list.name + '.', 'ok');
@@ -645,7 +684,7 @@ export class PartyRoom extends DurableObject {
         s.queue = s.queue.filter(q => !ids.has(q.id));
         songs = songs.slice(0, Math.max(1, QUEUE_MAX - s.queue.length));
         const base = Math.min(Date.now(), ...s.queue.map(q => q.at)) - songs.length - 1;
-        const items = songs.map((x, i) => this.toQueue({ ...x, by, byCid: a.cid }, base + i));
+        const items = songs.map((x, i) => this.toQueue({ ...x, by, byCid: 'pl' }, base + i));
         s.queue.push(...items);
         this.advance(items[0].uid);
         await this.commit();
@@ -675,7 +714,7 @@ export class PartyRoom extends DurableObject {
 
   async alarm() {
     const s = this.s;
-    if (s.status === 'playing' && s.now && s.now.duration && this.pos() >= s.now.duration) this.advance();
+    if (s.status === 'playing' && s.now && s.now.duration && this.pos() >= s.now.duration) this.songEnded();
     if (s.status === 'playing' && this.ctx.getWebSockets().length === 0) {
       s.pausedAt = Math.max(0, this.pos());
       s.status = 'paused';
@@ -702,6 +741,7 @@ export class PartyRoom extends DurableObject {
         score: this.score(q), myVote: q.votes[a.cid] || 0, mine: q.byCid === a.cid }));
       try {
         w.send(JSON.stringify({ type: 'state', now, status: s.status, startedAt: s.startedAt, pausedAt: s.pausedAt,
+          repeat: s.repeat || 'off', shuffle: !!s.shuffle,
           serverTime: Date.now(), queue, history, listeners, me: { cid: a.cid.slice(0, 6), role: a.role } }));
       } catch (e) { /* closed */ }
     }

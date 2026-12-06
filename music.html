@@ -7,6 +7,7 @@
 <meta name="description" content="A listening room on xotic.dev: friends in different places hear the same song at the same second, queue songs and vote on what plays next.">
 <link rel="canonical" href="https://xotic.dev/music">
 <meta name="theme-color" content="#E9E3D5">
+<script src="js/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XOTIC">
 <meta property="og:title" content="Music, a listening party on XOTIC">
@@ -38,6 +39,7 @@
   </a>
   <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
   <ul class="nav-links">
+    <li class="nav-theme"><button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4a8.6 8.6 0 1 0 11.3 11.3z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></svg><span class="theme-label">Dark mode</span><span class="theme-switch" aria-hidden="true"></span></button></li>
     <li><a href="index.html">Home</a></li>
     <li><a href="work.html">Work</a></li>
     <li><a href="music.html">Music</a></li>
@@ -132,6 +134,16 @@
               <p class="scr-note" data-note role="status"></p>
             </div>
 
+            <!-- shuffle and repeat, for the whole room: each press moves to the next mode -->
+            <button type="button" class="pod-mode pod-shuffle" data-shuffle aria-pressed="false" aria-label="Shuffle, for everyone">
+              <span class="pm-key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.2c2.1 0 3.3 1 4.4 2.8l2.8 4.6c1.1 1.8 2.3 2.6 4.4 2.6H20M3 17h3.2c2.1 0 3.3-.9 4.3-2.4M13.5 9.4C14.5 7.9 15.7 7 17.8 7H20M17.5 4.2 20.3 7l-2.8 2.8M17.5 14.2l2.8 2.8-2.8 2.8"/></svg></span>
+              <span class="pm-label" data-shuffle-label>Shuffle</span>
+            </button>
+            <button type="button" class="pod-mode pod-repeat" data-repeat aria-label="Repeat, for everyone">
+              <span class="pm-key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5V10a3 3 0 0 1 3-3h12.5M16.7 4.2 19.5 7l-2.8 2.8M20 12.5V14a3 3 0 0 1-3 3H4.5M7.3 19.8 4.5 17l2.8-2.8"/></svg><b class="pm-one" aria-hidden="true">1</b></span>
+              <span class="pm-label" data-repeat-label>Repeat</span>
+            </button>
+
             <div class="pod-wheel" data-wheel>
               <button type="button" class="wh wh-top" data-act="mute" aria-label="Mute, just for you">MUTE</button>
               <button type="button" class="wh wh-left" data-act="prev" aria-label="Previous song or restart, for everyone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.2v14H5zM13 12l7-7v14zM6.8 12l7-7v14z"/></svg></button>
@@ -143,103 +155,132 @@
         </div>
       </div>
       <div class="pod-tools">
-        <button type="button" class="btn" data-popout hidden aria-expanded="false">Pop out ↗</button>
-        <div class="pod-howto" data-howto hidden></div>
-        <p class="mono-caption pod-hint">Circle the wheel for volume. Mute and volume are just for you; play, pause, skip and the position bar move the whole room.</p>
+        <button type="button" class="btn" data-popout hidden>Pop out ↗</button>
+        <p class="mono-caption pod-hint">Circle the wheel for volume. Mute and volume are just for you; play, pause, skip, shuffle, repeat and the position bar move the whole room.</p>
       </div>
     </div>
 
-    <!-- PANELS -->
-    <div class="panel-col">
-      <div class="panel intro-panel" data-panel="intro">
-        <p class="eyebrow">How it works</p>
-        <ol class="steps">
-          <li><b>Get the code.</b> The room opens with a 6-digit code that changes every day. Ask me for today's.</li>
-          <li><b>Join on the player.</b> Everyone hears the same song at the same second, wherever they are.</li>
-          <li><b>Queue and vote.</b> First come, first served, unless the room votes a song up or down.</li>
-        </ol>
-        <p class="panel-fine">Keep the page open while you listen. On a phone, keep the screen on.</p>
-      </div>
-
-      <div class="panel host-panel" data-panel="host" hidden>
-        <p class="eyebrow">You're the host</p>
-        <p class="host-code" data-host-code>••• •••</p>
-        <p class="panel-fine" data-host-when></p>
-        <div class="host-actions">
-          <button type="button" class="btn" data-copy-code>Copy code</button>
-          <button type="button" class="btn" data-copy-link>Copy invite link</button>
-        </div>
-        <div class="host-period" role="group" aria-label="How often the code changes">
-          <button type="button" class="chip" data-period="daily">Daily</button>
-          <button type="button" class="chip" data-period="hourly">Hourly</button>
-          <button type="button" class="chip chip-warn" data-rotate>New code now</button>
-        </div>
-        <p class="panel-fine">"New code now" sends everyone out until they enter the new one.</p>
-      </div>
-
-      <div class="panel add-panel" data-panel="add" hidden>
-        <p class="eyebrow">Add a song</p>
-        <form class="add-form" data-add>
-          <input type="text" data-add-input placeholder="Search, or paste a YouTube link" aria-label="Search or paste a YouTube link" autocomplete="off" enterkeyhint="search">
-          <button type="submit" class="btn btn-solid">Go</button>
-        </form>
-        <p class="add-msg" data-add-msg role="status"></p>
-        <ul class="results" data-results></ul>
-      </div>
-
-      <div class="panel queue-panel" data-panel="queue" hidden>
-        <div class="panel-head"><p class="eyebrow">Up next</p><span class="panel-head-side"><span class="mono-caption" data-queue-count></span><button type="button" class="linkish" data-clear hidden>Clear</button></span></div>
-        <ol class="queue" data-queue></ol>
-        <p class="panel-empty" data-queue-empty>Nothing queued. Add a song above.</p>
-      </div>
-
-      <div class="panel pl-panel" data-panel="playlists" hidden>
-        <div class="panel-head"><p class="eyebrow">Playlists</p><span class="mono-caption">Only you see these</span></div>
-
-        <div data-pl-home>
-          <form class="add-form" data-pl-new>
-            <input type="text" data-pl-new-name maxlength="40" placeholder="New playlist name" aria-label="New playlist name" autocomplete="off">
-            <button type="submit" class="btn btn-solid">Make</button>
-          </form>
-          <div class="pl-chips"><button type="button" class="chip" data-pl-save-queue>Save the queue as a playlist</button></div>
-          <ul class="pl-lists" data-pl-lists></ul>
-          <p class="panel-empty" data-pl-empty>No playlists yet. Make one, or save what's queued right now.</p>
+    <!-- THE DIARY: four tabs on the right edge, a ribbon in the open tab's colour -->
+    <div class="diary-col">
+      <div class="diary" data-diary data-tab="intro">
+        <div class="diary-tabs" role="tablist" aria-label="The room" data-tabs hidden>
+          <button type="button" role="tab" class="dtab" id="tab-playing" aria-controls="tp-playing" aria-selected="false" tabindex="-1" data-tab="playing">Playing</button>
+          <button type="button" role="tab" class="dtab" id="tab-recent" aria-controls="tp-recent" aria-selected="false" tabindex="-1" data-tab="recent"><span class="t-long">Recently played</span><span class="t-short">Recent</span></button>
+          <button type="button" role="tab" class="dtab" id="tab-room" aria-controls="tp-room" aria-selected="false" tabindex="-1" data-tab="room"><span class="t-long">In the room</span><span class="t-short">Room</span></button>
+          <button type="button" role="tab" class="dtab" id="tab-playlists" aria-controls="tp-playlists" aria-selected="false" tabindex="-1" data-tab="playlists">Playlists</button>
         </div>
 
-        <div class="pl-open" data-pl-open hidden>
-          <button type="button" class="linkish pl-back" data-pl-back>← All playlists</button>
-          <input class="pl-name" data-pl-name maxlength="40" aria-label="Playlist name (type to rename)" autocomplete="off">
-          <p class="mono-caption pl-info" data-pl-info></p>
-          <div class="pl-play">
-            <button type="button" class="btn btn-solid" data-pl-play="now">▶ Play now</button>
-            <button type="button" class="btn" data-pl-play="shuffle">Shuffle</button>
-            <button type="button" class="btn" data-pl-play="queue">Add to queue</button>
-          </div>
-          <form class="add-form" data-pl-add>
-            <input type="text" data-pl-add-input placeholder="Search, or paste a YouTube link" aria-label="Add to this playlist: search or paste a YouTube link" autocomplete="off" enterkeyhint="search">
-            <button type="submit" class="btn btn-solid">Go</button>
-          </form>
-          <div class="pl-chips"><button type="button" class="chip" data-pl-add-current>+ Add what's playing</button></div>
-          <p class="add-msg" data-pl-msg role="status"></p>
-          <ul class="results" data-pl-results></ul>
-          <ol class="queue pl-songs" data-pl-songs></ol>
-          <p class="panel-empty" data-pl-songs-empty>Empty for now. Search above, or add what's playing.</p>
-          <p class="panel-fine pl-fine">Play now starts the first song straight away and puts the rest ahead of the queue. <button type="button" class="linkish pl-delete" data-pl-delete>Delete this playlist</button></p>
+        <div class="diary-page">
+          <span class="diary-rings" aria-hidden="true"></span>
+          <span class="diary-ribbon" aria-hidden="true"></span>
+          <p class="diary-date">Date: <span data-date></span></p>
+
+          <!-- before joining -->
+          <section class="dpage panel intro-panel" data-panel="intro">
+            <p class="eyebrow">How it works</p>
+            <ol class="steps">
+              <li><b>Get the code.</b> The room opens with a 6-digit code that changes every day. Ask me for today's.</li>
+              <li><b>Join on the player.</b> Everyone hears the same song at the same second, wherever they are.</li>
+              <li><b>Queue and vote.</b> First come, first served, unless the room votes a song up or down.</li>
+            </ol>
+            <p class="panel-fine">Keep the page open while you listen. On a phone, keep the screen on.</p>
+          </section>
+
+          <!-- tab: Playing -->
+          <section class="dpage" role="tabpanel" id="tp-playing" aria-labelledby="tab-playing" data-tabpanel="playing" hidden>
+            <div class="panel add-panel" data-panel="add">
+              <p class="eyebrow">Add a song</p>
+              <form class="add-form" data-add>
+                <input type="text" data-add-input placeholder="Search, or paste a YouTube link" aria-label="Search or paste a YouTube link" autocomplete="off" enterkeyhint="search">
+                <button type="submit" class="btn btn-solid">Go</button>
+              </form>
+              <p class="add-msg" data-add-msg role="status"></p>
+              <ul class="results" data-results></ul>
+            </div>
+            <div class="panel queue-panel" data-panel="queue">
+              <div class="panel-head"><p class="eyebrow">Up next</p><span class="panel-head-side"><span class="mono-caption" data-queue-count></span><button type="button" class="linkish" data-clear hidden>Clear</button></span></div>
+              <p class="queue-mode" data-queue-mode hidden></p>
+              <ol class="queue" data-queue></ol>
+              <p class="panel-empty" data-queue-empty>Nothing queued. Add a song above.</p>
+            </div>
+          </section>
+
+          <!-- tab: Recently played -->
+          <section class="dpage" role="tabpanel" id="tp-recent" aria-labelledby="tab-recent" data-tabpanel="recent" hidden>
+            <div class="panel history-panel" data-panel="history">
+              <p class="eyebrow">Recently played</p>
+              <ol class="history" data-history></ol>
+              <p class="panel-empty" data-history-empty>Nothing has played yet.</p>
+            </div>
+          </section>
+
+          <!-- tab: In the room -->
+          <section class="dpage" role="tabpanel" id="tp-room" aria-labelledby="tab-room" data-tabpanel="room" hidden>
+            <div class="panel host-panel" data-panel="host" hidden>
+              <p class="eyebrow">You're the host</p>
+              <p class="host-code" data-host-code>••• •••</p>
+              <p class="panel-fine" data-host-when></p>
+              <div class="host-actions">
+                <button type="button" class="btn" data-copy-code>Copy code</button>
+                <button type="button" class="btn" data-copy-link>Copy invite link</button>
+              </div>
+              <div class="host-period" role="group" aria-label="How often the code changes">
+                <button type="button" class="chip" data-period="daily">Daily</button>
+                <button type="button" class="chip" data-period="hourly">Hourly</button>
+                <button type="button" class="chip chip-warn" data-rotate>New code now</button>
+              </div>
+              <p class="panel-fine">"New code now" sends everyone out until they enter the new one.</p>
+            </div>
+            <div class="panel room-panel" data-panel="room">
+              <div class="panel-head"><p class="eyebrow">In the room</p><button type="button" class="linkish" data-leave>Leave</button></div>
+              <ul class="people" data-people></ul>
+              <form class="name-form" data-name-form>
+                <input type="text" data-name-edit maxlength="24" placeholder="Your name" aria-label="Your name">
+                <button type="submit" class="btn">Save</button>
+              </form>
+            </div>
+          </section>
+
+          <!-- tab: Playlists (the host makes them, anyone can play them) -->
+          <section class="dpage" role="tabpanel" id="tp-playlists" aria-labelledby="tab-playlists" data-tabpanel="playlists" hidden>
+            <div class="panel pl-panel" data-panel="playlists">
+              <div class="panel-head"><p class="eyebrow">Playlists</p><span class="mono-caption" data-pl-caption></span></div>
+
+              <div data-pl-home>
+                <form class="add-form" data-pl-new data-host-only>
+                  <input type="text" data-pl-new-name maxlength="40" placeholder="New playlist name" aria-label="New playlist name" autocomplete="off">
+                  <button type="submit" class="btn btn-solid">Make</button>
+                </form>
+                <div class="pl-chips" data-host-only><button type="button" class="chip" data-pl-save-queue>Save the queue as a playlist</button></div>
+                <ul class="pl-lists" data-pl-lists></ul>
+                <p class="panel-empty" data-pl-empty>No playlists yet.</p>
+              </div>
+
+              <div class="pl-open" data-pl-open hidden>
+                <button type="button" class="linkish pl-back" data-pl-back>← All playlists</button>
+                <input class="pl-name" data-pl-name maxlength="40" aria-label="Playlist name" autocomplete="off">
+                <p class="mono-caption pl-info" data-pl-info></p>
+                <div class="pl-play">
+                  <button type="button" class="btn btn-solid" data-pl-play="now">▶ Play now</button>
+                  <button type="button" class="btn" data-pl-play="shuffle">Shuffle</button>
+                  <button type="button" class="btn" data-pl-play="queue">Add to queue</button>
+                </div>
+                <form class="add-form" data-pl-add data-host-only>
+                  <input type="text" data-pl-add-input placeholder="Search, or paste a YouTube link" aria-label="Add to this playlist: search or paste a YouTube link" autocomplete="off" enterkeyhint="search">
+                  <button type="submit" class="btn btn-solid">Go</button>
+                </form>
+                <div class="pl-chips" data-host-only><button type="button" class="chip" data-pl-add-current>+ Add what's playing</button></div>
+                <p class="add-msg" data-pl-msg role="status"></p>
+                <ul class="results" data-pl-results data-host-only></ul>
+                <ol class="queue pl-songs" data-pl-songs></ol>
+                <p class="panel-empty" data-pl-songs-empty>Empty for now.</p>
+                <p class="panel-fine pl-fine">Play now starts the first song straight away and puts the rest ahead of the queue. <button type="button" class="linkish pl-delete" data-pl-delete data-host-only>Delete this playlist</button></p>
+              </div>
+            </div>
+          </section>
+
+          <div class="diary-fill" aria-hidden="true"></div>
         </div>
-      </div>
-
-      <div class="panel room-panel" data-panel="room" hidden>
-        <div class="panel-head"><p class="eyebrow">In the room</p><button type="button" class="linkish" data-leave>Leave</button></div>
-        <ul class="people" data-people></ul>
-        <form class="name-form" data-name-form>
-          <input type="text" data-name-edit maxlength="24" placeholder="Your name" aria-label="Your name">
-          <button type="submit" class="btn">Save</button>
-        </form>
-      </div>
-
-      <div class="panel history-panel" data-panel="history" hidden>
-        <p class="eyebrow">Recently played</p>
-        <ol class="history" data-history></ol>
       </div>
     </div>
   </div>
