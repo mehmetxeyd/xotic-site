@@ -170,8 +170,22 @@
 
 /* the room: the YouTube player sits in the middle of the screen, at YouTube's minimum size */
 .scr-player { padding: 8px 12px 6px; gap: 0; }
-.yt-box { width: 200px; height: 200px; flex-shrink: 0; background: #000; }
-.yt-box iframe, .yt-box > div { display: block; width: 200px; height: 200px; border: 0; }
+.yt-wrap { position: relative; width: 200px; flex-shrink: 0; }
+.yt-box { width: 200px; height: 200px; background: #000; }
+.yt-box iframe, #yt-player { display: block; width: 200px; height: 200px; border: 0; }
+.yt-bar { display: none; }
+/* full screen: a small button beside the video's corner (nothing is drawn over the player) */
+.yt-full {
+  position: absolute; left: calc(100% + 7px); bottom: 0;
+  width: 24px; height: 24px; padding: 4px;
+  display: grid; place-items: center;
+  border: 1px solid rgba(237, 230, 214, 0.2); border-radius: 5px;
+  background: none; color: #A39886; cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.yt-full svg { width: 100%; height: 100%; fill: currentColor; }
+.yt-full:hover, .yt-full:focus-visible { color: #EDE6D6; border-color: #E8A33D; }
+.yt-full[hidden] { display: none; }
 .scr-meta { width: 100%; margin-top: 7px; min-height: 38px; }
 .scr-song { margin: 0; max-width: none; overflow: hidden; white-space: nowrap; font-size: 14.5px; line-height: 1.25; color: #EDE6D6; }
 .scr-song span { display: inline-block; }
@@ -280,6 +294,8 @@
 .panel .eyebrow { margin-bottom: 0.9rem; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.9rem; }
 .panel-head .eyebrow { margin: 0; }
+.panel-head-side { display: inline-flex; align-items: center; gap: 0.9rem; }
+.panel-head-side .linkish[hidden] { display: none; }
 .panel-fine { margin: 0.8rem 0 0; font-size: 0.95rem; max-width: none; }
 .panel .linkish { color: var(--text); border-bottom-color: var(--accent); font-family: var(--font-mono); font-stretch: 125%; font-weight: 600; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .panel-empty { margin: 0.4rem 0 0; color: var(--text-dim); max-width: none; }
@@ -365,6 +381,32 @@
 
 .history li { opacity: 0.85; }
 
+/* playlists (host) */
+.pl-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+.pl-lists { list-style: none; margin: 0.9rem 0 0; padding: 0; }
+.pl-lists li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; border-top: 1px solid var(--border); }
+.pl-row { display: block; min-width: 0; padding: 0.75rem 0; border: 0; background: none; text-align: left; cursor: pointer; color: var(--text); font: inherit; }
+.pl-row:hover .t-title { color: var(--accent); }
+.pl-open[hidden], [data-pl-home][hidden] { display: none; }
+.pl-back { margin-bottom: 0.8rem; }
+.pl-name {
+  display: block; width: 100%;
+  padding: 0.1rem 0; margin: 0;
+  border: 0; border-bottom: 1.5px dashed transparent; background: none; outline: none; border-radius: 0;
+  font-family: var(--font-display); font-weight: 900; font-size: 1.9rem; line-height: 1.1; text-transform: uppercase; color: var(--text);
+}
+.pl-name:hover { border-bottom-color: var(--border-strong); }
+.pl-name:focus { border-bottom-color: var(--accent); }
+.pl-info { margin: 0.35rem 0 0; }
+.pl-play { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 1.1rem; }
+.pl-play .btn { padding: 0.75rem 1rem; }
+.pl-songs { margin-top: 0.6rem; }
+.pl-songs .q-move { display: flex; flex-direction: column; }
+.pl-songs .q-move button { width: 28px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--text-dim); font-size: 0.8rem; line-height: 1; }
+.pl-songs .q-move button:hover:not(:disabled) { color: var(--text); }
+.pl-songs .q-move button:disabled { opacity: 0.25; cursor: default; }
+.pl-fine .pl-delete { margin-left: 0.4rem; color: var(--accent); }
+
 /* ============================================
    RESPONSIVE
    ============================================ */
@@ -376,6 +418,8 @@
 }
 @media (max-width: 560px) {
   .music-header { padding-top: 7.5rem; }
+  .pl-play .btn { flex: 1 1 auto; justify-content: center; }
+  .pl-name { font-size: 1.5rem; }
   .pod { --rx: 4deg; --ry: -10deg; }
   .panel { padding: 1.1rem 1rem 1.2rem; }
   .queue li { grid-template-columns: 1.1rem 56px minmax(0, 1fr) auto; gap: 0.55rem; }
@@ -403,3 +447,35 @@ html.mini .container { padding: 0; }
 html.mini .pod-stage { padding: 0; }
 html.mini .pod-stage::after { display: none; }
 html.mini .pod { --rx: 0deg; --ry: 0deg; animation: none; transform: scale(var(--fit, 1)); transform-origin: center; }
+
+/* ============================================
+   BIG VIDEO: full screen where the browser can't do it (iPhone)
+   The 3D transforms are switched off so the video can cover the screen.
+   ============================================ */
+html.yt-big, html.yt-big body { overflow: hidden; }
+html.yt-big .site-nav, html.yt-big .scroll-progress { display: none !important; }
+html.yt-big body::after { display: none; }
+html.yt-big .pod-col { position: relative; z-index: 2000; }
+html.yt-big .pod-stage { perspective: none; }
+html.yt-big .pod, html.yt-big .pod-depth { transform: none !important; transform-style: flat; animation: none; transition: none; }
+html.yt-big .pod-face { transform: none; }
+html.yt-big .yt-box {
+  position: fixed; inset: 0; z-index: 2000;
+  width: auto; height: auto;
+  display: flex; flex-direction: column;
+  background: #000;
+}
+html.yt-big .yt-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  flex-shrink: 0;
+  padding: calc(0.6rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) 0.6rem calc(1rem + env(safe-area-inset-left));
+  background: #12100D; color: #A39886;
+  font-family: var(--font-mono); font-stretch: 125%; font-weight: 600; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+}
+html.yt-big .yt-bar span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html.yt-big .yt-bar button {
+  flex-shrink: 0; padding: 0.7rem 0.9rem; border: 1px solid rgba(237, 230, 214, 0.3); border-radius: 6px;
+  background: none; color: #EDE6D6; font: inherit; cursor: pointer;
+}
+html.yt-big .yt-box iframe, html.yt-big #yt-player { flex: 1; width: 100%; height: auto; min-height: 0; padding-bottom: env(safe-area-inset-bottom); background: #000; }
+html.mini .yt-full { display: none; }

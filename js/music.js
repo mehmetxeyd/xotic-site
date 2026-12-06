@@ -33,6 +33,9 @@
   var codeIn = $('[data-code]'), nameIn = $('[data-name]'), lockMsg = $('[data-lock-msg]');
   var addIn = $('[data-add-input]'), addMsgEl = $('[data-add-msg]'), results = $('[data-results]');
   var popBtn = $('[data-popout]'), stage = $('[data-stage]'), wheel = $('[data-wheel]');
+  var fullBtn = $('[data-full]'), bigTitle = $('[data-big-title]'), clearBtn = $('[data-clear]');
+  var inFrame = false;
+  try { inFrame = window.top !== window; } catch (e) { inFrame = true; }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -88,18 +91,37 @@
     if (mini) return;
     panels.intro.hidden = joined;
     ['add', 'queue', 'room', 'history'].forEach(function (k) { panels[k].hidden = !joined; });
-    panels.host.hidden = !(joined && session && session.role === 'h');
+    panels.host.hidden = panels.playlists.hidden = !(joined && session && session.role === 'h');
   }
 
+  // Windows of this site talk to each other, so the room never plays twice:
+  // a pop-out answers "who's playing?" and closes when the page takes the music back.
+  var bc = null, otherPlayer = false;
+  try { bc = new BroadcastChannel('xotic-party'); } catch (e) { /* old browser */ }
+  if (bc) {
+    bc.onmessage = function (e) {
+      var d = e.data || {};
+      if (d.t === 'who' && mini && started) bc.postMessage({ t: 'here' });
+      else if (d.t === 'here' && !mini) otherPlayer = true;
+      else if (d.t === 'close' && mini && !inFrame) window.close();
+      else if (d.t === 'bye' && !mini && away && popKind !== 'pip') comeBack();
+    };
+    if (!mini) bc.postMessage({ t: 'who' });
+  }
+  if (mini) window.addEventListener('pagehide', function () { if (bc && started) bc.postMessage({ t: 'bye' }); });
+
+  function resumeOrAway() {
+    if (otherPlayer) { away = true; popKind = 'other'; start(); return; }   // the pop-out is playing: no second player
+    $('[data-resume-name]').textContent = session.name ? ', ' + session.name : '';
+    show('resume');
+  }
   api('status').then(function (s) {
     status = s;
     if (!s.configured) { show('off'); return; }
-    if (session) {
-      if (mini) { start(); return; }          // the pop-out starts straight away
-      $('[data-resume-name]').textContent = session.name ? ', ' + session.name : '';
-      show('resume');
-    } else show('lock');
-  }).catch(function () { show(session ? 'resume' : 'lock'); });
+    if (!session) { show('lock'); return; }
+    if (mini) { start(); return; }          // the pop-out starts straight away
+    setTimeout(resumeOrAway, 150);
+  }).catch(function () { if (session) resumeOrAway(); else show('lock'); });
   show(session ? 'resume' : 'lock');
 
   codeIn.addEventListener('input', function () { codeIn.value = codeIn.value.replace(/\D/g, '').slice(0, 6); });
@@ -146,18 +168,23 @@
     start();
   }
 
+  var started = false;
   function start() {
-    if (!session) return;
-    show('player');
+    if (!session || started) return;
+    started = true;
+    show(away ? 'away' : 'player');
     revealPanels(true);
     connect();
-    loadYouTube(createPlayer);
+    if (!away) loadYouTube(createPlayer);
     if (session.role === 'h') refreshCode();
     if (fine && !mini) popBtn.hidden = false;
   }
 
   function leave(message) {
     closedByUs = true;
+    started = false;
+    if (away && bc) bc.postMessage({ t: 'close' });
+    away = false;
     if (ws) try { ws.close(); } catch (e) { /* closed */ }
     destroyPlayer();
     session = null;
@@ -226,8 +253,23 @@
       return;
     }
     if (m.type === 'msg') {
+      if (m.to === 'pl') {
+        if (plOpenBox.hidden) flash(m.text, m.kind); else plMsg(m.text, m.kind);
+        return;
+      }
       addMsg(m.text, m.kind);
       if (m.kind !== 'ok') flash(m.text);
+      return;
+    }
+    if (m.type === 'playlists') {
+      PL.lists = m.lists || [];
+      renderLists();
+      if (PL.open && !PL.lists.some(function (l) { return l.pid === PL.open; })) closeList();
+      return;
+    }
+    if (m.type === 'playlist' && m.list) {
+      if (m.open) showList(m.list.pid);
+      if (PL.open === m.list.pid) { PL.list = m.list; renderOpen(); }
       return;
     }
     if (m.type === 'state') {
@@ -270,7 +312,7 @@
       height: 200,
       playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0, iv_load_policy: 3, origin: location.origin },
       events: {
-        onReady: function () { ytReady = true; applyVolume(); pod.classList.add('is-live'); sync(); },
+        onReady: function () { ytReady = true; applyVolume(); pod.classList.add('is-live'); fullBtn.hidden = mini; sync(); },
         onStateChange: function (e) {
           if (e.data === 0 && S && S.now && loadedId === S.now.id) send({ type: 'ended', id: S.now.id });
         },
@@ -291,7 +333,31 @@
     ytReady = false;
     loadedId = null;
     pod.classList.remove('is-live');
+    fullBtn.hidden = true;
+    bigOff();
   }
+
+  // ---- full screen: the browser's own where it can, else a big video (iPhone) ----
+  function bigOn() {
+    document.documentElement.classList.add('yt-big');
+    $('[data-big-close]').focus();
+  }
+  function bigOff() { document.documentElement.classList.remove('yt-big'); }
+  fullBtn.addEventListener('click', function () {
+    var f = player && ytReady && player.getIframe ? player.getIframe() : null;
+    if (!f) return;
+    var req = f.requestFullscreen || f.webkitRequestFullscreen;
+    if (req && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+      try {
+        var r = req.call(f);
+        if (r && r.catch) r.catch(bigOn);
+        return;
+      } catch (e) { /* fall through */ }
+    }
+    bigOn();
+  });
+  $('[data-big-close]').addEventListener('click', bigOff);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') bigOff(); });
 
   function roomPos() {
     if (!S || !S.now) return 0;
@@ -329,7 +395,7 @@
       // autoplay blocked (iPhone): ask for one tap on the video itself
       if (st === 1 || st === 3) notPlayingSince = 0;
       else if (!notPlayingSince) notPlayingSince = Date.now();
-      else if (!stuckHint && Date.now() - notPlayingSince > 3500) { stuckHint = true; flash('Tap the video once to start the sound.', 'ok', 7000); }
+      else if (!stuckHint && Date.now() - notPlayingSince > 3500) { stuckHint = true; flash((fine ? 'Click' : 'Tap') + ' the video once to start the sound.', 'ok', mini ? 20000 : 7000); }
     } else {
       if (st === 1 || st === 3) player.pauseVideo();
       if (Math.abs(cur - pos) > 0.5 && Date.now() - lastSeek > 1000) { player.seekTo(pos, true); lastSeek = Date.now(); }
@@ -380,6 +446,7 @@
     stateIcon.className = 'scr-state' + (S.status === 'playing' ? ' is-playing' : S.status === 'paused' ? ' is-paused' : '');
     head.textContent = S.now ? (S.status === 'paused' ? 'Paused' : 'Now playing') : 'Queue empty';
     countEl.textContent = S.listeners.length + ' in';
+    bigTitle.textContent = S.now ? S.now.title : 'XOTIC';
     if (S.now) {
       setSong(S.now.title);
       artistEl.textContent = S.now.channel + (S.now.by ? ' · added by ' + S.now.by : '');
@@ -400,6 +467,8 @@
     return [img, info];
   }
 
+  function isHost() { return !!(S && S.me && S.me.role === 'h'); }
+
   function renderQueue() {
     var list = $('[data-queue]');
     list.textContent = '';
@@ -419,7 +488,7 @@
       vote.appendChild(el('span', 'q-score', (q.score > 0 ? '+' : '') + q.score));
       vote.appendChild(down);
       side.appendChild(vote);
-      if (q.mine || (S.me && S.me.role === 'h')) {
+      if (isHost()) {
         var rm = el('button', 'q-remove', '✕');
         rm.type = 'button'; rm.setAttribute('aria-label', 'Remove from the queue');
         rm.addEventListener('click', function () { send({ type: 'remove', uid: q.uid }); });
@@ -429,6 +498,7 @@
       list.appendChild(li);
     });
     $('[data-queue-empty]').hidden = S.queue.length > 0;
+    clearBtn.hidden = !(isHost() && S.queue.length > 1);
     $('[data-queue-count]').textContent = S.queue.length ? S.queue.length + (S.queue.length === 1 ? ' song' : ' songs') : '';
   }
 
@@ -492,23 +562,160 @@
       addMsg('Adding…', 'ok');
       return;
     }
-    if (!status.search) { addMsg("Search isn't switched on yet. Paste a YouTube link instead."); return; }
-    addMsg('Searching…', 'ok');
+    runSearch(v, addMsg, results, ['Queue +', 'Queued'], function (id) { send({ type: 'add', input: id }); });
+  });
+
+  // search, then one button per result
+  function runSearch(v, say, box, label, pick) {
+    if (!status.search) { say("Search isn't switched on yet. Paste a YouTube link instead."); return; }
+    say('Searching…', 'ok');
     api('search?q=' + encodeURIComponent(v), { auth: session.token }).then(function (j) {
-      if (j.__status === 501) { status.search = false; addMsg("Search isn't switched on yet. Paste a YouTube link instead."); return; }
-      if (!j.results) { addMsg(j.error || 'Search failed. Paste a link instead.'); return; }
-      addMsg(j.results.length ? '' : 'No results. Try other words, or paste a link.', 'ok');
-      results.textContent = '';
+      if (j.__status === 501) { status.search = false; say("Search isn't switched on yet. Paste a YouTube link instead."); return; }
+      if (!j.results) { say(j.error || 'Search failed. Paste a link instead.'); return; }
+      say(j.results.length ? '' : 'No results. Try other words, or paste a link.', 'ok');
+      box.textContent = '';
       j.results.forEach(function (r) {
         var li = el('li');
         songRow(r, r.channel).forEach(function (n) { li.appendChild(n); });
-        var b = el('button', 'mini-btn', 'Queue +');
+        var b = el('button', 'mini-btn', label[0]);
         b.type = 'button';
-        b.addEventListener('click', function () { send({ type: 'add', input: r.id }); b.disabled = true; b.textContent = 'Queued'; });
+        b.addEventListener('click', function () { pick(r.id); b.disabled = true; b.textContent = label[1]; });
         li.appendChild(b);
-        results.appendChild(li);
+        box.appendChild(li);
       });
-    }).catch(function () { addMsg('No connection. Try again.'); });
+    }).catch(function () { say('No connection. Try again.'); });
+  }
+
+  clearBtn.addEventListener('click', function () {
+    if (!S || !window.confirm('Clear all ' + S.queue.length + ' songs from the queue? The song playing now keeps playing.')) return;
+    send({ type: 'clear' });
+  });
+
+  // ==========================================================================
+  // Playlists (host only): kept in the room, played any time
+  // ==========================================================================
+  var PL = { lists: [], open: null, list: null };
+  var plHome = $('[data-pl-home]'), plOpenBox = $('[data-pl-open]'), plName = $('[data-pl-name]');
+  var plMsgEl = $('[data-pl-msg]'), plResults = $('[data-pl-results]'), plAddIn = $('[data-pl-add-input]');
+  function plMsg(t, kind) { plMsgEl.textContent = t; plMsgEl.className = 'add-msg ' + (kind === 'ok' ? 'is-ok' : 'is-error'); }
+  function songsWord(n) { return n + (n === 1 ? ' song' : ' songs'); }
+  function length(sec) { return sec >= 3600 ? Math.floor(sec / 3600) + ' h ' + Math.round(sec % 3600 / 60) + ' min' : sec >= 60 ? Math.round(sec / 60) + ' min' : ''; }
+
+  function renderLists() {
+    var ul = $('[data-pl-lists]');
+    ul.textContent = '';
+    PL.lists.forEach(function (l) {
+      var li = el('li'), row = el('button', 'pl-row');
+      row.type = 'button';
+      row.appendChild(el('p', 't-title', l.name));
+      row.appendChild(el('p', 't-meta', songsWord(l.count) + (l.duration ? ' · ' + length(l.duration) : '')));
+      row.addEventListener('click', function () { openList(l.pid); });
+      li.appendChild(row);
+      var b = el('button', 'mini-btn', '▶ Play');
+      b.type = 'button';
+      b.disabled = !l.count;
+      b.setAttribute('aria-label', 'Play ' + l.name + ' now');
+      b.addEventListener('click', function () { send({ type: 'pl_play', pid: l.pid, mode: 'now' }); flash('Playing ' + l.name, 'ok', 1800); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    $('[data-pl-empty]').hidden = PL.lists.length > 0;
+  }
+
+  function showList(pid) {
+    if (PL.open === pid) return;
+    PL.open = pid;
+    PL.list = null;
+    var l = PL.lists.filter(function (x) { return x.pid === pid; })[0];
+    plName.value = l ? l.name : '';
+    $('[data-pl-info]').textContent = '';
+    $('[data-pl-songs]').textContent = '';
+    plResults.textContent = '';
+    plAddIn.value = '';
+    plMsg('', 'ok');
+    plHome.hidden = true;
+    plOpenBox.hidden = false;
+  }
+  function openList(pid) {
+    showList(pid);
+    send({ type: 'pl_get', pid: pid });
+  }
+  function closeList() {
+    PL.open = null;
+    PL.list = null;
+    plOpenBox.hidden = true;
+    plHome.hidden = false;
+  }
+
+  function renderOpen() {
+    var l = PL.list;
+    if (!l) return;
+    if (document.activeElement !== plName) plName.value = l.name;
+    var total = l.songs.reduce(function (n, x) { return n + (x.duration || 0); }, 0);
+    $('[data-pl-info]').textContent = songsWord(l.songs.length) + (total ? ' · ' + length(total) : '');
+    var ol = $('[data-pl-songs]');
+    ol.textContent = '';
+    l.songs.forEach(function (x, i) {
+      var li = el('li');
+      li.appendChild(el('span', 'q-pos', String(i + 1)));
+      songRow(x, x.channel + (x.duration ? ' · ' + fmt(x.duration) : '')).forEach(function (n) { li.appendChild(n); });
+      var side = el('div', 'q-side'), mv = el('div', 'q-move');
+      [['▲', -1, 'Move up', i === 0], ['▼', 1, 'Move down', i === l.songs.length - 1]].forEach(function (d) {
+        var b = el('button', '', d[0]);
+        b.type = 'button';
+        b.disabled = d[3];
+        b.setAttribute('aria-label', d[2]);
+        b.addEventListener('click', function () { send({ type: 'pl_move', pid: l.pid, id: x.id, d: d[1] }); });
+        mv.appendChild(b);
+      });
+      side.appendChild(mv);
+      var rm = el('button', 'q-remove', '✕');
+      rm.type = 'button';
+      rm.setAttribute('aria-label', 'Take it off this playlist');
+      rm.addEventListener('click', function () { send({ type: 'pl_remove', pid: l.pid, id: x.id }); });
+      side.appendChild(rm);
+      li.appendChild(side);
+      ol.appendChild(li);
+    });
+    $('[data-pl-songs-empty]').hidden = l.songs.length > 0;
+    $$('[data-pl-play]').forEach(function (b) { b.disabled = !l.songs.length; });
+  }
+
+  $('[data-pl-new]').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = $('[data-pl-new-name]');
+    send({ type: 'pl_create', name: input.value.trim() });
+    input.value = '';
+  });
+  $('[data-pl-save-queue]').addEventListener('click', function () { send({ type: 'pl_save_queue' }); });
+  $('[data-pl-back]').addEventListener('click', closeList);
+  plName.addEventListener('change', function () {
+    var v = plName.value.trim();
+    if (v && PL.open) send({ type: 'pl_rename', pid: PL.open, name: v });
+    else if (PL.list) plName.value = PL.list.name;
+  });
+  plName.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); plName.blur(); } });
+  $$('[data-pl-play]').forEach(function (b) {
+    b.addEventListener('click', function () { if (PL.open) send({ type: 'pl_play', pid: PL.open, mode: b.getAttribute('data-pl-play') }); });
+  });
+  $('[data-pl-add]').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = plAddIn.value.trim(), pid = PL.open;
+    if (!v || !pid || !session) return;
+    if (looksLikeLink(v)) {
+      send({ type: 'pl_add', pid: pid, input: v });
+      plAddIn.value = '';
+      plResults.textContent = '';
+      plMsg('Adding…', 'ok');
+      return;
+    }
+    runSearch(v, plMsg, plResults, ['Add +', 'Added'], function (id) { send({ type: 'pl_add', pid: pid, input: id }); });
+  });
+  $('[data-pl-add-current]').addEventListener('click', function () { if (PL.open) send({ type: 'pl_add_current', pid: PL.open }); });
+  $('[data-pl-delete]').addEventListener('click', function () {
+    if (!PL.open || !window.confirm('Delete "' + plName.value + '"? This can\'t be undone.')) return;
+    send({ type: 'pl_delete', pid: PL.open });
+    closeList();
   });
 
   // ---- your name ----
@@ -650,20 +857,26 @@
   // ==========================================================================
   // Pop out: a floating always-on-top player (Chrome/Edge), else a small window
   // ==========================================================================
-  var popWin = null, away = false;
+  var popWin = null, away = false, popKind = null;     // popKind: 'pip', 'window', or 'other' (opened from an earlier page)
+  function openWindow() {
+    var left = Math.max(0, (window.screen && screen.availWidth ? screen.availWidth : 1280) - 380);
+    return window.open('/music?mini=1', 'xotic-player', 'popup,width=344,height=660,left=' + left + ',top=90');
+  }
   popBtn.addEventListener('click', function () {
     if (!session) return;
     var url = '/music?mini=1';
     function popup() {
-      var w = window.open(url, 'xotic-player', 'popup,width=344,height=660');
+      var w = openWindow();
       if (!w) { flash('Your browser blocked the pop-out window.'); return; }
       popWin = w;
+      popKind = 'window';
       goAway();
       var t = setInterval(function () { if (w.closed) { clearInterval(t); comeBack(); } }, 800);
     }
     if (window.documentPictureInPicture) {
       window.documentPictureInPicture.requestWindow({ width: 344, height: 640 }).then(function (w) {
         popWin = w;
+        popKind = 'pip';
         var st = w.document.createElement('style');
         st.textContent = 'html,body{margin:0;height:100%;background:#12100D;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}';
         w.document.head.appendChild(st);
@@ -682,13 +895,36 @@
     if (!away) return;
     away = false;
     popWin = null;
+    popKind = null;
     if (!session) return;
     show('player');
-    createPlayer();
+    loadYouTube(createPlayer);
   }
   $('[data-bring-back]').addEventListener('click', function () {
     try { if (popWin) popWin.close(); } catch (e) { /* closed */ }
+    if (bc) bc.postMessage({ t: 'close' });
     comeBack();
+  });
+
+  // Leaving for another page of the site while a song plays: the music moves to a
+  // small window so you stay in the room. (The floating Picture-in-Picture window
+  // can't do this: the browser closes it with the page that opened it.)
+  document.addEventListener('click', function (e) {
+    if (mini || !fine || !session || !S || !S.now || S.status !== 'playing') return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    var u;
+    try { u = new URL(a.href, location.href); } catch (err) { return; }
+    if (u.origin !== location.origin || /^\/music(\.html)?\/?$/.test(u.pathname)) return;
+    if (popKind === 'other' || (popKind === 'window' && popWin && !popWin.closed)) return;   // already playing elsewhere
+    var w = openWindow();
+    if (!w) return;
+    if (popKind === 'pip' && popWin) {
+      away = false;                      // the page is leaving: don't bring the player back here
+      try { popWin.close(); } catch (err) { /* closed */ }
+    }
+    destroyPlayer();
   });
 
   // pop-out window: scale the player to the window
