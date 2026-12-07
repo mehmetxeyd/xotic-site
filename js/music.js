@@ -467,6 +467,7 @@
     }
     muteIcon.hidden = !prefs.muted;
     $('.wh-top').classList.toggle('is-on', prefs.muted);
+    $('.wh-top').setAttribute('aria-pressed', String(prefs.muted));
   }
   applyVolume();
   var volTimer;
@@ -513,16 +514,14 @@
   // ---- shuffle and repeat (the whole room) ----
   var shufBtn = $('[data-shuffle]'), repBtn = $('[data-repeat]');
   var REPEAT_NEXT = { off: 'all', all: 'one', one: 'off' };
-  var REPEAT_LABEL = { off: 'Repeat', all: 'Repeat all', one: 'Repeat one' };
   var REPEAT_SAY = { off: 'Repeat off', all: 'Repeat all: the queue goes round', one: 'Repeat one: this song again' };
   function renderModes() {
     var r = S.repeat || 'off', sh = !!S.shuffle;
     shufBtn.classList.toggle('is-on', sh);
     shufBtn.setAttribute('aria-pressed', String(sh));
-    $('[data-shuffle-label]').textContent = sh ? 'Shuffle on' : 'Shuffle';
+    shufBtn.setAttribute('aria-label', sh ? 'Shuffle is on. Press to turn it off, for everyone' : 'Shuffle is off. Press to turn it on, for everyone');
     repBtn.classList.toggle('is-on', r !== 'off');
     repBtn.setAttribute('data-mode', r);
-    $('[data-repeat-label]').textContent = REPEAT_LABEL[r];
     repBtn.setAttribute('aria-label', r === 'off' ? 'Repeat is off. Press to repeat the queue, for everyone'
       : r === 'all' ? 'Repeating the queue. Press to repeat just this song, for everyone'
       : 'Repeating this song. Press to turn repeat off, for everyone');
