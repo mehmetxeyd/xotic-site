@@ -95,11 +95,11 @@
 
       <div class="field">
         <label for="name">Name</label>
-        <input type="text" id="name" name="name" autocomplete="name" required>
+        <input type="text" id="name" name="name" autocomplete="name" maxlength="80" required>
       </div>
       <div class="field">
         <label for="email">Email</label>
-        <input type="email" id="email" name="email" autocomplete="email" required>
+        <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required>
       </div>
       <div class="field">
         <label for="project-type">What's it about?</label>
@@ -112,7 +112,7 @@
       </div>
       <div class="field">
         <label for="message">Message</label>
-        <textarea id="message" name="message" rows="5" required></textarea>
+        <textarea id="message" name="message" rows="5" maxlength="5000" required></textarea>
       </div>
       <label class="consent">
         <input type="checkbox" name="consent" value="yes" required>
@@ -139,5 +139,6 @@
 </footer>
 
 <script src="js/main.js"></script>
+<script src="js/water.js"></script>
 </body>
 </html>

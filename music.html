@@ -68,7 +68,7 @@
     <div class="pod-col">
       <div class="pod-stage" data-stage>
         <div class="pod" data-pod>
-          <div class="pod-depth" aria-hidden="true"><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i></div>
+          <div class="pod-depth" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="pod-face">
             <div class="pod-screen">
               <div class="scr-top">
@@ -86,7 +86,7 @@
                 <p class="lock-msg" data-lock-msg role="alert"></p>
                 <p class="lock-fine">Joining loads YouTube · <a href="privacy.html#music" target="_top">Privacy</a> · <button type="button" class="linkish" data-host-toggle>Host</button></p>
                 <div class="lock-host" data-host-box hidden>
-                  <input type="password" data-host-key placeholder="Host key" aria-label="Host key" autocomplete="current-password">
+                  <input type="password" data-host-key maxlength="256" placeholder="Host key" aria-label="Host key" autocomplete="current-password">
                   <button type="button" data-host-login>Log in</button>
                 </div>
               </form>
@@ -189,7 +189,7 @@
             <div class="panel add-panel" data-panel="add">
               <p class="eyebrow">Add a song</p>
               <form class="add-form" data-add>
-                <input type="text" data-add-input placeholder="Search, or paste a YouTube link" aria-label="Search or paste a YouTube link" autocomplete="off" enterkeyhint="search">
+                <input type="text" data-add-input maxlength="300" placeholder="Search, or paste a YouTube link" aria-label="Search or paste a YouTube link" autocomplete="off" enterkeyhint="search">
                 <button type="submit" class="btn btn-solid">Go</button>
               </form>
               <p class="add-msg" data-add-msg role="status"></p>
@@ -237,6 +237,27 @@
                 <button type="submit" class="btn">Save</button>
               </form>
             </div>
+            <div class="panel chat-panel" data-panel="chat">
+              <div class="panel-head">
+                <p class="eyebrow">Chat</p>
+                <span class="panel-head-side" data-host-only>
+                  <label class="chat-keep">Keep
+                    <select data-chat-days aria-label="How long messages stay">
+                      <option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option><option value="7">7 days</option>
+                    </select>
+                  </label>
+                  <button type="button" class="linkish" data-chat-clear>Clear</button>
+                </span>
+              </div>
+              <ol class="chat-list" data-chat-list aria-live="polite" hidden></ol>
+              <p class="panel-empty" data-chat-empty>No messages yet. Say hi.</p>
+              <form class="add-form chat-form" data-chat-form>
+                <input type="text" data-chat-input maxlength="300" placeholder="Write a message" aria-label="Message" autocomplete="off" enterkeyhint="send">
+                <button type="submit" class="btn btn-solid">Send</button>
+              </form>
+              <p class="chat-msg" data-chat-msg role="status"></p>
+              <p class="panel-fine" data-chat-fine></p>
+            </div>
           </section>
 
           <!-- tab: Playlists (the host makes them, anyone can play them) -->
@@ -264,7 +285,7 @@
                   <button type="button" class="btn" data-pl-play="queue">Add to queue</button>
                 </div>
                 <form class="add-form" data-pl-add data-host-only>
-                  <input type="text" data-pl-add-input placeholder="Search, or paste a YouTube link" aria-label="Add to this playlist: search or paste a YouTube link" autocomplete="off" enterkeyhint="search">
+                  <input type="text" data-pl-add-input maxlength="300" placeholder="Search, or paste a YouTube link" aria-label="Add to this playlist: search or paste a YouTube link" autocomplete="off" enterkeyhint="search">
                   <button type="submit" class="btn btn-solid">Go</button>
                 </form>
                 <div class="pl-chips" data-host-only><button type="button" class="chip" data-pl-add-current>+ Add what's playing</button></div>
@@ -300,6 +321,7 @@
 </footer>
 
 <script src="js/main.js"></script>
+<script src="js/water.js"></script>
 <script src="js/music.js"></script>
 </body>
 </html>

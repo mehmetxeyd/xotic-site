@@ -52,9 +52,15 @@
   }
   function thumb(id) { return 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg'; }
 
-  var current = 'lock';
+  var current = 'lock', pageTitle = document.title;
+  function setTitle() {
+    var t = pageTitle;
+    if (current === 'player' && S && S.now) t = (S.status === 'paused' ? 'Paused · ' : '') + S.now.title + ' — XOTIC';
+    if (document.title !== t) document.title = t;
+  }
   function show(name) {
     current = name;
+    setTitle();
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== name; });
     if (name === 'player') pod.removeAttribute('data-locked'); else pod.setAttribute('data-locked', '');
     if (name !== 'player') pod.classList.remove('is-live');
@@ -105,6 +111,7 @@
     });
     tabPanels.forEach(function (tp) { tp.hidden = tp.getAttribute('data-tabpanel') !== name; });
     diary.setAttribute('data-tab', name);
+    if (name === 'room' && chatList) { $('#tab-room').classList.remove('has-new'); chatList.scrollTop = chatList.scrollHeight; }
   }
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { selectTab(t.getAttribute('data-tab')); });
@@ -129,6 +136,7 @@
     diary.classList.toggle('is-host', host);
     $('[data-pl-name]').readOnly = !host;
     $('[data-pl-caption]').textContent = host ? 'Everyone can play these. Only you can change them.' : 'Made by the host';
+    if (!joined && CHAT) { CHAT.msgs = []; renderChat(); $('#tab-room').classList.remove('has-new'); }   // (CHAT is set further down)
     if (joined) selectTab('playing');
     else {
       tabPanels.forEach(function (tp) { tp.hidden = true; });
@@ -294,7 +302,11 @@
       if (rtt <= bestRtt) { bestRtt = rtt; offset = m.s - (m.t + rtt / 2); }
       return;
     }
+    if (m.type === 'chat_all') { CHAT.msgs = m.msgs || []; CHAT.days = m.days || 1; renderChat(true); return; }
+    if (m.type === 'chat_add' && m.m) { chatAdd(m.m); return; }
+    if (m.type === 'chat_del') { chatDel(m.id); return; }
     if (m.type === 'msg') {
+      if (m.to === 'chat') { chatSay(m.text); if (lastChat && !chatIn.value) chatIn.value = lastChat; return; }
       if (m.to === 'pl') {
         if (plOpenBox.hidden) flash(m.text, m.kind); else plMsg(m.text, m.kind);
         return;
@@ -508,6 +520,7 @@
       artistEl.textContent = 'Add a song below';
     }
     renderModes();
+    setTitle();
     if (!mini) { renderQueue(); renderPeople(); renderHistory(); }
   }
 
@@ -605,14 +618,122 @@
     S.history.forEach(function (h) {
       var li = el('li');
       songRow(h, h.channel + (h.by ? ' · ' + h.by : '')).forEach(function (n) { li.appendChild(n); });
-      var b = el('button', 'mini-btn', 'Again');
-      b.type = 'button'; b.setAttribute('aria-label', 'Queue it again');
+      var b = el('button', 'again-btn');
+      b.type = 'button'; b.setAttribute('aria-label', 'Queue it again'); b.title = 'Queue it again';
+      b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';   // fixed markup, no user text
       b.addEventListener('click', function () { send({ type: 'add', input: h.id }); });
       li.appendChild(b);
       ol.appendChild(li);
     });
     $('[data-history-empty]').hidden = S.history.length > 0;
   }
+
+  // ==========================================================================
+  // Chat (In the room tab). Everything people write is put on the page as plain text;
+  // only http(s) links become links, opened in a new tab.
+  // ==========================================================================
+  var CHAT = { msgs: [], days: 1 }, lastChat = '';
+  var chatList = $('[data-chat-list]'), chatIn = $('[data-chat-input]'), chatDaysSel = $('[data-chat-days]');
+  var chatMsgEl = $('[data-chat-msg]'), chatMsgTimer;
+  // the same characters the server keeps (it drops the rest anyway)
+  var CHAT_BAD = null;
+  try { CHAT_BAD = new RegExp('[^\\p{L}\\p{M}\\p{N} .,!?\'"’‘“”\\-–—()\\/:@#&+=%_~\\p{Extended_Pictographic}\\u200d\\ufe0f\\u{1F3FB}-\\u{1F3FF}\\u{1F1E6}-\\u{1F1FF}]', 'gu'); } catch (e) { /* old browser: the server filters */ }
+
+  function chatSay(t) {
+    chatMsgEl.textContent = t;
+    clearTimeout(chatMsgTimer);
+    chatMsgTimer = setTimeout(function () { chatMsgEl.textContent = ''; }, 3500);
+  }
+  function clock(t) {
+    var d = new Date(t), now = new Date();
+    var hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + hm;
+  }
+  function linkify(p, text) {
+    var re = /https?:\/\/[^\s]+/gi, last = 0, m;
+    while ((m = re.exec(text))) {
+      var raw = m[0], url = raw.replace(/[.,!?:)]+$/, ''), a = null;
+      if (m.index > last) p.appendChild(document.createTextNode(text.slice(last, m.index)));
+      try {
+        var u = new URL(url);
+        if (u.protocol === 'https:' || u.protocol === 'http:') {
+          a = document.createElement('a');
+          a.href = u.href; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow ugc';
+          a.textContent = url.length > 48 ? url.slice(0, 45) + '…' : url;
+        }
+      } catch (e) { /* not a link */ }
+      p.appendChild(a || document.createTextNode(url));
+      if (url.length < raw.length) p.appendChild(document.createTextNode(raw.slice(url.length)));
+      last = m.index + raw.length;
+    }
+    if (last < text.length) p.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function chatRow(x) {
+    var mine = !!(S && S.me && x.by === S.me.cid);
+    var li = el('li', (mine ? 'is-me' : '') + (x.host ? ' is-host' : ''));
+    li.setAttribute('data-id', String(x.id));
+    var head = el('p', 'c-head');
+    head.appendChild(el('b', 'c-name', x.name + (x.host ? ' · host' : '') + (mine ? ' (you)' : '')));
+    head.appendChild(el('span', 'c-time', clock(x.t)));
+    li.appendChild(head);
+    var p = el('p', 'c-text');
+    linkify(p, String(x.text || ''));
+    li.appendChild(p);
+    if (isHost()) {
+      var d = el('button', 'c-del', '✕');
+      d.type = 'button'; d.setAttribute('aria-label', 'Delete this message');
+      d.addEventListener('click', function () { send({ type: 'chat_del', id: x.id }); });
+      li.appendChild(d);
+    }
+    return li;
+  }
+  function chatMeta() {
+    chatList.hidden = !CHAT.msgs.length;
+    $('[data-chat-empty]').hidden = CHAT.msgs.length > 0;
+    chatDaysSel.value = String(CHAT.days);
+    $('[data-chat-fine]').textContent = 'Messages are deleted after ' + CHAT.days + (CHAT.days === 1 ? ' day' : ' days')
+      + (isHost() ? ', or when you clear them.' : '. Links open in a new tab.');
+  }
+  function renderChat(toEnd) {
+    chatList.textContent = '';
+    CHAT.msgs.forEach(function (x) { chatList.appendChild(chatRow(x)); });
+    chatMeta();
+    if (toEnd) chatList.scrollTop = chatList.scrollHeight;
+  }
+  function chatAdd(x) {
+    var near = chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 80;
+    CHAT.msgs.push(x);
+    if (CHAT.msgs.length > 150) { CHAT.msgs.shift(); if (chatList.firstChild) chatList.removeChild(chatList.firstChild); }
+    chatList.appendChild(chatRow(x));
+    chatMeta();
+    var mine = !!(S && S.me && x.by === S.me.cid);
+    if (mine) lastChat = '';
+    if (near || mine) chatList.scrollTop = chatList.scrollHeight;
+    if (!mine && activeTab !== 'room') $('#tab-room').classList.add('has-new');
+  }
+  function chatDel(id) {
+    CHAT.msgs = CHAT.msgs.filter(function (x) { return x.id !== id; });
+    var li = chatList.querySelector('[data-id="' + Number(id) + '"]');
+    if (li) li.parentNode.removeChild(li);
+    chatMeta();
+  }
+  chatIn.addEventListener('input', function () {
+    if (!CHAT_BAD) return;
+    var v = chatIn.value, clean = v.replace(CHAT_BAD, '');
+    if (clean !== v) { chatIn.value = clean; chatSay("Some symbols can't be used in the chat, like < > { } [ ] ; or $."); }
+  });
+  $('[data-chat-form]').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = chatIn.value.replace(/\s+/g, ' ').trim();
+    if (!t || !session) return;
+    lastChat = t;
+    send({ type: 'chat', text: t });
+    chatIn.value = '';
+  });
+  chatDaysSel.addEventListener('change', function () { send({ type: 'chat_days', d: Number(chatDaysSel.value) }); });
+  $('[data-chat-clear]').addEventListener('click', function () {
+    if (CHAT.msgs.length && window.confirm('Delete every message in the chat, for everyone?')) send({ type: 'chat_clear' });
+  });
 
   // progress bar + times, always from the room's clock
   var dragging = false;
