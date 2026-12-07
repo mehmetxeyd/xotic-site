@@ -23,6 +23,10 @@ const QUEUE_MAX = 200;                      // songs waiting in the room
 const QUEUE_PER_LISTENER = 10;              // the host has no per-person limit
 const PL_MAX = 40;                          // host playlists
 const PL_SONGS = 150;                       // songs per playlist
+const CHAT_MAX = 150;                       // messages kept in the room's chat
+const CHAT_LEN = 300;                       // characters per message
+const CHAT_GAP = 1200;                      // ms between one person's messages
+const DAY = 86400000;
 
 // --------------------------------------------------------------------------
 // Worker entry
@@ -47,6 +51,14 @@ export default {
 // --------------------------------------------------------------------------
 // Helpers
 // --------------------------------------------------------------------------
+// A small JSON body (the join, host and settings requests); anything bigger or broken reads as {}
+async function readBody(request, max = 2048) {
+  if (Number(request.headers.get('content-length') || 0) > max) return {};
+  const t = await request.text().catch(() => '');
+  if (t.length > max) return {};
+  try { const j = JSON.parse(t); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch (e) { return {}; }
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -65,8 +77,18 @@ function fromB64u(s) {
 }
 
 function clip(s, n) { s = String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
-function cleanName(s) { return clip(String(s || '').replace(/[<>]/g, ''), 24); }
-function cleanListName(s) { return clip(String(s || '').replace(/[<>]/g, ''), 40); }
+// Text people type (names, playlist names, chat): letters and numbers in any language, spaces,
+// emoji and a short list of punctuation, with / : ? = & % # for links. Everything else is dropped
+// (no < > { } [ ] ` \ $ ; | ^ * and no control or invisible characters). It is always shown as
+// plain text on the page as well; this is a second line of defence.
+const UNSAFE = /[^\p{L}\p{M}\p{N} .,!?'"’‘“”\-–—()\/:@#&+=%_~\p{Extended_Pictographic}\u200d\ufe0f\u{1F3FB}-\u{1F3FF}\u{1F1E6}-\u{1F1FF}]/gu;
+function cleanText(s, n) {
+  const t = String(s || '').slice(0, n * 4).normalize('NFC').replace(/\s+/g, ' ').replace(UNSAFE, '').replace(/ {2,}/g, ' ').trim();
+  const chars = Array.from(t);                       // don't cut an emoji in half
+  return chars.length > n ? chars.slice(0, n).join('').trim() : t;
+}
+function cleanName(s) { return cleanText(s, 24); }
+function cleanListName(s) { return cleanText(s, 40); }
 function songOf(x) { return { id: x.id, title: x.title, channel: x.channel, duration: x.duration || 0 }; }
 function shuffled(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -116,6 +138,7 @@ export class PartyRoom extends DurableObject {
     this.searchCache = new Map();  // query -> { t, results }
     this.lastSearch = new Map();   // cid -> time
     this.plPlayAt = new Map();     // cid -> time a listener last started a playlist
+    this.chatAt = new Map();       // cid -> time of their last chat message
     ctx.blockConcurrencyWhile(async () => {
       this.s = (await ctx.storage.get('state')) || { now: null, status: 'idle', startedAt: 0, pausedAt: 0, queue: [], history: [], seq: 0 };
       this.cfg = (await ctx.storage.get('cfg')) || { period: 'daily', epoch: 1 };
@@ -123,6 +146,7 @@ export class PartyRoom extends DurableObject {
       const meta = (await ctx.storage.get('plmeta')) || { seq: 0, order: [] };
       const got = meta.order.length ? await ctx.storage.get(meta.order.map(pid => 'pl:' + pid)) : new Map();
       this.pl = { seq: meta.seq, lists: meta.order.map(pid => got.get('pl:' + pid)).filter(Boolean) };
+      this.chat = (await ctx.storage.get('chat')) || { seq: 0, msgs: [] };
     });
     // Heartbeats are answered without waking the room
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"type":"hb"}', '{"type":"hb"}'));
@@ -220,7 +244,7 @@ export class PartyRoom extends DurableObject {
   async join(request) {
     const ip = request.headers.get('CF-Connecting-IP') || 'local';
     if (this.limited(ip)) return json({ error: 'Too many tries. Wait a few minutes.' }, 429);
-    const body = await request.json().catch(() => ({}));
+    const body = await readBody(request);
     const code = String(body.code || '').replace(/\D/g, '');
     const { win, len } = this.windowFor();
     let ok = code.length === 6 && code === await this.codeFor(win);
@@ -235,8 +259,8 @@ export class PartyRoom extends DurableObject {
   async hostLogin(request) {
     const ip = request.headers.get('CF-Connecting-IP') || 'local';
     if (this.limited(ip)) return json({ error: 'Too many tries. Wait a few minutes.' }, 429);
-    const body = await request.json().catch(() => ({}));
-    if (!body.key || !(await this.same(body.key, this.env.PARTY_HOST_KEY))) {
+    const body = await readBody(request);
+    if (typeof body.key !== 'string' || !body.key || body.key.length > 256 || !(await this.same(body.key, this.env.PARTY_HOST_KEY))) {
       this.failed(ip);
       return json({ error: "That's not the host key." }, 403);
     }
@@ -253,7 +277,7 @@ export class PartyRoom extends DurableObject {
   async hostSettings(request) {
     const p = await this.bearer(request);
     if (!p || p.r !== 'h') return json({ error: 'Host only.' }, 403);
-    const body = await request.json().catch(() => ({}));
+    const body = await readBody(request);
     if (body.period && PERIODS[body.period]) this.cfg.period = body.period;
     if (body.rotate) {
       this.cfg.epoch++;
@@ -337,6 +361,7 @@ export class PartyRoom extends DurableObject {
       server.serializeAttachment({ cid: p.cid, role: p.r, name: '' });
       this.broadcast();
       this.sendLists(server);
+      this.sendChat(server);
       await this.schedule();
     }
     return new Response(null, { status: 101, webSocket: client });
@@ -353,6 +378,7 @@ export class PartyRoom extends DurableObject {
     if (this.flooding(a.cid)) return;
     // playlists: everyone can look at them and play them; only the host makes and changes them
     if (m.type.startsWith('pl_')) return (a.role === 'h' || m.type === 'pl_get' || m.type === 'pl_play') ? this.playlist(ws, a, m) : undefined;
+    if (m.type.startsWith('chat')) return this.chatMsg(ws, a, m);
 
     const s = this.s;
     switch (m.type) {
@@ -465,6 +491,69 @@ export class PartyRoom extends DurableObject {
     const now = Date.now();
     if (!f || now - f.t > 5000) { this.flood.set(cid, { n: 1, t: now }); return false; }
     return ++f.n > 30;
+  }
+
+  // ---- chat: everyone in the room can talk; the host deletes and sets how long messages stay ----
+  chatDays() { const d = this.cfg.chatDays; return d >= 1 && d <= 7 ? d : 1; }
+  sendChat(ws) {
+    try { ws.send(JSON.stringify({ type: 'chat_all', msgs: this.chat.msgs, days: this.chatDays() })); } catch (e) { /* closed */ }
+  }
+  sendAll(obj) {
+    const t = JSON.stringify(obj);
+    for (const w of this.ctx.getWebSockets()) { try { w.send(t); } catch (e) { /* closed */ } }
+  }
+  saveChat() { return this.ctx.storage.put('chat', this.chat); }
+  // drop messages older than the host's setting; true if any went
+  pruneChat() {
+    const cut = Date.now() - this.chatDays() * DAY, n = this.chat.msgs.length;
+    this.chat.msgs = this.chat.msgs.filter(x => x.t > cut);
+    return this.chat.msgs.length !== n;
+  }
+
+  async chatMsg(ws, a, m) {
+    const c = this.chat, host = a.role === 'h';
+    switch (m.type) {
+      case 'chat': {
+        const text = cleanText(m.text, CHAT_LEN);
+        if (!text) return;
+        const last = this.chatAt.get(a.cid) || 0;
+        if (Date.now() - last < CHAT_GAP) return this.tell(ws, 'Slow down a little.', 'error', 'chat');
+        this.chatAt.set(a.cid, Date.now());
+        const msg = { id: ++c.seq, t: Date.now(), name: a.name || (host ? 'Host' : 'Listener'), by: a.cid.slice(0, 6), host, text };
+        c.msgs.push(msg);
+        if (c.msgs.length > CHAT_MAX) c.msgs.splice(0, c.msgs.length - CHAT_MAX);
+        await this.saveChat();
+        this.sendAll({ type: 'chat_add', m: msg });
+        await this.schedule();
+        return;
+      }
+      case 'chat_del': {                     // host only: one message
+        if (!host || !c.msgs.some(x => x.id === m.id)) return;
+        c.msgs = c.msgs.filter(x => x.id !== m.id);
+        await this.saveChat();
+        this.sendAll({ type: 'chat_del', id: m.id });
+        return;
+      }
+      case 'chat_clear':                     // host only: everything
+        if (!host || !c.msgs.length) return;
+        c.msgs = [];
+        await this.saveChat();
+        this.sendAll({ type: 'chat_all', msgs: [], days: this.chatDays() });
+        await this.schedule();
+        return;
+      case 'chat_days': {                    // host only: keep messages for 1 to 7 days
+        const d = Number(m.d);
+        if (!host || !Number.isInteger(d) || d < 1 || d > 7 || d === this.chatDays()) return;
+        this.cfg.chatDays = d;
+        await this.ctx.storage.put('cfg', this.cfg);
+        if (this.pruneChat()) await this.saveChat();
+        this.sendAll({ type: 'chat_all', msgs: c.msgs, days: d });
+        await this.schedule();
+        return;
+      }
+      default:
+        return;
+    }
   }
 
   // ---- queue & playback -----------------------------------------------------
@@ -704,8 +793,14 @@ export class PartyRoom extends DurableObject {
     const s = this.s;
     let t = null;
     if (s.status === 'playing' && s.now && s.now.duration) t = s.startedAt + s.now.duration * 1000 + 1200;
+    this.emptyPauseAt = 0;
     if (s.status === 'playing' && this.sockets(leaving).length === 0) {
       const e = Date.now() + EMPTY_PAUSE;
+      this.emptyPauseAt = e;
+      t = t ? Math.min(t, e) : e;
+    }
+    if (this.chat.msgs.length) {             // the oldest chat message runs out
+      const e = this.chat.msgs[0].t + this.chatDays() * DAY + 1000;
       t = t ? Math.min(t, e) : e;
     }
     if (t) await this.ctx.storage.setAlarm(t);
@@ -714,8 +809,13 @@ export class PartyRoom extends DurableObject {
 
   async alarm() {
     const s = this.s;
+    if (this.pruneChat()) {
+      await this.saveChat();
+      this.sendAll({ type: 'chat_all', msgs: this.chat.msgs, days: this.chatDays() });
+    }
     if (s.status === 'playing' && s.now && s.now.duration && this.pos() >= s.now.duration) this.songEnded();
-    if (s.status === 'playing' && this.ctx.getWebSockets().length === 0) {
+    // (the alarm can also be for the chat, so only pause once the room has really been empty long enough)
+    if (s.status === 'playing' && this.ctx.getWebSockets().length === 0 && Date.now() >= (this.emptyPauseAt || 0) - 1000) {
       s.pausedAt = Math.max(0, this.pos());
       s.status = 'paused';
     }

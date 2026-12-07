@@ -81,17 +81,69 @@
         </div>
       </div>
 
-      <!-- Film strip: frames go from negative to positive -->
-      <div class="strip darkroom hero-in" style="--i:5" aria-hidden="true">
-        <div class="strip-edge mono-caption"><span>XOTIC 400</span><span>SAFETY FILM ▸</span></div>
-        <div class="strip-frames">
-          <div class="strip-frame" style="--f:0"><img src="images/photo2-sm.jpg" alt="" width="900" height="600"><span>14</span></div>
-          <div class="strip-frame" style="--f:1"><img src="images/photo5-sm.jpg" alt="" width="900" height="600"><span>15</span></div>
-          <div class="strip-frame pick" style="--f:2"><img src="images/photo4-sm.jpg" alt="" width="900" height="600"><span>16</span>
-            <svg class="pencil-ring" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M10 58 C 4 24, 38 4, 64 8 C 92 12, 99 40, 94 64 C 88 90, 56 98, 32 92 C 10 86, 2 64, 12 40 C 16 30, 24 22, 34 18"/></svg>
+      <!-- Film strip (frames go from negative to positive), with a shuffle and its earbuds tangled round it.
+           The cord is drawn twice: once behind the strip and once over it, so it seems to wrap the film. -->
+      <div class="strip-wrap hero-in" style="--i:5">
+        <svg class="cords cords-back" viewBox="-120 -150 1220 510" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M60,165 C56.3,155.8 47.2,125.5 38,110 C28.8,94.5 18,82.3 5,72 C-8,61.7 -30,59.2 -40,48 C-50,36.8 -56.7,19.7 -55,5 C-53.3,-9.7 -44.2,-30.5 -30,-40 C-15.8,-49.5 18,-55.3 30,-52 C42,-48.7 46.2,-26.3 42,-20 C37.8,-13.7 12,-9.8 5,-14 C-2,-18.2 -14.2,-37 0,-45 C14.2,-53 61.7,-62.8 90,-62 C118.3,-61.2 144.2,-62.8 170,-40 C195.8,-17.2 220.3,35.7 245,75 C269.7,114.3 298.8,160.2 318,196 C337.2,231.8 342.2,271.7 360,290 C377.8,308.3 407,311.3 425,306 C443,300.7 455.5,313.2 468,258 C480.5,202.8 484.7,29 500,-25 C515.3,-79 537.3,-61.5 560,-66 C582.7,-70.5 610.3,-70 636,-52 C661.7,-34 692.3,3 714,42 C735.7,81 751.7,141.3 766,182 C780.3,222.7 781.7,266 800,286 C818.3,306 854.3,308.7 876,302 C897.7,295.3 925.3,289.7 930,246 C934.7,202.3 912.3,89.3 904,40 C895.7,-9.3 884,-35 880,-50"/>
+          <path class="lead" d="M880,-50 C889.2,-55 915.8,-70.8 935,-80 C954.2,-89.2 987.2,-95 995,-105 C1002.8,-115 984.2,-134.2 982,-140"/>
+        </svg>
+        <div class="strip darkroom" aria-hidden="true">
+          <div class="strip-edge mono-caption"><span>XOTIC 400</span><span>SAFETY FILM ▸</span></div>
+          <div class="strip-frames">
+            <div class="strip-frame" style="--f:0"><img src="images/photo2-sm.jpg" alt="" width="900" height="600"><span>14</span></div>
+            <div class="strip-frame" style="--f:1"><img src="images/photo5-sm.jpg" alt="" width="900" height="600"><span>15</span></div>
+            <div class="strip-frame pick" style="--f:2"><img src="images/photo4-sm.jpg" alt="" width="900" height="600"><span>16</span>
+              <svg class="pencil-ring" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M10 58 C 4 24, 38 4, 64 8 C 92 12, 99 40, 94 64 C 88 90, 56 98, 32 92 C 10 86, 2 64, 12 40 C 16 30, 24 22, 34 18"/></svg>
+            </div>
+            <div class="strip-frame" style="--f:3"><img src="images/photo3-sm.jpg" alt="" width="900" height="600"><span>17</span></div>
           </div>
-          <div class="strip-frame" style="--f:3"><img src="images/photo3-sm.jpg" alt="" width="900" height="600"><span>17</span></div>
         </div>
+        <svg class="cords cords-front" viewBox="-120 -150 1220 510" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M60,165 C56.3,155.8 47.2,125.5 38,110 C28.8,94.5 18,82.3 5,72 C-8,61.7 -30,59.2 -40,48"/>
+          <path d="M170,-40 C195.8,-17.2 220.3,35.7 245,75 C269.7,114.3 298.8,160.2 318,196 C337.2,231.8 342.2,271.7 360,290"/>
+          <path d="M636,-52 C661.7,-34 692.3,3 714,42 C735.7,81 751.7,141.3 766,182 C780.3,222.7 781.7,266 800,286"/>
+          <path class="lead" d="M880,-50 C883.7,-43.7 893.7,-30.3 902,-12 C910.3,6.3 925.3,48 930,60"/>
+          <ellipse class="bead" cx="880" cy="-50" rx="7" ry="10"/>
+        </svg>
+        <span class="bud bud-1" aria-hidden="true"><svg viewBox="-15 -52 30 54" focusable="false">
+          <defs><linearGradient id="bud1-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#ECE8E0"/><stop offset="1" stop-color="#C9C3B8"/></linearGradient></defs>
+          <path d="M-3.4 0 L-3.9 -29 Q0 -32.5 3.9 -29 L3.4 0 Q0 1.8 -3.4 0Z" fill="url(#bud1-g)"/>
+          <ellipse cx="2" cy="-39" rx="11.5" ry="10" transform="rotate(-18 2 -39)" fill="url(#bud1-g)"/>
+          <ellipse cx="6.5" cy="-42" rx="4.4" ry="2.6" transform="rotate(-18 6.5 -42)" fill="#A39E95"/>
+          <path d="M-3.4 -1.5 Q0 0.2 3.4 -1.5" fill="none" stroke="#B7B1A6" stroke-width="0.8"/>
+        </svg></span>
+        <span class="bud bud-2" aria-hidden="true"><svg viewBox="-15 -52 30 54" focusable="false">
+          <defs><linearGradient id="bud2-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#ECE8E0"/><stop offset="1" stop-color="#C9C3B8"/></linearGradient></defs>
+          <path d="M-3.4 0 L-3.9 -29 Q0 -32.5 3.9 -29 L3.4 0 Q0 1.8 -3.4 0Z" fill="url(#bud2-g)"/>
+          <ellipse cx="2" cy="-39" rx="11.5" ry="10" transform="rotate(-18 2 -39)" fill="url(#bud2-g)"/>
+          <ellipse cx="6.5" cy="-42" rx="4.4" ry="2.6" transform="rotate(-18 6.5 -42)" fill="#A39E95"/>
+          <path d="M-3.4 -1.5 Q0 0.2 3.4 -1.5" fill="none" stroke="#B7B1A6" stroke-width="0.8"/>
+        </svg></span>
+        <a class="shuffle" href="music.html" aria-label="Music: listen together">
+          <svg viewBox="0 0 100 132" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="shuf-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C66C3A"/><stop offset=".55" stop-color="#A04E2C"/><stop offset="1" stop-color="#76321A"/></linearGradient>
+              <radialGradient id="shuf-pad" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#F5EEE2"/><stop offset="1" stop-color="#D6C8B1"/></radialGradient>
+            </defs>
+            <rect x="68.5" y="21" width="7" height="9" fill="#B9B3A8"/>
+            <rect x="66" y="0" width="12" height="23" rx="3.5" fill="#F4F1EA"/>
+            <rect x="66" y="16" width="12" height="1.6" fill="#D6D0C5"/>
+            <rect x="4" y="28" width="92" height="100" rx="13" fill="url(#shuf-body)"/>
+            <rect x="4.8" y="28.8" width="90.4" height="98.4" rx="12.2" fill="none" stroke="#E3A37A" stroke-opacity=".45" stroke-width="1.4"/>
+            <circle cx="22" cy="37" r="1.7" fill="#F2B65A"/>
+            <circle cx="50" cy="80" r="33" fill="url(#shuf-pad)"/>
+            <circle cx="50" cy="80" r="12.5" fill="#E7DCC9" stroke="#6A2B14" stroke-opacity=".22"/>
+            <g fill="#6A2B14">
+              <rect x="47.6" y="54" width="4.8" height="1.6"/><rect x="49.2" y="52.4" width="1.6" height="4.8"/>
+              <rect x="47.6" y="104.4" width="4.8" height="1.6"/>
+              <path d="M30 76.5v7l-5-3.5zM25 76.5v7l-5-3.5zM18.6 76.5h1.4v7h-1.4z"/>
+              <path d="M70 76.5v7l5-3.5zM75 76.5v7l5-3.5zM80 76.5h1.4v7H80z"/>
+              <path d="M44.6 76.6v6.8l4.6-3.4zM51 76.6h1.5v6.8H51zM53.8 76.6h1.5v6.8h-1.5z"/>
+            </g>
+          </svg>
+          <span class="shuffle-tag" aria-hidden="true">Music ▸</span>
+        </a>
       </div>
     </div>
   </div>
@@ -310,6 +362,7 @@
 </footer>
 
 <script src="js/main.js"></script>
+<script src="js/water.js"></script>
 <script src="js/home.js"></script>
 </body>
 </html>

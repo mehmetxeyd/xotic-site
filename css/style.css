@@ -402,11 +402,16 @@ p {
    FOOTER
    ============================================ */
 .site-footer {
+  position: relative;
   border-top: 1px solid var(--border-strong);
   padding: 0 var(--gutter) 2.5rem;
   margin-top: 0;
   overflow: hidden;
 }
+/* under the line it's water (js/water.js); the links stay on top */
+.water-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.site-footer > .footer-grid { position: relative; z-index: 1; }
+.site-footer.is-water::before { -webkit-text-stroke-color: transparent; }
 
 /* Oversized wordmark, printed like a film edge */
 .site-footer::before {
@@ -637,4 +642,6 @@ section { padding: 7rem 0; }
   }
   body::after, .site-nav::before { display: none; }
   body { background-image: none; }
+  .water-canvas { display: none; }
+  .site-footer.is-water::before { -webkit-text-stroke-color: var(--border-strong); }
 }
