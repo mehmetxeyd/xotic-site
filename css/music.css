@@ -261,6 +261,10 @@
 .wh-left { left: 6px; top: 50%; margin-top: -22px; }
 .wh-right { right: 6px; top: 50%; margin-top: -22px; }
 .wh-top.is-on { color: #C42D16; }
+.wh-top svg { width: 21px; height: 21px; }
+.wh-top .w { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.wh-top .ic-muted, .wh-top.is-on .ic-vol { display: none; }
+.wh-top.is-on .ic-muted { display: block; }
 .wh-center {
   position: absolute; left: 50%; top: 50%;
   width: 78px; height: 78px; margin: -39px 0 0 -39px;
@@ -280,17 +284,17 @@
 /* ---- shuffle (left) and repeat (right): small keys on the body, beside the top of the wheel ---- */
 .pod-mode {
   position: absolute; z-index: 2;
-  top: calc(var(--pad) + 318px + 11px);
-  width: 64px;
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  top: calc(var(--pad) + 318px + 10px);
+  width: 44px; height: 44px;       /* a finger-sized target around the 32px key */
+  display: grid; place-items: center;
   padding: 0; border: 0; background: none;
   color: rgba(237, 230, 214, 0.62);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.2s;
 }
-.pod-shuffle { left: calc(var(--pad) - 4px); }
-.pod-repeat { right: calc(var(--pad) - 4px); }
+.pod-shuffle { left: calc(var(--pad) + 6px); }
+.pod-repeat { right: calc(var(--pad) + 6px); }
 .pm-key {
   position: relative;
   display: grid; place-items: center;
@@ -306,10 +310,6 @@
   display: none; place-items: center;
   background: #E8A33D; color: #3A170A;
   font: 700 7.5px/1 var(--font-mono);
-}
-.pm-label {
-  font-family: var(--font-mono); font-stretch: 125%; font-weight: 700;
-  font-size: 7.5px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
 }
 .pod-mode:hover, .pod-mode:focus-visible { color: #EDE6D6; }
 .pod-mode:focus-visible { outline: none; }
@@ -576,7 +576,7 @@
   .t-short { display: inline; }
   .diary-page { min-height: 0; padding: 1.2rem 1rem 1.4rem 2.2rem; margin-top: -4px; }
   .diary-rings { left: -15px; width: 30px; background-size: 30px 36px; }
-  .diary-ribbon { top: auto; bottom: -44px; left: auto; right: 26px; width: 26px; height: 70px; }
+  .diary-ribbon { z-index: 1; top: auto; bottom: -46px; left: 20px; width: 24px; height: 78px; }
   .diary-date { margin-left: 0; }
   .diary-fill { min-height: 5rem; }
 }
