@@ -1,7 +1,7 @@
 // The big XOTIC in the footer, under water.
 // A small WebGL layer under the footer line: caustic light in the page's own rust colours, fine
 // glitter that only shows where the wave lines are, a slow sway, and a camera lens that follows the
-// mouse (or a finger). The lens has an 18–55mm ring, and its middle is clear orange glass: it bends
+// mouse (or a finger). The lens has a thin 18–55mm ring, and its middle is clear glass: it bends
 // the letters a little at the edge but doesn't magnify. The links stay plain HTML on top.
 //
 // Kept light on purpose: it only draws while the footer is on screen and the tab is visible, about
@@ -23,7 +23,10 @@
   } catch (e) { gl = null; }
   if (!gl) return;
 
-  var GLASS = 0.6;   // the glass is this much of the lens's outer radius; the rest is the ring
+  // the ring, as parts of the lens's outer radius, from the glass out: a step down to the glass, the
+  // printed front ring, a dark line, and the rubber grip
+  var GLASS = 0.73, STEP = 0.76, FACE = 0.875, LINE = 0.89;
+  function f(v) { return v.toFixed(3); }
 
   var VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
   var FRAG = [
@@ -41,7 +44,6 @@
     'uniform vec3 uCopper;',
     'uniform vec3 uGold;',
     'uniform vec3 uGlint;',
-    'uniform vec3 uTint;',      // the glass
     'uniform float uDark;',
     'uniform vec4 uLens;',      // centre x, y (CSS px), outer radius, how much it shows (0..1)
     'uniform vec3 uTurn;',      // cos, sin of the ring\'s turn; ring texture scale
@@ -72,7 +74,7 @@
     '  vec2 sp=px+sway;',
     // the lens
     '  float on=uLens.w;',
-    '  float R=uLens.z, rg=R*' + GLASS.toFixed(3) + ';',
+    '  float R=uLens.z, rg=R*' + f(GLASS) + ';',
     '  vec2 lp=px-uLens.xy;',
     '  float dist=length(lp);',
     '  vec2 n=dist>0.001?lp/dist:vec2(0.0);',
@@ -110,23 +112,20 @@
     '    vec2 at=vec2(hash(gc+7.13),hash(gc+3.71))*0.5+0.25;',
     '    float dd=length(fract(g)-at);',
     '    float tw=pow(0.5+0.5*sin(t*(1.8+hs*5.0)+hs*61.0),5.0)*step(0.82,hs)*lines;',
-    '    col=over(col,uGlint,clamp((1.0-smoothstep(0.1,0.42,dd))*tw,0.0,1.0)*(0.5+0.1*uDark));',   // a gold halo
-    '    col=over(col,vec3(1.0,0.97,0.9),clamp((1.0-smoothstep(0.02,0.16,dd))*tw,0.0,1.0)*0.85);',  // and a white point
+    '    col=over(col,uGlint,clamp((1.0-smoothstep(0.1,0.42,dd))*tw,0.0,1.0)*(0.5+0.1*uDark));',   // a halo
+    '    col=over(col,mix(vec3(0.06,0.04,0.025),vec3(1.0,0.97,0.9),uDark),clamp((1.0-smoothstep(0.02,0.16,dd))*tw,0.0,1.0)*0.85);',  // and a point: black on light, white on dark
     '  }',
     '  if(on>0.001&&dist<R*1.5){',
     // the lens's shadow on the bottom: the ring blocks the light, the glass lets it through
     '    vec2 sc=lp-vec2(R*0.07,R*0.16);',
     '    float sd=length(sc), sb=R*0.12;',
     '    float shadow=(1.0-smoothstep(R-sb,R+sb,sd))*smoothstep(rg-sb,rg+sb,sd);',
-    '    shadow+=(1.0-smoothstep(rg-sb,rg+sb,sd))*0.25;',
+    '    shadow+=(1.0-smoothstep(rg-sb,rg+sb,sd))*0.12;',
     '    col=over(col,vec3(0.06,0.03,0.01),shadow*(0.16+0.1*uDark)*on*(1.0-glass));',
-    // the glass: clear orange, a little deeper towards the rim, with the inner wall's shadow
+    // the glass: clear, a faint body that brightens where it bends, and the inner wall's shadow
     '    float rho=dist/rg;',
-    '    vec3 tint=uTint;',
-    '    col.rgb=mix(col.rgb,col.rgb*vec3(1.0,0.7,0.42),glass*0.75);',
-    '    col=over(col,tint,glass*(0.38-0.06*uDark+0.1*bend));',
-    '    col=over(col,vec3(1.0,0.72,0.4),glass*(1.0-smoothstep(0.0,0.75,rho))*0.07*uDark);',   // lit from behind
-    '    col=over(col,vec3(0.08,0.03,0.0),glass*smoothstep(0.8,1.0,rho)*0.22);',
+    '    col=over(col,vec3(1.0),glass*(0.025+0.06*bend)*(1.0-0.4*uDark));',
+    '    col=over(col,vec3(0.05,0.03,0.02),glass*smoothstep(0.86,1.0,rho)*0.2);',
     // reflections of the elements inside, in lens-coating colours, and the window it faces
     '    vec2 key=normalize(vec2(-0.55,-0.85));',
     '    col=over(col,vec3(0.72,0.55,1.0),glass*arc(rho,n,0.8,key,0.022)*0.45);',
@@ -140,21 +139,21 @@
     '    col=over(col,vec3(1.0,0.9,0.75),glass*spot2*0.25);',
     // the ring: printed and knurled in the texture (it turns), lit here (the light doesn\'t turn)
     '    float rr=dist/R;',
-    '    if(rr>' + (GLASS - 0.01).toFixed(3) + '&&rr<1.03){',
+    '    if(rr>' + f(GLASS - 0.01) + '&&rr<1.03){',
     '      vec2 q=vec2(uTurn.x*lp.x+uTurn.y*lp.y,-uTurn.y*lp.x+uTurn.x*lp.y);',
     '      vec4 ring=texture2D(uRing,q*uTurn.z+0.5);',
     '      float diff=dot(n,key);',
-    '      float u=clamp((rr-0.85)/0.15,0.0,1.0);',              // across the rubber grip
-    '      float grip=step(0.85,rr);',
+    '      float u=clamp((rr-' + f(LINE) + ')/' + f(1 - LINE) + ',0.0,1.0);',   // across the rubber grip
+    '      float grip=step(' + f(LINE) + ',rr);',
     '      float shade=1.0+grip*0.75*(2.0*u-1.0)*diff;',
     '      float gspec=grip*pow(max(0.0,(2.0*u-1.0)*diff),6.0)*0.22;',
-    '      float band=smoothstep(0.822,0.828,rr)*(1.0-smoothstep(0.846,0.852,rr));',   // the copper ring
-    '      float cspec=band*(0.25+0.9*pow(max(0.0,diff),3.0));',
-    '      float face=smoothstep(0.655,0.665,rr)*(1.0-smoothstep(0.82,0.83,rr));',      // the front ring
+    '      float band=smoothstep(' + f(FACE - 0.003) + ',' + f(FACE + 0.003) + ',rr)*(1.0-smoothstep(' + f(LINE - 0.003) + ',' + f(LINE + 0.003) + ',rr));',   // the dark line
+    '      float cspec=band*(0.04+0.22*pow(max(0.0,diff),4.0));',
+    '      float face=smoothstep(' + f(STEP - 0.005) + ',' + f(STEP + 0.005) + ',rr)*(1.0-smoothstep(' + f(FACE - 0.005) + ',' + f(FACE + 0.005) + ',rr));',      // the front ring
     '      float sheen=face*pow(abs(diff),10.0)*0.09;',
     '      float lip=exp(-pow((rr-0.99)/0.012,2.0))*max(0.0,diff)*0.55;',            // outer edge catches the light
-    '      float step2=exp(-pow((rr-' + (GLASS + 0.008).toFixed(3) + ')/0.01,2.0))*max(0.0,-diff)*0.45;',   // inner step, lit from inside
-    '      vec3 rc=ring.rgb*shade+vec3(1.0)*(gspec+sheen+lip+step2)*ring.a+uGold*cspec*ring.a;',
+    '      float step2=exp(-pow((rr-' + f(GLASS + 0.008) + ')/0.01,2.0))*max(0.0,-diff)*0.45;',   // inner step, lit from inside
+    '      vec3 rc=ring.rgb*shade+vec3(1.0)*(gspec+sheen+lip+step2)*ring.a+vec3(0.62,0.48,0.38)*cspec*ring.a;',
     '      col=vec4(rc*on+col.rgb*(1.0-ring.a*on),ring.a*on+col.a*(1.0-ring.a*on));',
     '    }',
     '  }',
@@ -183,7 +182,7 @@
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
   var U = {};
-  ['uText', 'uRing', 'uSize', 'uScale', 'uTime', 'uInk', 'uCopper', 'uGold', 'uGlint', 'uTint', 'uDark', 'uLens', 'uTurn', 'uSlosh'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  ['uText', 'uRing', 'uSize', 'uScale', 'uTime', 'uInk', 'uCopper', 'uGold', 'uGlint', 'uDark', 'uLens', 'uTurn', 'uSlosh'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
   function texture(unit) {
     var t = gl.createTexture();
@@ -222,8 +221,7 @@
     gl.uniform3fv(U.uInk, rgb(st.getPropertyValue('--text'), dark ? '#EDE6D6' : '#16130F'));
     gl.uniform3fv(U.uCopper, rgb(dark ? '#D0743A' : '#9C4E1A'));
     gl.uniform3fv(U.uGold, rgb(dark ? '#F2B65A' : '#C98A2B'));
-    gl.uniform3fv(U.uGlint, rgb(dark ? '#F7C77A' : '#C8842C'));
-    gl.uniform3fv(U.uTint, rgb(dark ? '#F5843A' : '#E0600F'));
+    gl.uniform3fv(U.uGlint, rgb(dark ? '#F7C77A' : '#3A2414'));
     gl.uniform1f(U.uDark, dark ? 1 : 0);
     if (ringR) drawRing();
   }
@@ -262,7 +260,7 @@
     x.strokeStyle = '#f00'; x.lineWidth = 1.5; x.strokeText('XOTIC', W / 2, base);   // red: their outlines
     upload(0, tex, textCanvas, false);
 
-    ringR = Math.round(Math.max(58, Math.min(116, fontPx * 0.27)));
+    ringR = Math.round(Math.max(54, Math.min(108, fontPx * 0.25)));
     drawRing();
     ready = true;
   }
@@ -293,39 +291,39 @@
     var g = GLASS;
     var body = dark ? '#2B241E' : '#1C1814', face = dark ? '#211C17' : '#14110F', inner = dark ? '#16120F' : '#0B0908';
     // rubber grip, with knurling
-    annulus(c, R * 0.85, R, body);
+    annulus(c, R * LINE, R, body);
     var ridges = Math.max(48, Math.round(Math.PI * 2 * R / 3.4)), seg = Math.PI * 2 / ridges;
     c.save();
-    c.beginPath(); circle(c, R * 0.985); circle(c, R * 0.865); c.clip('evenodd');
+    c.beginPath(); circle(c, R * 0.985); circle(c, R * (LINE + 0.012)); c.clip('evenodd');
     c.fillStyle = dark ? 'rgba(255,236,210,0.1)' : 'rgba(255,236,210,0.075)';
     for (var i = 0; i < ridges; i++) {
       c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, i * seg, i * seg + seg * 0.42); c.closePath(); c.fill();
     }
     c.restore();
-    var rg = c.createRadialGradient(0, 0, R * 0.85, 0, 0, R);
+    var rg = c.createRadialGradient(0, 0, R * LINE, 0, 0, R);
     rg.addColorStop(0, 'rgba(0,0,0,0.45)'); rg.addColorStop(0.22, 'rgba(0,0,0,0)'); rg.addColorStop(0.78, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,0.5)');
-    annulus(c, R * 0.85, R, rg);
-    // copper line between the grip and the front ring
-    annulus(c, R * 0.822, R * 0.852, dark ? '#B0582A' : '#9E4A22');
-    annulus(c, R * 0.846, R * 0.852, 'rgba(0,0,0,0.45)');
+    annulus(c, R * LINE, R, rg);
+    // a dark bronze line between the grip and the front ring
+    annulus(c, R * FACE, R * (LINE + 0.002), dark ? '#4E3020' : '#3E251A');
+    annulus(c, R * (LINE - 0.004), R * (LINE + 0.002), 'rgba(0,0,0,0.45)');
     // front ring, with fine turned grooves, and its print
-    annulus(c, R * (g + 0.055), R * 0.822, face);
+    annulus(c, R * STEP, R * FACE, face);
     c.lineWidth = 0.5;
-    for (var rr = R * (g + 0.07); rr < R * 0.815; rr += 1.3) {
+    for (var rr = R * (STEP + 0.012); rr < R * (FACE - 0.006); rr += 1.3) {
       c.beginPath(); circle(c, rr); c.strokeStyle = 'rgba(255,240,220,0.035)'; c.stroke();
     }
-    var ts = Math.max(4.6, R * 0.082), tr = R * ((g + 0.055 + 0.822) / 2), ink = 'rgba(238,230,214,0.86)';
+    var ts = Math.max(4.4, R * 0.074), tr = R * ((STEP + FACE) / 2), ink = 'rgba(238,230,214,0.86)';
     // angles are clockwise from the top
     arcText(c, '18–55mm', tr, 0, ts * 1.12, 'rgba(244,238,226,0.95)');
     arcText(c, '1:3.5–5.6', tr, Math.PI * 0.56, ts, ink);
     arcText(c, 'XOTIC', tr, Math.PI * 1.02, ts, ink);
     arcText(c, 'Ø58mm', tr, Math.PI * 1.46, ts, ink);
     c.save(); c.rotate(-Math.PI * 0.2);                      // the zoom index mark
-    c.beginPath(); c.arc(0, -tr, Math.max(1.2, R * 0.013), 0, Math.PI * 2); c.fillStyle = '#D9692A'; c.fill();
+    c.beginPath(); c.arc(0, -tr, Math.max(1.2, R * 0.013), 0, Math.PI * 2); c.fillStyle = '#9A5530'; c.fill();
     c.restore();
     // the step down to the glass
-    annulus(c, R * (g - 0.004), R * (g + 0.055), inner);
-    annulus(c, R * (g + 0.05), R * (g + 0.056), 'rgba(0,0,0,0.6)');
+    annulus(c, R * (g - 0.004), R * STEP, inner);
+    annulus(c, R * (STEP - 0.006), R * STEP, 'rgba(0,0,0,0.6)');
     upload(1, ringTex, ringCanvas, true);
   }
 
