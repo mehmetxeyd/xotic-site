@@ -6,7 +6,7 @@
 
   var BUILD = 'Build/';
   // Fallback sizes (bytes) for the progress bar if the server sends no Content-Length
-  var EXPECTED = { 'Hayu.data.gz': 8015357, 'Hayu.wasm.gz': 11280791 };
+  var EXPECTED = { 'Hayu.data.gz': 8100159, 'Hayu.wasm.gz': 11283238 };
 
   var canvas = document.getElementById('unity-canvas');
   var loading = document.getElementById('loading');
@@ -109,7 +109,8 @@
   var KEYS = {
     up: ['w', 'KeyW', 87], down: ['s', 'KeyS', 83],
     left: ['a', 'KeyA', 65], right: ['d', 'KeyD', 68],
-    space: [' ', 'Space', 32], enter: ['Enter', 'Enter', 13]
+    space: [' ', 'Space', 32], enter: ['Enter', 'Enter', 13],
+    escape: ['Escape', 'Escape', 27]
   };
   var down = {};
   function key(name, isDown) {
