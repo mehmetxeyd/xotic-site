@@ -37,6 +37,14 @@
 /games/silver-lining/*
   Cache-Control: public, max-age=0, must-revalidate
 
+# Cosmic Hide & Seek (pixel-art canvas game): the site-wide CSP, plus the free
+# PeerJS server that pairs two players for online hide and seek (only reached
+# after "Play with a friend"). Always revalidate, so new builds show up at once.
+/games/cosmic-hide-and-seek/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; form-action 'none'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Music (listening party): YouTube's player (privacy-enhanced domain), its
 # thumbnails, and the room's WebSocket. Framable by this site only (pop-out).
 /music
