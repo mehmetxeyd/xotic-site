@@ -6,7 +6,7 @@
 
   var BUILD = 'Build/';
   // Fallback sizes (bytes) for the progress bar if the server sends no Content-Length
-  var EXPECTED = { 'Hayu.data.gz': 8015357, 'Hayu.wasm.gz': 11280791 };
+  var EXPECTED = { 'Hayu.data.gz': 8100159, 'Hayu.wasm.gz': 11283238 };
 
   var canvas = document.getElementById('unity-canvas');
   var loading = document.getElementById('loading');
