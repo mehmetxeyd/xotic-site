@@ -524,6 +524,7 @@
 
 .practice-text h2 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); margin: 1rem 0 1.6rem; max-width: 11ch; }
 .practice-text p { font-size: 1.15rem; max-width: 38ch; margin-bottom: 2rem; }
+.practice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
 
 .practice-list {
   list-style: none;

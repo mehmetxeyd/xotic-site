@@ -31,8 +31,9 @@ if ('IntersectionObserver' in window && !reduceMotion) {
   revealEls.forEach(el => el.classList.add('is-visible'));
 }
 
-// Mark active nav link
-const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+// Mark active nav link (Hayu lives under Games)
+let currentPath = window.location.pathname.split('/').pop() || 'index.html';
+if (currentPath.replace('.html', '') === 'hayu') currentPath = 'games.html';
 document.querySelectorAll('.nav-links a').forEach(link => {
   const href = link.getAttribute('href');
   if (href === currentPath || href.replace('.html', '') === currentPath) {
@@ -52,15 +53,30 @@ if (progress) {
   update();
 }
 
-// Contact form — sends via Web3Forms (see contact.html for setup)
+// Contact form: sends through Web3Forms once a key is set in contact.html.
+// Until then it opens the visitor's email app with the message filled in.
 const contactForm = document.querySelector('#contact-form');
 if (contactForm) {
+  const EMAIL = 'mehmet.xeyd@gmail.com';
   const status = contactForm.querySelector('#form-status');
   const button = contactForm.querySelector('button[type="submit"]');
+  const key = contactForm.querySelector('input[name="access_key"]').value;
+  const viaEmail = !key || key === 'YOUR_WEB3FORMS_ACCESS_KEY_HERE';
+  const label = viaEmail ? 'Write the email' : 'Send message';
   const show = (msg, type) => {
     status.textContent = msg;
     status.className = 'form-status mono-caption is-visible is-' + type;
   };
+
+  if (viaEmail) {
+    // Nothing goes through Web3Forms, so its consent box doesn't apply
+    const consent = contactForm.querySelector('.consent');
+    consent.hidden = true;
+    consent.querySelector('input').required = false;
+    const hint = contactForm.querySelector('.form-hint');
+    if (hint) hint.hidden = false;
+    button.textContent = label;
+  }
 
   contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -70,15 +86,17 @@ if (contactForm) {
       return;
     }
 
-    const key = contactForm.querySelector('input[name="access_key"]').value;
-    if (!key || key === 'YOUR_WEB3FORMS_ACCESS_KEY_HERE') {
-      show('The form isn’t set up yet. Please email mehmet.xeyd@gmail.com directly.', 'error');
+    const data = Object.fromEntries(new FormData(contactForm));
+
+    if (viaEmail) {
+      const subject = (data.project_type || 'Hello') + ', from ' + data.name.trim();
+      const body = data.message.trim() + '\n\n' + data.name.trim() + '\n' + data.email.trim();
+      window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      show('Your email app should open with the message ready to send. If it doesn’t, write to ' + EMAIL + '.', 'success');
       return;
     }
 
-    const data = Object.fromEntries(new FormData(contactForm));
     data.replyto = data.email;
-
     button.disabled = true;
     button.textContent = 'Sending…';
 
@@ -93,10 +111,10 @@ if (contactForm) {
       contactForm.reset();
       show('Thanks, your message was sent. I’ll reply soon.', 'success');
     } catch (err) {
-      show('Something went wrong. Please email mehmet.xeyd@gmail.com instead.', 'error');
+      show('Something went wrong. Please email ' + EMAIL + ' instead.', 'error');
     } finally {
       button.disabled = false;
-      button.textContent = 'Send message';
+      button.textContent = label;
     }
   });
 }
