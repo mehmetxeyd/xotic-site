@@ -32,6 +32,11 @@
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=0, must-revalidate
 
+# Silver lining (three.js game): runs under the site-wide CSP above.
+# Always revalidate, so a new build shows up right after a deploy.
+/games/silver-lining/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Music (listening party): YouTube's player (privacy-enhanced domain), its
 # thumbnails, and the room's WebSocket. Framable by this site only (pop-out).
 /music
