@@ -53,14 +53,6 @@
 <main id="main">
 
 <!-- HERO: the page "develops" on load -->
-<!--
-  Headline alternatives (swap the two .line spans to try one):
-    "Shot on the street. Shared with you here."   <- current
-    "Shot on the street. Built in the browser."
-    "Found on the street. Framed here."
-    "Shot on the street. Kept here for you."
-    "Every frame is a layout."
--->
 <header class="hero">
   <div class="container">
     <div class="hero-meta hero-in" style="--i:0">
@@ -153,8 +145,8 @@
 <!-- TICKER -->
 <div class="ticker" aria-hidden="true">
   <div class="ticker-track">
-    <span>Photography</span><span class="o">Car Culture</span><span>Berlin</span><span class="o">Cybersecurity</span><span>Street Meets</span><span class="o">PKI</span><span>Web Design</span><span class="o">Unity</span>
-    <span>Photography</span><span class="o">Car Culture</span><span>Berlin</span><span class="o">Cybersecurity</span><span>Street Meets</span><span class="o">PKI</span><span>Web Design</span><span class="o">Unity</span>
+    <span>Photography</span><span class="o">Car Culture</span><span>Berlin</span><span class="o">Cybersecurity</span><span>Street Meets</span><span class="o">PKI</span><span>Web Design</span><span class="o">Games</span><span>Music</span><span class="o">Classics</span>
+    <span>Photography</span><span class="o">Car Culture</span><span>Berlin</span><span class="o">Cybersecurity</span><span>Street Meets</span><span class="o">PKI</span><span>Web Design</span><span class="o">Games</span><span>Music</span><span class="o">Classics</span>
   </div>
 </div>
 
@@ -176,11 +168,11 @@
       <p class="intro-lede reveal">I'm Mehmet X. By day I work in cybersecurity. <em>XOTIC</em> is my passion project: car photography from Berlin.</p>
       <p class="reveal">Most of my photos are taken where cars gather: meets, classic car days, the kerb outside a showroom on a Saturday afternoon. I'm rarely after the whole car. I look for the part people walk past, like a badge, a wing or a line of light along a door.</p>
       <p class="reveal">My day job is a different kind of detail work. As a junior PKI consultant I help businesses with certificates, keys and the systems that decide what can be trusted online. Some of that curiosity spills into side projects, like a <a href="work.html#solana">credential revocation prototype on Solana</a>.</p>
-      <p class="reveal">And sometimes I just build things: this website, a few others, and <a href="hayu.html">a small game called Hayu</a> that you can play right here.</p>
+      <p class="reveal">And sometimes I just build things: this website, <a href="music.html">a room where friends listen to music together</a>, and <a href="games.html">a few small games</a> you can play right here.</p>
       <dl class="now reveal">
         <div><dt class="mono-caption">Shooting</dt><dd>Berlin car meets &amp; classics</dd></div>
         <div><dt class="mono-caption">Working</dt><dd>Junior PKI consultant, since 2026</dd></div>
-        <div><dt class="mono-caption">Building</dt><dd>This site, and Hayu, a small game</dd></div>
+        <div><dt class="mono-caption">Building</dt><dd>Small browser games, and this site</dd></div>
         <div><dt class="mono-caption">Carrying</dt><dd>Canon EOS 4000D, 18–55mm</dd></div>
       </dl>
     </div>
@@ -261,7 +253,10 @@
       <p class="eyebrow">On the side</p>
       <h2>I also build the sites that <em>hold</em> work like this.</h2>
       <p>Next to photography, I design and build fast, clean websites for photographers, founders and small businesses who don't want a template.</p>
-      <a href="about.html" class="btn">More about the practice →</a>
+      <div class="practice-actions">
+        <a href="about.html" class="btn">More about the practice →</a>
+        <a class="text-link" href="https://zen.xotic.dev" target="_blank" rel="noopener">Latest: zen web solutions ↗</a>
+      </div>
     </div>
 
     <ol class="practice-list">
@@ -305,19 +300,19 @@
         <p>Certificate revocation status kept on-chain instead of on a CRL server. Anyone can check it, and no wallet is needed.</p>
         <span class="text-link">Read the case study →</span>
       </a>
-      <a href="hayu.html" class="teaser teaser-game reveal" style="--d:1">
+      <a href="games.html" class="teaser reveal" style="--d:1">
         <span class="teaser-no">B</span>
-        <span class="mono-caption">Game · Unity · Playable</span>
-        <h3>Hayu</h3>
-        <p>My first game. You're a heart and the swords keep coming. Play it right here.</p>
-        <span class="text-link">Play in your browser ▶</span>
+        <span class="mono-caption">Games · Playable here</span>
+        <h3>Three small games</h3>
+        <p>A bunny searching tiny planets for a lost kitty, a sky to tile with mirrors, and Hayu, my first game. All three run in your browser.</p>
+        <span class="text-link">Pick one ▶</span>
       </a>
-      <a href="https://zen.xotic.dev" target="_blank" rel="noopener" class="teaser reveal" style="--d:2">
+      <a href="music.html" class="teaser reveal" style="--d:2">
         <span class="teaser-no">C</span>
-        <span class="mono-caption">Web · Client site</span>
-        <h3>zen web solutions</h3>
-        <p>An animated one-page site for a web studio.</p>
-        <span class="text-link">Visit ↗</span>
+        <span class="mono-caption">Cloudflare · WebSockets</span>
+        <h3>A listening room</h3>
+        <p>Friends in different places hear the same song at the same second. They queue songs, vote on what's next and chat.</p>
+        <span class="text-link">Open the room →</span>
       </a>
     </div>
     <p class="teaser-more reveal"><a class="text-link" href="work.html">All projects →</a></p>

@@ -323,6 +323,7 @@ kbd {
    Pressing Play opens it full-screen; Back or the power switch closes it.
    ============================================ */
 .handheld, .hh-power, .bezel-label { display: none; }
+.on-touch { display: none; }
 .bezel { position: relative; }
 
 @media (hover: none) and (pointer: coarse) {
@@ -332,6 +333,8 @@ kbd {
   .hh-controls { margin: 0 -16px; padding-left: 30px; padding-right: 24px; }
   .pill { padding: 12px 10px; }
   .cabinet-bar .keys { display: none; }
+  .on-keys { display: none; }
+  .on-touch { display: inline; }
   .cabinet-bar { justify-content: center; }
 
   /* the body: paper plastic, big rounded corner bottom-right */

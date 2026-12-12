@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Work — XOTIC</title>
-<meta name="description" content="Projects: on-chain credential revocation on Solana, Hayu (a pixel-art game you can play in your browser), static websites and more.">
+<meta name="description" content="Projects: on-chain credential revocation on Solana, a listening room where friends hear the same song at the same second, websites, games and more.">
 <link rel="canonical" href="https://xotic.dev/work">
 <meta name="theme-color" content="#E9E3D5">
 <script src="js/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XOTIC">
 <meta property="og:title" content="Work — XOTIC">
-<meta property="og:description" content="Projects: on-chain credential revocation on Solana, static websites, a Unity game, and more.">
+<meta property="og:description" content="Projects: credential revocation on Solana, a shared listening room, websites and games.">
 <meta property="og:url" content="https://xotic.dev/work">
 <meta property="og:image" content="https://xotic.dev/images/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -56,7 +56,7 @@
   <div class="container">
     <p class="eyebrow reveal">Work</p>
     <h1 class="page-title reveal">Things I've<br>built.</h1>
-    <p class="page-lede reveal">Blockchain prototypes, websites, a game, and the small programs I learned on. Each one links to its source code, and to a live version where there is one.</p>
+    <p class="page-lede reveal">A blockchain prototype, a listening room, websites, and the small programs I learned on. Each one links to its source code, and to a live version where there is one. The games have <a class="inline-link" href="games.html">their own page</a>.</p>
   </div>
 </header>
 
@@ -101,25 +101,60 @@
       </div>
     </article>
 
-    <article class="case case-game darkroom reveal" id="hayu">
+    <article class="case darkroom reveal" id="music">
       <div class="case-head">
-        <p class="mono-caption case-index">Case 02 · Game · 2024–2026</p>
-        <h2>Hayu</h2>
-        <p class="case-summary">My first finished game: a pixel-art dodger built in Unity. You're a heart, the swords keep coming, and you need to dodge twenty-five of them to clear a level. It's released free on itch.io, and you can play it right here on this site.</p>
+        <p class="mono-caption case-index">Case 02 · Cloudflare · 2026</p>
+        <h2>A listening room</h2>
+        <p class="case-summary">Friends in different places hear the same song at the same second. I open the room and share a 6-digit code. Everyone who joins can add songs, vote on what plays next, chat, and play the playlists I've saved. It works on a phone or a computer, and nothing from YouTube loads until you're in.</p>
         <ul class="tags">
-          <li>Unity</li><li>C#</li><li>WebGL</li><li>Pixel art</li><li>itch.io</li>
+          <li>Cloudflare Workers</li><li>Durable Objects</li><li>WebSockets</li><li>YouTube player</li><li>JavaScript</li>
         </ul>
         <div class="case-links">
-          <a class="btn btn-solid" href="hayu.html">Play in your browser ▶</a>
-          <a class="btn" href="https://mehmetxeyd.itch.io/hayu" target="_blank" rel="noopener">itch.io ↗</a>
+          <a class="btn btn-solid" href="music.html">Open the room ▶</a>
+          <a class="btn" href="https://github.com/mehmetxeyd/xotic-site/blob/main/worker/index.js" target="_blank" rel="noopener">Source ↗</a>
         </div>
       </div>
-      <a class="case-shot" href="hayu.html" aria-label="Play Hayu">
-        <img src="images/hayu/play.png" width="1600" height="900" loading="lazy" alt="Hayu gameplay: a pixel heart dodging swords over a pink industrial skyline, counter at 17 of 25">
-        <span class="case-shot-play" aria-hidden="true">▶ Play</span>
-        <span class="mono-caption case-shot-cap">▸ 17 / 25 · Level 1</span>
-      </a>
+
+      <ol class="case-steps">
+        <li>
+          <span class="mono-caption">01 — One room</span>
+          <p>A single Durable Object holds the room: the queue, the votes, the chat, who's listening and when the current song started. Every browser keeps a WebSocket open to it.</p>
+        </li>
+        <li>
+          <span class="mono-caption">02 — One clock</span>
+          <p>Each browser pings the room a few times and keeps the fastest round trip to work out the gap between its clock and the room's. From then on it knows the exact second the song should be at.</p>
+        </li>
+        <li>
+          <span class="mono-caption">03 — Same second</span>
+          <p>If a player drifts by more than half a second or so, it quietly seeks back into place. Pause, skip or seek, and everyone follows.</p>
+        </li>
+      </ol>
     </article>
+  </div>
+</section>
+
+<!-- GAMES: they live on games.html -->
+<section class="games-band">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Games</p>
+      <h2>Three you can <em>play</em></h2>
+    </div>
+    <ul class="game-cards">
+      <li class="reveal" style="--d:0"><a href="games.html#cosmic-hide-and-seek">
+        <img src="images/cosmic-hide-and-seek/cover.jpg" width="1600" height="900" loading="lazy" alt="Cosmic Hide &amp; Seek: a pixel-art bunny in a glass helmet on a small rust-red planet">
+        <span class="mono-caption">2D · Online for two</span><b>Cosmic Hide &amp; Seek</b>
+      </a></li>
+      <li class="reveal" style="--d:1"><a href="games.html#silver-lining">
+        <img src="images/silver-lining/cover.jpg" width="1600" height="900" loading="lazy" alt="Silver lining: a small low-poly planet under a half-finished shell of foil panels">
+        <span class="mono-caption">3D · Three.js</span><b>Silver lining</b>
+      </a></li>
+      <li class="reveal" style="--d:2"><a href="hayu.html">
+        <img src="images/hayu/play.png" width="1600" height="900" loading="lazy" alt="Hayu: a pixel heart dodging swords over a pink skyline">
+        <span class="mono-caption">Pixel art · Unity</span><b>Hayu</b>
+      </a></li>
+    </ul>
+    <p class="games-more reveal"><a class="text-link" href="games.html">All games →</a></p>
   </div>
 </section>
 
@@ -156,8 +191,8 @@
       <article class="project reveal">
         <p class="mono-caption">Web · This site</p>
         <h3>xotic.dev</h3>
-        <p>This site. It's hand-written HTML, CSS and JavaScript, served from Cloudflare's edge with automatic deploys from GitHub.</p>
-        <ul class="tags"><li>HTML</li><li>CSS</li><li>Cloudflare Workers</li></ul>
+        <p>This site. Hand-written HTML, CSS and JavaScript with no framework and no build step. The pages are served from Cloudflare's edge, a small Worker runs the listening room, and every push to GitHub deploys it.</p>
+        <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Cloudflare Workers</li><li>WebGL</li></ul>
         <div class="project-links">
           <a class="text-link" href="https://github.com/mehmetxeyd/xotic-site" target="_blank" rel="noopener">Source ↗</a>
         </div>
@@ -174,10 +209,10 @@
       <h2>Everything Else</h2>
     </div>
     <ul id="repo-list" class="repo-list" data-user="mehmetxeyd" aria-live="polite">
-      <li><a href="https://github.com/mehmetxeyd/solana-credential-revocation" target="_blank" rel="noopener"><span><span class="repo-name">solana-credential-revocation</span><span class="repo-desc">On-chain certificate revocation registry</span></span><span class="mono-caption">HTML / JS</span><span class="mono-caption repo-updated">Updated Oct 2026</span></a></li>
+      <li><a href="https://github.com/mehmetxeyd/xotic-site" target="_blank" rel="noopener"><span><span class="repo-name">xotic-site</span><span class="repo-desc">This website</span></span><span class="mono-caption">JavaScript</span><span class="mono-caption repo-updated">Updated Dec 2026</span></a></li>
+      <li><a href="https://github.com/mehmetxeyd/Hayu" target="_blank" rel="noopener"><span><span class="repo-name">Hayu</span><span class="repo-desc">2D game in Unity</span></span><span class="mono-caption">C#</span><span class="mono-caption repo-updated">Updated Dec 2026</span></a></li>
+      <li><a href="https://github.com/mehmetxeyd/solana-credential-revocation" target="_blank" rel="noopener"><span><span class="repo-name">solana-credential-revocation</span><span class="repo-desc">On-chain certificate revocation registry</span></span><span class="mono-caption">HTML / JS</span><span class="mono-caption repo-updated">Updated Dec 2026</span></a></li>
       <li><a href="https://github.com/mehmetxeyd/zen-site" target="_blank" rel="noopener"><span><span class="repo-name">zen-site</span><span class="repo-desc">Marketing site for zen web solutions</span></span><span class="mono-caption">CSS</span><span class="mono-caption repo-updated">Updated Jun 2026</span></a></li>
-      <li><a href="https://github.com/mehmetxeyd/xotic-site" target="_blank" rel="noopener"><span><span class="repo-name">xotic-site</span><span class="repo-desc">This website</span></span><span class="mono-caption">CSS</span><span class="mono-caption repo-updated">Updated Nov 2026</span></a></li>
-      <li><a href="https://github.com/mehmetxeyd/Hayu" target="_blank" rel="noopener"><span><span class="repo-name">Hayu</span><span class="repo-desc">2D game in Unity</span></span><span class="mono-caption">C#</span><span class="mono-caption repo-updated">Updated Mar 2025</span></a></li>
       <li><a href="https://github.com/mehmetxeyd/C-" target="_blank" rel="noopener"><span><span class="repo-name">C-</span><span class="repo-desc">C# console applications</span></span><span class="mono-caption">C#</span><span class="mono-caption repo-updated">Updated Dec 2024</span></a></li>
     </ul>
     <div class="repos-actions">

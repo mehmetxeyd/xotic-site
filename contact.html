@@ -83,9 +83,10 @@
     </div>
 
     <!--
-      CONTACT FORM — powered by Web3Forms (free, 250 messages/month).
-      Get a key at https://web3forms.com using mehmet.xeyd@gmail.com, then paste it
-      into the access_key value below. The key is safe to be public.
+      CONTACT FORM
+      Right now (no key) the button opens the visitor's email app with the message filled in.
+      To have messages sent straight to your inbox instead: get a free key at https://web3forms.com
+      (250 messages a month) and paste it into the access_key value below. The key is safe to be public.
     -->
     <form id="contact-form" class="contact-form reveal" action="https://api.web3forms.com/submit" method="POST">
       <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY_HERE">
@@ -120,6 +121,7 @@
         <span>I agree that my details will be used to answer my enquiry and sent through Web3Forms, as described in the <a href="privacy.html">privacy policy</a>. I can withdraw this at any time.</span>
       </label>
       <button type="submit" class="btn btn-solid">Send message</button>
+      <p class="form-hint mono-caption" hidden>Opens your email app with this message filled in. Nothing is sent until you press send there.</p>
       <p id="form-status" class="form-status mono-caption" role="status"></p>
     </form>
   </div>
