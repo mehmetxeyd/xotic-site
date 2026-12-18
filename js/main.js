@@ -57,7 +57,7 @@ if (progress) {
 // Until then it opens the visitor's email app with the message filled in.
 const contactForm = document.querySelector('#contact-form');
 if (contactForm) {
-  const EMAIL = 'mehmet.xeyd@gmail.com';
+  const EMAIL = 'mehmet.xeyd@xotic.dev';
   const status = contactForm.querySelector('#form-status');
   const button = contactForm.querySelector('button[type="submit"]');
   const key = contactForm.querySelector('input[name="access_key"]').value;
