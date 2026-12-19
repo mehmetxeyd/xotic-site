@@ -389,10 +389,13 @@
   height: 100%;
   aspect-ratio: 3 / 2;
   object-fit: cover;
+  object-position: var(--pos, 50% 50%);
   transition: transform 1.2s var(--ease), filter 0.6s;
   filter: grayscale(0.35) contrast(1.05);
 }
 .shot.wide .shot-btn img { aspect-ratio: 3 / 1; object-position: 50% 60%; }
+/* Tall frames need their own height when a whole row is tall (the city frames). */
+.shot.tall .shot-btn img { aspect-ratio: 3 / 4; }
 
 .shot:hover .shot-btn img,
 .shot-btn:focus-visible img { transform: scale(1.04); filter: none; }
