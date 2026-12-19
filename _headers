@@ -45,6 +45,11 @@
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; form-action 'none'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
   Cache-Control: public, max-age=0, must-revalidate
 
+# Canal Escape (three.js game): runs under the site-wide CSP above and makes
+# no outside requests. Always revalidate, so a new build shows up right away.
+/games/canal-escape/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Music (listening party): YouTube's player (privacy-enhanced domain), its
 # thumbnails, and the room's WebSocket. Framable by this site only (pop-out).
 /music
