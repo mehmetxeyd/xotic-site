@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Silver lining, play it in your browser — XOTIC</title>
 <meta name="description" content="Silver lining: a free 3D browser game by Mehmet X. Tear foil ads off billboards, stitch them into mirror panels and let the hot air carry them up until the whole sky is tiled and the planet cools.">
 <link rel="canonical" href="https://xotic.dev/games/silver-lining/">
@@ -19,151 +19,160 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/fonts.css">
 <style>
-:root{color-scheme:dark;--bg:#1b0c08;--ink:#fbf1e8;--dim:#e6cbb8;--card:rgba(34,13,8,.8);--line:rgba(255,214,180,.2);--silver:#dfe6ee;--heat:#ff5a24;--life:#8fd36b}
+:root{color-scheme:dark;--bg:#1b0c08;--ink:#fff8f0;--dim:#efd6c3;--glass:rgba(26,10,5,.4);--box:rgba(30,12,6,.84);--edge:rgba(255,236,220,.22);--silver:#dfe6ee;--heat:#ff5a24;--life:#8fd36b;
+ --sh:0 1px 2px rgba(20,6,2,.9),0 0 10px rgba(20,6,2,.55);--st:max(8px,env(safe-area-inset-top));--sb:max(12px,env(safe-area-inset-bottom));--sl:max(10px,env(safe-area-inset-left));--sr:max(10px,env(safe-area-inset-right))}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px}
-#top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
-.col{display:grid;gap:8px;width:min(250px,calc(50% - 5px))}
-h1{font-size:22px;font-weight:800;line-height:1.05;margin:0 0 8px}
-.back{display:inline-flex;align-items:center;min-height:32px;margin-top:4px;font-size:13px;font-weight:600;color:var(--dim);pointer-events:auto}
-.back:hover{color:var(--ink)}
-.box .back{margin:0 0 10px}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--dim)}
-.row b{color:var(--ink);font-size:15px;font-weight:800;white-space:nowrap}
-.bar{position:relative;height:8px;border-radius:5px;background:rgba(255,255,255,.14);margin:4px 0 7px}
-.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--silver);border-radius:5px}
-#heatB{background:linear-gradient(90deg,#ffb347,var(--heat))}
-#sunT{font-size:13px;color:var(--dim)}
-#flights{font-size:13px;display:grid;gap:2px;color:var(--dim)}
-#flights:empty{display:none}
-#prompt{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(480px,calc(100% - 20px));text-align:center;pointer-events:none}
-#pText{font-weight:700;font-size:16px}
-#liftBox{display:flex;align-items:center;gap:10px;margin-top:8px}
-#liftBox .bar{flex:1;height:12px;margin:0}
-#liftB{background:var(--life)}
-#liftBox .th{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
-#liftT{font-size:13px;color:var(--dim);margin-top:6px}
-button{font:inherit;color:inherit;cursor:pointer;pointer-events:auto}
-button:focus-visible{outline:3px solid var(--silver);outline-offset:2px}
-.sq{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-size:22px;font-weight:800;line-height:1}
-#toasts{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(540px,calc(100% - 20px));pointer-events:none}
-.toast{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:7px 14px;font-size:14px;font-weight:600;transition:opacity .5s;text-align:center}
-.toast.corp{border-color:#ffc72c;color:#ffe9a8}
-.toast.good{border-color:var(--life)}
-.toast.out{opacity:0}
-.mk{position:fixed;left:0;top:0;pointer-events:none;font-size:13px;font-weight:700;padding:3px 10px 3px 8px;border-radius:99px;background:rgba(24,9,5,.8);border:1px solid var(--line);white-space:nowrap;display:flex;align-items:center;gap:6px}
-.mk::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--silver);outline-offset:2px}
+svg{width:20px;height:20px;fill:currentColor;flex:none}
+
+/* top: a thin sky bar across the screen, small chips and two icons */
+#skyBar{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 4px);background:rgba(20,8,4,.3);pointer-events:none}
+#covB{position:absolute;left:0;bottom:0;height:4px;width:0;background:linear-gradient(90deg,var(--silver),var(--life));box-shadow:0 0 8px rgba(223,230,238,.8);transition:width .5s}
+#top{position:fixed;top:calc(var(--st) + 6px);left:var(--sl);right:var(--sr);display:flex;align-items:center;gap:6px;pointer-events:none}
+.chip{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 8px;border-radius:99px;background:var(--glass);font-size:13px;font-weight:800;text-shadow:var(--sh);white-space:nowrap;transition:background .3s}
+.chip svg{width:16px;height:16px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.mini{position:relative;width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+.mini i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:linear-gradient(90deg,#ffc36b,var(--heat))}
+#heatC.hot{background:rgba(170,36,10,.6);animation:throb 1s ease-in-out infinite}
+@keyframes throb{50%{transform:scale(1.07)}}
+#skyC{margin-left:auto}
+#skyC .t{font-weight:600;color:var(--dim)}
+.icon{width:36px;height:36px;flex:none;border-radius:11px;border:0;background:var(--glass);display:grid;place-items:center;pointer-events:auto;padding:0}
+.icon svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.icon.on{background:rgba(223,230,238,.38)}
+.icon .x{display:none}
+.icon.off .x{display:block}
+.icon.off .w{display:none}
+
+/* hints float over the game, no boxes */
+#toasts{position:fixed;left:50%;top:calc(var(--st) + 48px);transform:translateX(-50%);display:grid;gap:2px;justify-items:center;width:min(560px,calc(100% - 24px));pointer-events:none}
+.toast{font-size:15px;font-weight:800;line-height:1.3;text-align:center;text-shadow:var(--sh);transition:opacity .5s,transform .5s;animation:tin .3s}
+.toast.corp{color:#ffe08a}
+.toast.good{color:#c9f5ab}
+.toast.out{opacity:0;transform:translateY(-6px)}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+#prompt{position:fixed;left:50%;bottom:calc(var(--sb) + 10px);transform:translateX(-50%);width:min(480px,calc(100% - 24px));text-align:center;pointer-events:none;text-shadow:var(--sh)}
+#pLine{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:800;font-size:16px}
+#pKey{font-size:12px;font-weight:800;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:0 6px;text-shadow:none;background:rgba(26,10,5,.4)}
+#liftW{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:5px;font-size:13px;font-weight:700;color:var(--dim)}
+#liftBar{position:relative;width:110px;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+#liftB{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--life)}
+#liftBar .th{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+#keys{position:fixed;left:var(--sl);bottom:calc(var(--sb) + 2px);font-size:12px;color:var(--dim);text-shadow:var(--sh);pointer-events:none;max-width:250px}
+.mk{position:fixed;left:0;top:0;pointer-events:none;font-size:12px;font-weight:800;padding:2px 9px 2px 7px;border-radius:99px;background:rgba(24,9,5,.45);white-space:nowrap;display:flex;align-items:center;gap:5px;text-shadow:var(--sh)}
+.mk::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,70,20,.65));opacity:0}
 #fade{position:fixed;inset:0;display:grid;place-items:center;background:#1b0a06;opacity:0;pointer-events:none;transition:opacity .7s;padding:24px;text-align:center}
 #fade p{font-size:20px;font-weight:700;max-width:30ch;margin:0}
-#viewBtn{position:fixed;right:10px;bottom:18px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
-#keys{position:fixed;left:10px;bottom:18px;font-size:13px;color:var(--dim);width:calc(50% - 260px);pointer-events:none}
-.ov{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(180deg,rgba(27,12,8,.15),rgba(27,12,8,.9))}
-@media (min-width:1000px){#intro{justify-items:start;padding-left:6vw;background:linear-gradient(90deg,rgba(27,12,8,.85),rgba(27,12,8,0) 62%)}}
-.box{width:min(590px,100%);max-height:calc(100% - 8px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,30px)}
-.box h2{font-size:clamp(36px,7vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800}
-.box p{margin:0 0 12px;font-size:16px;max-width:62ch}
-.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;margin:16px 0;font-size:14px;align-items:center}
-kbd{font:inherit;font-weight:700;font-size:13px;background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap;justify-self:start}
-.tip{color:var(--dim);font-size:14px!important}
-.go{font-weight:800;font-size:17px;min-height:48px;padding:0 28px;border-radius:12px;border:0;background:var(--silver);color:#1b0c08;margin-top:4px}
-#tc{display:none}
-.tkeys{display:none}
-.pre #top,.pre #tc,.pre #viewBtn,.pre #keys{display:none!important}
-.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px}
-.pad button,.acts button{pointer-events:auto;border-radius:14px;border:1px solid var(--line);background:rgba(34,13,8,.78);font-weight:800;touch-action:none;display:grid;place-items:center}
-.acts{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
-.acts button{min-width:66px;height:52px;padding:0 8px;font-size:14px}
-svg{width:22px;height:22px;fill:currentColor}
-@media (max-width:1000px){#keys{display:none}}
+
+/* touch: a see-through stick on the left, one action button on the right */
+#joy,#act,#size{display:none}
+#joy{position:fixed;left:calc(var(--sl) + 72px);top:calc(100% - var(--sb) - 82px);width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);pointer-events:none;opacity:.55;transition:opacity .2s}
+#joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.55)}
+#joy.live{opacity:1;transition:none}
+#act{position:fixed;right:calc(var(--sr) + 8px);bottom:calc(var(--sb) + 18px);width:86px;height:86px;border-radius:50%;border:0;padding:4px;background:conic-gradient(var(--ring,rgba(223,230,238,.85)) calc(var(--p,0)*1turn),rgba(255,255,255,.16) 0);pointer-events:auto;touch-action:none}
+#act>span{display:grid;place-content:center;width:100%;height:100%;border-radius:50%;background:rgba(26,10,5,.32);text-shadow:var(--sh);transition:background .2s;line-height:1.1}
+#act b{font-size:16px;font-weight:800}
+#act small{font-size:11px;font-weight:700;color:var(--dim)}
+#act.can>span{background:rgba(255,255,255,.3)}
+#act.pop{animation:pop .3s}
+@keyframes pop{40%{transform:scale(1.12)}}
+#size{position:fixed;right:calc(var(--sr) + 104px);bottom:calc(var(--sb) + 38px);align-items:center;gap:6px;pointer-events:none}
+#size button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(26,10,5,.3);font-size:22px;font-weight:800;line-height:1;pointer-events:auto;touch-action:none;padding:0;text-shadow:var(--sh)}
+#size b{min-width:24px;text-align:center;font-size:16px;text-shadow:var(--sh)}
 @media (pointer:coarse){
- #tc{display:flex;position:fixed;left:10px;right:10px;bottom:12px;justify-content:space-between;align-items:flex-end;gap:8px;pointer-events:none}
- #prompt{bottom:126px}
- #pText{font-size:15px}
- #toasts{top:172px;bottom:auto}
- .pad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,50px)}
- .acts button{min-width:58px;height:50px;font-size:13px}
- #viewBtn,#keys,.keys{display:none}
- .tkeys{display:block}
+ #joy,#act{display:block}
+ #size{display:flex}
+ #keys,.kb{display:none!important}
+ #prompt{bottom:calc(var(--sb) + 118px)}
+ #shC{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (pointer:fine){.tch{display:none!important}}
+@media (max-width:380px){#skyC .t{display:none}.mini{width:34px}}
+@media (max-width:1000px){#keys{display:none}}
+.pre #skyBar,.pre #top,.pre #toasts,.pre #prompt,.pre #keys,.pre #joy,.pre #act,.pre #size{display:none!important}
+.paused .mk,.paused #toasts,.paused #prompt,.paused #joy,.paused #act,.paused #size{visibility:hidden}
+@media (pointer:coarse) and (max-height:500px){#prompt{bottom:calc(var(--sb) + 14px);width:min(420px,calc(100% - 340px))}}
+
+/* screens */
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:calc(var(--st) + 50px) 16px calc(var(--sb) + 10px);background:linear-gradient(180deg,rgba(27,12,8,.15),rgba(27,12,8,.88));overflow:auto}
+@media (min-width:1000px){#intro{justify-items:start;padding-left:6vw;background:linear-gradient(90deg,rgba(27,12,8,.85),rgba(27,12,8,0) 62%)}}
+.box{width:min(500px,100%);background:var(--box);border:1px solid var(--edge);border-radius:20px;padding:clamp(18px,4vw,28px)}
+.box.sm{width:min(360px,100%);text-align:center}
+.box h2{font-size:clamp(34px,8vw,50px);line-height:1;margin:0 0 12px;font-weight:800}
+.box p{margin:0 0 12px;font-size:15px}
+.how{list-style:none;padding:0;margin:14px 0 16px;display:grid;gap:9px}
+.how li{display:flex;gap:11px;align-items:center;font-size:14px;line-height:1.35}
+.how li i{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--silver);color:#1b0c08;font-style:normal;font-weight:800;font-size:13px}
+.ctl{font-size:13px!important;color:var(--dim)}
+.go{display:block;width:100%;font-weight:800;font-size:18px;min-height:52px;border-radius:14px;border:0;background:var(--silver);color:#1b0c08;margin-top:6px}
+.alt{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.07);font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;margin-top:8px}
+.back{position:fixed;top:calc(var(--st) + 4px);left:var(--sl);display:flex;align-items:center;min-height:38px;padding:0 13px;border-radius:11px;background:var(--glass);color:var(--ink);font-size:14px;font-weight:700;text-decoration:none;text-shadow:var(--sh)}
+#sndBtn{position:fixed;top:calc(var(--st) + 4px);right:var(--sr)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body class="pre">
 <canvas id="c" tabindex="0" aria-label="Game view"></canvas>
 <div id="vig"></div>
+<div id="skyBar" role="progressbar" aria-label="Sky covered"><i id="covB"></i></div>
 <div id="top">
- <div class="col">
-  <div class="card">
-   <h1>Silver lining</h1>
-   <div class="row"><span>Sky covered</span><b id="covT">0%</b></div>
-   <div class="bar"><i id="covB"></i></div>
-   <div class="row"><span id="cellT">0 / 320 sky cells</span><b id="tempT">64°C</b></div>
-   <a class="back" href="/games">← All games</a>
-  </div>
-  <div id="flights" class="card"></div>
- </div>
- <div class="col">
-  <div class="card">
-   <div class="row"><span>Foil sheets</span><b id="shT">0 / 20</b></div>
-   <div class="bar"><i id="shB"></i></div>
-   <div class="row"><span>Body heat</span><b id="heatT">20%</b></div>
-   <div class="bar"><i id="heatB"></i></div>
-   <div id="sunT">Morning</div>
-  </div>
- </div>
+ <div class="chip" id="heatC" title="Body heat"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0v9.6a4.5 4.5 0 1 1-4 0z"/></svg><span class="mini"><i id="heatB"></i></span><b id="heatT">20%</b></div>
+ <div class="chip" id="shC" title="Foil sheets"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 11.5l9 4 9-4v2.2l-9 4-9-4zM3 16l9 4 9-4v2.2l-9 4-9-4z"/></svg><b id="shT">0/20</b></div>
+ <div class="chip" id="skyC" title="Sky covered"><svg id="sunI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4.2 5.6l1.4-1.4 2.8 2.8-1.4 1.4zM15.6 17l1.4-1.4 2.8 2.8-1.4 1.4zM4.2 18.4l2.8-2.8 1.4 1.4-2.8 2.8zM15.6 7l2.8-2.8 1.4 1.4-2.8 2.8z"/></svg><svg id="moonI" viewBox="0 0 24 24" hidden><path d="M15 3a9 9 0 1 0 6 15.7A8 8 0 0 1 15 3z"/></svg><b id="covT">0%</b><span class="t" id="tempT">64°C</span></div>
+ <button class="icon" id="viewBtn" aria-label="Orbit view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.2 0 2.6 2.3 3 6H9c.4-3.7 1.8-6 3-6zm-3.5.8C7.7 6.3 7.1 8 7 10H4.3a8 8 0 0 1 4.2-5.2zm7 0A8 8 0 0 1 19.7 10H17c-.1-2-.7-3.7-1.5-5.2zM4.3 12H7c.1 2 .7 3.7 1.5 5.2A8 8 0 0 1 4.3 12zm4.7 0h6c-.4 3.7-1.8 6-3 6s-2.6-2.3-3-6zm8 0h2.7a8 8 0 0 1-4.2 5.2c.8-1.5 1.4-3.2 1.5-5.2z"/></svg></button>
+ <button class="icon" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
 </div>
 <div class="mk" id="mAd" style="--c:#ffc72c" hidden></div>
 <div class="mk" id="mUp" style="--c:#ff6a2b" hidden></div>
 <div class="mk" id="mSh" style="--c:#8fe6ff" hidden></div>
-<div id="prompt" hidden><div class="card">
- <div id="pText"></div>
- <div id="liftW" hidden>
-  <div id="liftBox"><button class="sq" id="minus" aria-label="Fewer sheets">−</button><div class="bar"><i id="liftB"></i><span class="th"></span></div><button class="sq" id="plus" aria-label="More sheets">+</button></div>
-  <div id="liftT"></div>
- </div>
-</div></div>
-<div id="toasts"></div>
-<button id="viewBtn">Orbit view</button>
-<div id="keys">W A S D to move · Shift to run · E to tear or pick up · Space to release · [ ] panel size · V view · drag to look</div>
-<div id="tc">
- <div class="pad">
-  <button data-k="up" style="grid-column:2;grid-row:1" aria-label="Walk forward"><svg viewBox="0 0 24 24"><path d="M12 4l8 14H4z"/></svg></button>
-  <button data-k="left" style="grid-column:1;grid-row:2" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M4 12l14-8v16z"/></svg></button>
-  <button data-k="down" style="grid-column:2;grid-row:2" aria-label="Walk back"><svg viewBox="0 0 24 24"><path d="M12 20L4 6h16z"/></svg></button>
-  <button data-k="right" style="grid-column:3;grid-row:2" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M20 12L6 4v16z"/></svg></button>
- </div>
- <div class="acts">
-  <button data-a="act">Grab</button><button data-a="rel">Release</button><button data-a="view">View</button>
-  <button data-a="less">Fewer</button><button data-a="more">More</button><button data-k="run">Run</button>
+<div id="toasts" aria-live="polite"></div>
+<div id="prompt" hidden>
+ <div id="pLine"><span id="pKey">E</span><span id="pText"></span></div>
+ <div id="liftW" hidden><span id="liftBar"><i id="liftB"></i><span class="th"></span></span><span id="liftT"></span></div>
+</div>
+<div id="keys">WASD walk · Shift run · E or Space: tear, pick up, launch · [ ] panel size · V view · P pause</div>
+<div id="joy" aria-hidden="true"><i></i></div>
+<div id="size" hidden><button id="minus" aria-label="Fewer sheets">−</button><b id="sizeN">1</b><button id="plus" aria-label="More sheets">+</button></div>
+<button id="act" aria-label="Tear, pick up or launch"><span><b id="actL">Foil</b><small id="actS">0/20</small></span></button>
+<div id="fade"><p>You passed out from the heat. Someone dragged you into the shade, but your foil is gone.</p></div>
+
+<div class="ov" id="intro">
+ <a class="back" href="/games">← All games</a>
+ <button class="icon" id="sndBtn" aria-label="Sound on"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.5 6a8.5 8.5 0 0 1 0 12l-1.4-1.4a6.5 6.5 0 0 0 0-9.2z"/><path class="x" d="M15.5 9.9l1.4-1.4 1.6 1.6 1.6-1.6 1.4 1.4-1.6 1.6 1.6 1.6-1.4 1.4-1.6-1.6-1.6 1.6-1.4-1.4 1.6-1.6z"/></svg></button>
+ <div class="box">
+  <h2>Silver lining</h2>
+  <p>The sun is cooking the Earth, and the corporations sell shade, water and air back to you. But their ads are printed on foil, and the backs are mirrors.</p>
+  <ul class="how">
+   <li><i>1</i><span><b>Tear down ads</b> for foil sheets.</span></li>
+   <li><i>2</i><span><b>Launch panels</b> from the glowing updrafts. Big panels need strong ones.</span></li>
+   <li><i>3</i><span><b>Stay cool</b> in the shade, in water or on the night side.</span></li>
+  </ul>
+  <p class="ctl kb">WASD walk · Shift run · E or Space: tear, pick up, launch · [ ] panel size · V orbit view · P pause</p>
+  <p class="ctl tch">Drag on the left to walk, drag on the right to look around. The round button tears, picks up and launches.</p>
+  <button class="go" id="go">Play</button>
  </div>
 </div>
-<div id="fade"><p>You passed out from the heat. Someone dragged you back to the shelter, but your foil is gone.</p></div>
-<div class="ov" id="intro"><div class="box">
- <a class="back" href="/games">← All games</a>
- <h2>Silver lining</h2>
- <p>The sun is cooking the Earth. There are no rockets and no way off the planet, just heat, and the corporations selling shade, water and air back to you.</p>
- <p>Their ads are everywhere, printed on foil, and the backs are mirrors. Tear them down, stitch them into panels and let the hot air carry them up. Tile the whole sky and the world starts to cool.</p>
- <div class="keys">
-  <kbd>W A S D</kbd><span>Walk and turn (arrow keys work too). Shift to run.</span>
-  <kbd>E</kbd><span>Tear down an ad, or pick up a panel that fell</span>
-  <kbd>Space</kbd><span>Inside an updraft: stitch your sheets into a panel and let go</span>
-  <kbd>[ ]</kbd><span>Fewer or more sheets in the next panel</span>
-  <kbd>V</kbd><span>Orbit view. Drag to look around, scroll to zoom.</span>
- </div>
- <p class="tkeys">Use the arrow pad to walk and turn. Grab tears down ads, Release lets a panel go inside an updraft, and Fewer or More changes the panel size. Drag the scene to look around.</p>
- <p class="tip">Updrafts are strongest where it is hottest, which is also where you overheat fastest. Big panels cover more sky but need a stronger updraft, and every updraft weakens as the world cools.</p>
- <button class="go" id="go">Start</button>
+
+<div class="ov" id="pause" hidden><div class="box sm">
+ <h2>Paused</h2>
+ <p class="ctl" id="pStats"></p>
+ <button class="go" id="resume">Resume</button>
+ <button class="alt" id="pSound">Sound: on</button>
+ <a class="alt" href="/games">All games</a>
 </div></div>
+
 <div class="ov" id="win" hidden><div class="box">
  <h2>The sky is silver</h2>
  <p>Every cell is covered. Sunlight still gets through, just less of it. The lake is full, the trees are back, and HelioCorp is suing the sky.</p>
- <p class="tip" id="winStats"></p>
+ <p class="ctl" id="winStats"></p>
  <button class="go" id="again">Keep wandering</button>
+ <a class="alt" href="/games">All games</a>
 </div></div>
 <script src="three.min.js"></script>
 <script src="game.js"></script>
