@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!-- Canal Escape. Copyright (c) 2026 Mehmet X. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Canal Escape, play it in your browser — XOTIC</title>
+<meta name="description" content="Canal Escape: a free blocky 3D browser game by Mehmet X. A whale has swum into a city canal. Dodge the logs, bin bags and shopping trolleys and guide it out to the sea. Plays on phones and laptops.">
+<link rel="canonical" href="https://xotic.dev/games/canal-escape/">
+<meta name="theme-color" content="#2f9fe0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XOTIC">
+<meta property="og:title" content="Canal Escape, play it in your browser">
+<meta property="og:description" content="A whale is stuck in a city canal. Dodge sixty rows of rubbish and get it back to the sea. Free, in your browser, on phone or laptop.">
+<meta property="og:url" content="https://xotic.dev/games/canal-escape/">
+<meta property="og:image" content="https://xotic.dev/images/canal-escape/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Lilita One';src:url(fonts/lilita-one.woff2) format('woff2');font-display:swap}
+:root{--navy:#12324d;--dim:#4f6b80;--yel:#ffd23f;--blue:#1f7fd1;--sky:#e9f6fd;--d:'Lilita One',system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#2f9fe0}
+body{font:600 15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--navy);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))}
+#menu{justify-content:space-between;pointer-events:none}
+#menu>*{pointer-events:auto}
+.logo{font:400 clamp(54px,14vw,104px)/.84 var(--d);color:#fff;text-align:center;margin:clamp(34px,8vh,72px) 0 0;text-shadow:0 4px 0 var(--navy),0 9px 0 rgba(18,50,77,.3);transform:rotate(-4deg);letter-spacing:.01em}
+.head{display:flex;flex-direction:column;align-items:center}
+.logo span{display:block}
+.logo span+span{color:var(--yel)}
+.tag{margin:16px 0 0;background:var(--navy);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px;transform:rotate(-2deg)}
+.panel,.card{width:min(360px,100%);background:#fff;border:3px solid var(--navy);border-radius:22px;box-shadow:0 6px 0 var(--navy);text-align:center}
+.panel{padding:12px 12px 10px}
+.picker{display:flex;align-items:center;gap:8px}
+.arrow{width:50px;height:50px;flex:none;border-radius:14px;border:3px solid var(--navy);background:var(--sky);font:400 34px/1 var(--d);color:var(--navy);box-shadow:0 3px 0 var(--navy);padding:0 0 4px}
+.arrow:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+#wBox{flex:1;display:grid;gap:1px;min-width:0}
+#wName{font:400 27px/1.1 var(--d)}
+#wInfo{font-size:13px;color:var(--dim)}
+#wBox.locked #wName{color:#8a9aa6}
+.dots{display:flex;justify-content:center;gap:7px;margin:10px 0 12px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#d6e4ec;transition:transform .15s}
+.dots i.u{background:#8cc5e6}
+.dots i.on{background:var(--navy);transform:scale(1.3)}
+.btn{display:block;width:100%;font:400 25px/1 var(--d);color:var(--navy);background:var(--yel);border:3px solid var(--navy);border-radius:16px;min-height:58px;padding:0 20px;box-shadow:0 5px 0 var(--navy)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--navy)}
+.btn:disabled{background:#dfe6eb;color:#8a9aa6;cursor:default}
+.btn.alt{background:#fff;font-size:21px;min-height:50px}
+.stats{margin:9px 0 0;font-size:13px;color:var(--dim)}
+.keys{margin:6px 0 0;font-size:12px;color:var(--dim);display:none}
+.kb .keys{display:block}
+
+.icon{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:48px;height:48px;border-radius:14px;border:3px solid var(--navy);background:#fff;box-shadow:0 3px 0 var(--navy);display:grid;place-items:center;color:var(--navy);padding:0}
+.icon svg{width:24px;height:24px;fill:currentColor}
+.icon .x{display:none}
+.icon.off .x{display:block}
+.icon.off .w{display:none}
+.back{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:14px;background:rgba(18,50,77,.75);color:#fff;font-size:14px;text-decoration:none}
+
+#hud{pointer-events:none;padding:0}
+#prog{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--navy);border-radius:99px;padding:6px 14px 6px 8px;box-shadow:0 3px 0 var(--navy);width:min(320px,calc(100% - 150px))}
+.track{position:relative;flex:1;height:14px;border-radius:99px;background:#d6ecf8}
+#progFill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#6cc8f0,var(--blue));transition:width .25s}
+.track::after{content:'';position:absolute;right:-3px;top:-4px;width:9px;height:22px;border-radius:3px;background:var(--navy)}
+#progText{font:400 19px/1 var(--d);min-width:48px;text-align:right}
+#pauseBtn{pointer-events:auto}
+#jumpBtn{--p:0;position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));width:96px;height:96px;border-radius:50%;border:3px solid var(--navy);padding:7px;background:conic-gradient(var(--blue) calc(var(--p)*1turn),#d6ecf8 0);box-shadow:0 5px 0 var(--navy);pointer-events:auto;touch-action:none}
+#jumpBtn .in{width:100%;height:100%;border-radius:50%;background:#e8eef2;border:3px solid var(--navy);display:grid;place-content:center;gap:4px;color:#8a9aa6;transition:background .2s}
+#jumpBtn.ready .in{background:var(--yel);color:var(--navy)}
+#jumpBtn .jl{font:400 20px/1 var(--d)}
+#jumpBtn .pips{display:flex;justify-content:center;gap:4px}
+#jumpBtn .pips i{width:8px;height:8px;border-radius:50%;border:2px solid currentColor}
+#jumpBtn .pips i.on{background:var(--navy);border-color:var(--navy)}
+#jumpBtn .key{position:absolute;left:50%;bottom:-27px;transform:translateX(-50%);font-size:11px;color:#fff;background:rgba(18,50,77,.75);border-radius:6px;padding:2px 6px;display:none}
+.kb #jumpBtn .key{display:block}
+.kb #jumpBtn{bottom:44px}
+#jumpBtn.pop{animation:pop .45s}
+#jumpBtn.no{animation:no .3s}
+@keyframes pop{30%{transform:scale(1.18)}}
+@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#hint{position:fixed;left:50%;top:max(84px,calc(env(safe-area-inset-top) + 72px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);text-align:center;font:400 21px/1.2 var(--d);color:#fff;text-shadow:0 2px 0 var(--navy),0 0 8px rgba(18,50,77,.5);opacity:0;transition:opacity .4s}
+#hint.on{opacity:1}
+#toast{position:fixed;left:50%;top:max(124px,calc(env(safe-area-inset-top) + 112px));transform:translateX(-50%) scale(.8);font:400 26px/1.1 var(--d);color:var(--yel);text-shadow:0 3px 0 var(--navy),0 0 10px rgba(18,50,77,.45);white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s}
+#toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+
+.modal{justify-content:center;background:rgba(18,50,77,.38)}
+.card{padding:20px 18px 18px}
+.card h2{font:400 54px/1 var(--d);margin:0 0 6px;color:var(--navy)}
+.big{margin:0;display:grid}
+.big b{font:400 64px/1 var(--d);color:var(--blue)}
+.big span{color:var(--dim)}
+.sub{margin:8px 0 0;color:var(--dim)}
+#winText{color:var(--navy);font-size:17px}
+#winSaved{margin-top:2px}
+.unlock{margin:12px 0 0;padding:9px 12px;border-radius:12px;background:var(--sky);font-size:14px}
+.unlock.new{background:var(--yel);font:400 19px/1.2 var(--d)}
+.col{display:grid;gap:12px;margin-top:16px}
+@media (max-height:560px){
+ .logo{font-size:52px;margin-top:10px}
+ .tag{display:none}
+ .card h2{font-size:40px}
+ .big b{font-size:48px}
+}
+@media (max-height:560px) and (orientation:landscape){
+ #menu{flex-direction:row;align-items:flex-end}
+ .head{align-self:flex-start;align-items:flex-start;margin:44px 0 0 4px}
+ .logo{font-size:44px;margin:0;transform:rotate(-3deg)}
+ .panel{width:min(330px,50%)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Canal Escape game view"></canvas>
+
+<div id="menu" class="screen">
+ <a id="back" class="back" href="/games" hidden>← All games</a>
+ <button id="soundBtn" class="icon" aria-label="Sound on"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.5 6a8.5 8.5 0 0 1 0 12l-1.4-1.4a6.5 6.5 0 0 0 0-9.2z"/><path class="x" d="M15.5 9.9l1.4-1.4 1.6 1.6 1.6-1.6 1.4 1.4-1.6 1.6 1.6 1.6-1.4 1.4-1.6-1.6-1.6 1.6-1.4-1.4 1.6-1.6z"/></svg></button>
+ <div class="head">
+  <h1 class="logo"><span>Canal</span><span>Escape</span></h1>
+  <p class="tag">Get the whale back to the sea</p>
+ </div>
+ <div class="panel">
+  <div class="picker">
+   <button id="prevW" class="arrow" aria-label="Previous whale">‹</button>
+   <div id="wBox"><b id="wName">Orca</b><span id="wInfo"></span></div>
+   <button id="nextW" class="arrow" aria-label="Next whale">›</button>
+  </div>
+  <div id="dots" class="dots" aria-hidden="true"></div>
+  <button id="playBtn" class="btn">Play</button>
+  <p id="stats" class="stats"></p>
+  <p class="keys">← → dodge · Space jump · P pause</p>
+ </div>
+</div>
+
+<div id="hud" class="screen" hidden>
+ <div id="prog" role="progressbar" aria-label="Rubbish dodged"><div class="track"><i id="progFill"></i></div><b id="progText">0/60</b></div>
+ <button id="pauseBtn" class="icon" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+ <button id="jumpBtn" aria-label="Jump"><span class="in"><span class="jl">JUMP</span><span class="pips"><i></i><i></i><i></i></span></span><span class="key">Space</span></button>
+ <div id="hint"></div>
+ <div id="toast"></div>
+</div>
+
+<div id="over" class="screen modal" hidden><div class="card">
+ <h2 id="overTitle">Bonk!</h2>
+ <p class="big"><b id="overScore">0</b><span>of 60 dodged</span></p>
+ <p id="overBest" class="sub"></p>
+ <p id="overUnlock" class="unlock"></p>
+ <div class="col"><button id="retryBtn" class="btn">Try again</button><button id="menuBtn" class="btn alt">Whales</button></div>
+</div></div>
+
+<div id="win" class="screen modal" hidden><div class="card">
+ <h2>Free!</h2>
+ <p id="winText" class="sub"></p>
+ <p id="winSaved" class="sub"></p>
+ <p id="winUnlock" class="unlock"></p>
+ <div class="col"><button id="againBtn" class="btn">Play again</button><button id="menuBtn2" class="btn alt">Whales</button></div>
+</div></div>
+
+<div id="pause" class="screen modal" hidden><div class="card">
+ <h2>Paused</h2>
+ <div class="col"><button id="resumeBtn" class="btn">Resume</button><button id="pSoundBtn" class="btn alt">Sound: on</button><button id="quitBtn" class="btn alt">Quit</button></div>
+</div></div>
+
+<script src="game.js"></script>
+</body>
+</html>

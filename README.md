@@ -16,7 +16,7 @@ Every push to `main` deploys.
 | Water and lens in the footer | `js/water.js` |
 | Listening room (browser side) | `js/music.js` |
 | Listening room (server: one Durable Object) | `worker/index.js` |
-| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek) |
+| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape) |
 | Photos and share images | `images/` |
 | Security headers and caching | `_headers` |
 | Cloudflare settings | `wrangler.jsonc` |
@@ -32,6 +32,9 @@ Every push to `main` deploys.
 - **CV:** Education, Achievements and Languages are written but commented out
   in `cv.html`. Fill them in and remove the comment markers.
 - **New Hayu build:** see the comment at the top of `games/hayu/index.html`.
+- **New Canal Escape build:** the game's source lives in its own repo
+  (`mehmetxeyd/canal-escape`). Run `npm run build` there and copy everything in
+  its `dist/` folder into `games/canal-escape/`.
 - **Site log:** the dated list on the About page (`about.html`, "Site log").
 
 ## Run it locally
