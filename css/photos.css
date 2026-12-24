@@ -73,8 +73,9 @@
   .roll-next { --h: 92px; gap: 1.1rem; align-items: flex-start; }
 }
 @media (max-width: 560px) {
+  .roll-head { --h: clamp(72px, 23.5vw, 92px); }      /* a smaller film on small phones, so its title always fits */
   .roll-base { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.1rem; }
   .roll-base h2 { font-size: calc(var(--h) * 0.44); }
-  .roll-meta { text-align: left; font-size: var(--label-s); }
+  .roll-meta { text-align: left; font-size: var(--label-s); white-space: nowrap; }
   .roll-meta span { display: none; }
 }

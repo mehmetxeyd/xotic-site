@@ -85,16 +85,6 @@
 .btn-play > span:first-child { font-size: 1.05em; }
 
 .screen-note { margin: 0; color: var(--edge); max-width: none; }
-.touch-note {
-  margin: 1rem 0 0;
-  max-width: none;
-  padding: 0.8rem 1rem;
-  border: 1.5px dashed var(--accent);
-  color: var(--text);
-  font-size: 1rem;
-}
-.touch-note span { color: var(--accent); margin-right: 0.3rem; }
-.touch-note[hidden] { display: none; }
 
 .screen.is-playing .screen-poster,
 .screen.is-playing .screen-ui { display: none; }

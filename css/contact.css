@@ -49,7 +49,7 @@
 .envelope.is-sent .env-flap { transform: rotateX(-180deg); }
 .envelope.is-sent .env-flap::before { opacity: 0; }
 
-.env-body, .env-slip, .env-perf { background-color: var(--env); }
+.env-body, .env-slip { background-color: var(--env); }
 .env-body {
   grid-column: 1; grid-row: 2;
   position: relative;

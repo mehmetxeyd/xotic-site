@@ -118,7 +118,6 @@
   flex-wrap: wrap;
   gap: 1.2rem 2rem;
 }
-.sheet-note { margin: 0; max-width: none; }
 
 @media (max-width: 1000px) { .frames { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) {
