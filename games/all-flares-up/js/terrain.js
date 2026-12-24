@@ -96,28 +96,28 @@ export const rimeAt = (x, z) => T.rime[clamp(Math.round((z + HALF) / CELL), 0, N
 // ---- snow shading, shared by the coarse mesh, the near patch and the far ridges ----
 const SNOW_PARS = /* glsl */`
 uniform float uPatchMode; vec3 snowN; float snowSpark, bloodA, trackA, rimeA, cavA;
-vec2 rot2(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
+vec2 rotv(vec2 p,vec2 r){ return vec2(r.x*p.x-r.y*p.y,r.y*p.x+r.x*p.y); } // r = (cos, sin)
 `;
 const snowNormal = /* glsl */`
 {
   vec2 P=vW.xz; float dist=length(vW-cameraPosition), inW=step(max(abs(P.x),abs(P.y)),${HALF}.);
   vec4 ta=texture2D(uTerr,terrUV(P)), tb=texture2D(uTerrB,terrUV(P));
   vec3 N=inW>.5?normalize(vec3(ta.x,sqrt(max(.01,1.-ta.x*ta.x-ta.y*ta.y)),ta.y)):normalize(cross(dFdx(vW),dFdy(vW))); if(N.y<0.)N=-N;
-  float wa=atan(uWind.y,uWind.x);
-  vec4 d1=texture2D(uDetail,rot2(P,-wa)/2.4), d2=texture2D(uDetail,rot2(P,-wa+.35)/9.7+.37), d3=texture2D(uDetail,rot2(P,-wa-.2)/41.);
+  vec2 wi=vec2(uWind.x,-uWind.y), w2=rotv(wi,vec2(.939373,.342898)), w3=rotv(wi,vec2(.980067,-.198669));
+  vec4 d1=texture2D(uDetail,rotv(P,wi)/2.4), d2=texture2D(uDetail,rotv(P,w2)/9.7+.37), d3=texture2D(uDetail,rotv(P,w3)/41.);
   rimeA=inW>.5?ta.w:.6; float rA=mix(.22,1.,smoothstep(.15,.75,rimeA));
   float road=inW>.5?smoothstep(3.4,2.2,abs(tb.x)):0.; rA*=1.-road*.75;
   vec2 g=vec2(0.);
-  vec2 g1=rot2((d1.xy-.5)*4.,wa), g2=rot2((d2.xy-.5)*4.,wa-.35), g3=rot2((d3.xy-.5)*4.,wa+.2);
+  vec2 g1=rotv((d1.xy-.5)*4.,vec2(wi.x,-wi.y)), g2=rotv((d2.xy-.5)*4.,vec2(w2.x,-w2.y)), g3=rotv((d3.xy-.5)*4.,vec2(w3.x,-w3.y));
   g+=g1*rA*.95+g2*(.30+.35*rA)+g3*.28; cavA=mix(1.,.62+.76*d1.w,rA);
   // tyre ruts along the valley road
   float rut=0.; if(road>0.){ float a=abs(abs(tb.x)-.82); rut=smoothstep(.24,.1,a); vec2 rg=vec2(dFdx(rut),dFdy(rut)); }
   // footprints: fine map near the camera, coarse map for tracks seen across the valley
   vec4 wt=texture2D(uWorldTrail,P/${WORLD}.+.5); trackA=wt.r*.85; bloodA=wt.g;
   vec2 tu=(P-uTrailRect.xy)/uTrailRect.z;
-  if(tu.x>0.&&tu.y>0.&&tu.x<1.&&tu.y<1.){ float e=uTrailRect.w; vec4 t0=texture2D(uTrail,tu);
+  if(tu.x>0.&&tu.y>0.&&tu.x<1.&&tu.y<1.){ float e=uTrailRect.w; vec4 t0=textureLod(uTrail,tu,0.);
     float edge=smoothstep(.5,.46,max(abs(tu.x-.5),abs(tu.y-.5)));
-    vec2 tg=vec2(texture2D(uTrail,tu+vec2(e,0.)).r-texture2D(uTrail,tu-vec2(e,0.)).r,texture2D(uTrail,tu+vec2(0.,e)).r-texture2D(uTrail,tu-vec2(0.,e)).r);
+    vec2 tg=vec2(textureLod(uTrail,tu+vec2(e,0.),0.).r-textureLod(uTrail,tu-vec2(e,0.),0.).r,textureLod(uTrail,tu+vec2(0.,e),0.).r-textureLod(uTrail,tu-vec2(0.,e),0.).r);
     g=mix(g,g*.35,t0.r*edge); g-=tg*edge*.17/(2.*e*uTrailRect.z)*.9; trackA=mix(trackA,t0.r*.55,edge); bloodA=mix(bloodA,t0.g,edge); }
   trackA=max(trackA,rut*.5);
   g*=mix(1.,.55,smoothstep(40.,500.,dist));
@@ -133,8 +133,8 @@ const snowNormal = /* glsl */`
   vec3 bl=mix(vec3(.42,.012,.010),vec3(.10,.004,.004),smoothstep(.45,1.,bloodA)); sn=mix(sn,bl,smoothstep(.04,.35,bloodA));
   diffuseColor.rgb=sn; normal=normalize((viewMatrix*vec4(snowN,0.)).xyz);
   // sparkle: sparse mirror facets that flash as the eye moves
-  float sp=0.; if(dist<34.){ vec2 q=P*(dist<9.?95.:42.); vec2 c=floor(q); vec4 r=texture2D(uNoise,(c+.5)/256.);
-    vec4 r2=texture2D(uNoise,(c.yx+37.5)/256.); vec3 fn=normalize(vec3(r.z-.5,.55,r2.z-.5));
+  float sp=0.; if(dist<34.){ vec2 q=P*(dist<9.?95.:42.); vec2 c=floor(q); vec4 r=textureLod(uNoise,(c+.5)/256.,0.);
+    vec4 r2=textureLod(uNoise,(c.yx+37.5)/256.,0.); vec3 fn=normalize(vec3(r.z-.5,.55,r2.z-.5));
     float on=step(.972,fract(r.z*7.13+r2.z*3.7)); vec3 L=normalize(uFlareC.x>0.001?uFlareP-vW:uSunDir+vec3(0.,.1,0.));
     vec3 Hh=normalize(L+normalize(cameraPosition-vW)); sp=on*pow(max(dot(fn,Hh),0.),70.)*smoothstep(.75,.25,length(fract(q)-.5))*smoothstep(34.,12.,dist); }
   snowSpark=sp*(1.-bare);
@@ -157,7 +157,10 @@ function snowMaterial(o = {}) {
 let group, patchMesh, tiles = [];
 // tile index at a coarser step; edges keep every vertex so neighbours of any detail meet without cracks
 function stitched(S, st) { const id = [], at = (i, j) => j * (S + 1) + i; for (let j = 0; j < S; j += st) for (let i = 0; i < S; i += st) { const P = [], run = (x, y, dx, dy, edge) => { for (let k = 0; k < st; k += edge ? 1 : st) P.push(at(x + dx * k, y + dy * k)); }; run(i, j, 0, 1, i === 0); run(i, j + st, 1, 0, j + st === S); run(i + st, j + st, 0, -1, i + st === S); run(i + st, j, -1, 0, j === 0); if (P.length === 4) id.push(P[0], P[1], P[3], P[3], P[1], P[2]); else { const c = at(i + st / 2, j + st / 2); P.forEach((p, k) => id.push(c, p, P[(k + 1) % P.length])); } } return new THREE.BufferAttribute(new Uint16Array(id), 1); }
-export function lod(p, k1, k2, q) { const A = 85 * q, B = 210 * q; for (const t of tiles) { const d = Math.max(0, Math.hypot(t.c.x - p.x, t.c.z - p.z) - t.r), l = e => e < A ? 0 : e < B ? 1 : 2, a = l(d * k1), b = l(d * k2); for (let i = 0; i < 3; i++) t.set[i].layers.mask = (a === i ? 2 : 0) | (b === i ? 4 : 0); } }
+let ox = 1e9, oz = 1e9;
+export function lod(p, k1, k2, q) {
+  if (Math.hypot(p.x - ox, p.z - oz) > 6) { ox = p.x; oz = p.z; for (const t of tiles) t.d = Math.hypot(t.c.x - ox, t.c.z - oz); [...tiles].sort((a, b) => a.d - b.d).forEach((t, i) => { for (const o of t.set) o.renderOrder = 6 + i * .1; }); } // nearest ground first: hidden slopes are never shaded
+  const A = 85 * q, B = 210 * q; for (const t of tiles) { const d = Math.max(0, Math.hypot(t.c.x - p.x, t.c.z - p.z) - t.r), l = e => e < A ? 0 : e < B ? 1 : 2, a = l(d * k1), b = l(d * k2); for (let i = 0; i < 3; i++) t.set[i].layers.mask = (a === i ? 2 : 0) | (b === i ? 4 : 0); } }
 export function build(scene, q) {
   if (group) { scene.remove(group); group.traverse(o => o.geometry?.dispose()); }
   group = new THREE.Group(); scene.add(group);
@@ -177,7 +180,7 @@ export function build(scene, q) {
     for (let j = 0; j <= R; j++) for (let i = 0; i <= R; i++) { const x = w(i / R * 2 - 1), z = w(j / R * 2 - 1), ins = Math.max(Math.abs(x), Math.abs(z)) < HALF; pos.push(x, T.height(x, z) - (ins ? .7 : .1), z); }
     for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) { const cx = Math.max(Math.abs(w((i + .5) / R * 2 - 1)), Math.abs(w((j + .5) / R * 2 - 1))); if (cx < HALF - 14) continue; const a = j * (R + 1) + i, b = a + 1, c = a + R + 1, d = c + 1; id.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(id); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, mat); m.frustumCulled = false; group.add(m); }
+    const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 80; group.add(m); }
   // near patch: real displacement for rime and footprints
   { const n = q.patchN, size = q.patchSize, p = new Float32Array((n + 1) ** 2 * 3), nn = p.slice(), id = new Uint32Array(n * n * 6);
     let k = 0; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { nn[k + 1] = 1; p[k++] = i / n - .5; p[k++] = 0; p[k++] = j / n - .5; }
@@ -195,7 +198,7 @@ export function build(scene, q) {
         if(road>0.) hh-=smoothstep(.24,.1,abs(abs(texture2D(uTerrB,terrUV(P)).x)-.82))*.07;
         transformed=vec3(P.x,hTex(P)+hh*e-(1.-e)*.004,P.y); }`]]
     });
-    patchMesh = new THREE.Mesh(g, build.near); patchMesh.frustumCulled = false; patchMesh.receiveShadow = true; group.add(patchMesh); U.uPatch.value.z = size / 2; }
+    patchMesh = new THREE.Mesh(g, build.near); patchMesh.frustumCulled = false; patchMesh.renderOrder = 5; patchMesh.receiveShadow = true; ox = 1e9; group.add(patchMesh); U.uPatch.value.z = size / 2; }
   T.group = group;
 }
 

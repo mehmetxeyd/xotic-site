@@ -64,8 +64,8 @@ vec3 applyFog(vec3 c, vec3 P){
   float f=1.-exp(-d*uFogDen*exp(-hh*.0045));
   float s=max(dot(normalize(v.xz+1e-5),normalize(uSunDir.xz)),0.); s=s*s*s;
   c=mix(c,mix(uFogAway,uFogSun,s),f);
-  vec3 q=cameraPosition-uFlareP; float b=dot(v,q), k=1./sqrt(max(dot(q,q)-b*b,.6));
-  return c+uFlareC*(k*(atan((d+b)*k)-atan(b*k)));
+  if(uFlareC.x>0.){ vec3 q=cameraPosition-uFlareP; float b=dot(v,q), k=1./sqrt(max(dot(q,q)-b*b,.6)); c+=uFlareC*(k*(atan((d+b)*k)-atan(b*k))); }
+  return c;
 }
 `;
 
@@ -92,7 +92,7 @@ export function patch(mat, o = {}) {
     for (const [a, b] of o.v || []) { if (!v.includes(a)) console.warn('patch miss v', a); v = v.replace(a, b); }
     for (const [a, b] of o.f || []) { if (!f.includes(a)) console.warn('patch miss f', a); f = f.replace(a, b); }
     // capture the final world position from view space: exact for skinned, instanced and displaced meshes alike
-    v = v.replace('#include <fog_vertex>', `vW=(inverse(viewMatrix)*mvPosition).xyz;`);
+    v = v.replace('#include <fog_vertex>', `vW=(mvPosition.xyz-viewMatrix[3].xyz)*mat3(viewMatrix);`);
     f = f.replace('#include <lights_fragment_begin>', `sunVis=${o.sunvis === false ? '1.' : `sunVisAt(vW,${(o.lift ?? .0).toFixed(4)})`};\n#include <lights_fragment_begin>`);
     f = f.replace('#include <fog_fragment>', 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vW);');
     f = f.replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '');
@@ -109,10 +109,20 @@ export function patchChunks() {
   rep('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );',
     `getDirectionalLightInfo( directionalLight, directLight );\n#if UNROLLED_LOOP_INDEX == 0\n#ifdef SUNVIS\n directLight.color *= sunVis;\n#endif\n#endif\n`);
   rep('lights_pars_begin', 'float spotAttenuation = getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, angleCos );', 'float spotAttenuation = smoothstep(-1.15,-.1,angleCos);');
+  // Shadow lookups: nine weighted samples instead of seventeen loose ones, none at all where a light is off or
+  // already behind the hills, and no implicit derivatives, so every driver can really skip the branch.
+  const dl = /directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap/; if (!dl.test(C.lights_fragment_begin)) throw new Error('sun shadow chunk changed');
+  C.lights_fragment_begin = C.lights_fragment_begin.replace(dl, m => 'if(directLight.color.x+directLight.color.y+directLight.color.z>1e-5) ' + m);
+  rep('shadowmap_pars_fragment', 'return step( compare, unpackRGBAToDepth( texture2D( depths, uv ) ) );', 'return step( compare, unpackRGBAToDepth( textureLod( depths, uv, 0. ) ) );');
+  const pcf = /vec2 texelSize = vec2\( 1\.0 \) \/ shadowMapSize;\s*float dx0 = [\s\S]*?\* \( 1\.0 \/ 17\.0 \);/; if (!pcf.test(C.shadowmap_pars_fragment)) throw new Error('shadow filter chunk changed');
+  C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(pcf, `vec2 st_=shadowCoord.xy*shadowMapSize-.5, sf_=fract(st_), sb_=(floor(st_)+.5)/shadowMapSize, sd_=1./shadowMapSize; float sz_=shadowCoord.z;
+      #define SH_(x,y) texture2DCompare(shadowMap,sb_+vec2(x,y)*sd_,sz_)
+      vec3 sr_=vec3(1.-sf_.x,1.,sf_.x);
+      shadow=(dot(sr_,vec3(SH_(-1.,-1.),SH_(0.,-1.),SH_(1.,-1.)))*(1.-sf_.y)+dot(sr_,vec3(SH_(-1.,0.),SH_(0.,0.),SH_(1.,0.)))+dot(sr_,vec3(SH_(-1.,1.),SH_(0.,1.),SH_(1.,1.)))*sf_.y)*.25;`);
   const sp = /directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( spotShadowMap\[ i \][^:]*: 1\.0;/;
   if (!sp.test(C.lights_fragment_begin)) throw new Error('spot shadow chunk changed');
   C.lights_fragment_begin = C.lights_fragment_begin.replace(sp, m => `{ vec3 sc_=vSpotLightCoord[ i ].xyz/vSpotLightCoord[ i ].w; float e_=vSpotLightCoord[ i ].w<=0.?1.:smoothstep(.40,.5,max(abs(sc_.x-.5),abs(sc_.y-.5)));
-    vec3 keep_=directLight.color; ${m} directLight.color=mix(directLight.color,keep_,e_); }`);
+    vec3 keep_=directLight.color; if(keep_.x+keep_.y+keep_.z>1e-5) ${m} directLight.color=mix(directLight.color,keep_,e_); }`);
 }
 
 // ---- procedural textures ----
