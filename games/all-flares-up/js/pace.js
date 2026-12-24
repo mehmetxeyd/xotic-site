@@ -2,14 +2,17 @@
 // trades detail for speed in small steps when frames come late. Knows nothing about the game itself.
 
 // Steps from best to fastest: share of full resolution, edge smoothing (samples, or in the final pass where "edge"
-// is set), shadow redraw interval, detail distance.
+// is set), shadow redraw interval, detail distance. "out" is the size of the finished picture, which the browser
+// stretches to the window; without it the final pass would cost the same on every step. "plain" steps drop lens
+// effects, frost and fine relief: they keep the game playable where no graphics chip helps at all.
 export const LADDER = [
   { s: 1, aa: 4, every: 1, lod: 1, edge: 0 }, { s: 1, aa: 2, every: 2, lod: 1, edge: 0 }, { s: .88, aa: 2, every: 2, lod: .92, edge: 0 }, { s: .78, aa: 2, every: 2, lod: .86, edge: 0 }, { s: .74, aa: 0, every: 2, lod: .8, edge: 1 },
-  { s: .64, aa: 0, every: 3, lod: .72, edge: 1 }, { s: .55, aa: 0, every: 3, lod: .62, edge: 1 }, { s: .46, aa: 0, every: 3, lod: .52, edge: 1 }, { s: .37, aa: 0, every: 4, lod: .42, edge: 1 },
+  { s: .64, aa: 0, every: 3, lod: .72, edge: 1, out: .9 }, { s: .55, aa: 0, every: 3, lod: .62, edge: 1, out: .78 }, { s: .46, aa: 0, every: 3, lod: .52, edge: 1, out: .66 },
+  { s: .40, aa: 0, every: 4, lod: .42, plain: 1, out: .5 }, { s: .32, aa: 0, every: 6, lod: .34, plain: 1, out: .4 }, { s: .25, aa: 0, every: 8, lod: .28, plain: 1, out: .32 },
 ];
 // A fixed quality only gives up resolution.
 export const fixed = q => [1, .93, .86, .8, .74, .68, .62, .56, .5].filter(s => s >= q.min - .001).map(s => ({ s, aa: q.msaa, every: q.every, lod: 1 }));
-const cost = l => (.18 + l.s * l.s * (1 + l.aa * .09)) * (.8 + .2 * l.lod) * (1 + .12 / l.every);
+const cost = l => ((l.plain ? .05 : .12) + .1 * (l.out || 1) ** 2 * (l.plain ? .4 : 1) + l.s * l.s * (1 + l.aa * .09)) * (.8 + .2 * l.lod) * (1 + .12 / l.every);
 const pct = (a, f) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * f))]; };
 
 export class Pace {
@@ -65,4 +68,4 @@ export class GpuClock {
 // What draws the picture, and a sensible first step for it.
 export function chip(gl) { const x = gl.getExtension('WEBGL_debug_renderer_info'); let n = ''; try { n = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''); } catch { } const m = n.match(/^ANGLE \([^,]*, ?(.*?)(?:, ?[^,]*)?\)$/); return { raw: n, name: (m ? m[1] : n).replace(/^ANGLE Metal Renderer: /, '').replace(/ (Direct3D|OpenGL|vs_|\(0x).*$/, '').replace(/\((R|TM)\)/g, '').trim(), soft: /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n) }; }
 // Start on the light side and climb: the first seconds should be smooth, and a strong chip gets to the top in moments.
-export function guess(c) { const n = c.name; if (c.soft) return 8; if (/RTX|RX [6-9]\d\d\d|M\d+ (Pro|Max|Ultra)/i.test(n)) return 2; if (/Apple M\d|GTX|RX \d|Arc/i.test(n)) return 3; if (/UHD|HD Graphics|Mali|Adreno/i.test(n)) return 7; if (/Intel|Iris|Radeon.*Graphics|Vega/i.test(n)) return 6; return 5; }
+export function guess(c) { const n = c.name; if (c.soft) return 9; if (/RTX|RX [6-9]\d\d\d|M\d+ (Pro|Max|Ultra)/i.test(n)) return 2; if (/Apple M\d|GTX|RX \d|Arc/i.test(n)) return 3; if (/UHD|HD Graphics|Mali|Adreno/i.test(n)) return 7; if (/Intel|Iris|Radeon.*Graphics|Vega/i.test(n)) return 6; return 5; }
