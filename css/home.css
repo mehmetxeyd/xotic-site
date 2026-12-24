@@ -406,7 +406,7 @@
   border-top: 1.5px solid var(--text);
 }
 .now div { padding: 1rem 1rem 1rem 0; border-bottom: 1px solid var(--border-strong); }
-.now dt { margin-bottom: 0.35rem; color: var(--accent); }
+.now dt { margin-bottom: 0.35rem; color: var(--accent-text); }
 .now dd { margin: 0; color: var(--text); }
 
 @media (max-width: 880px) {

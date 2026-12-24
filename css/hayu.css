@@ -272,7 +272,7 @@ kbd {
   padding: 0.95rem 0;
   border-bottom: 1px solid var(--border-strong);
 }
-.facts dt { color: var(--accent); padding-top: 0.2rem; }
+.facts dt { color: var(--accent-text); padding-top: 0.2rem; }
 .facts dd { margin: 0; color: var(--text); }
 
 /* ============================================
@@ -339,7 +339,7 @@ kbd {
 
   /* the body: paper plastic, big rounded corner bottom-right */
   .arcade .cabinet {
-    --bg: #EEE8DB; --text: #16130F; --text-dim: #625A4D; --accent: #C42D16;
+    --bg: #EEE8DB; --text: #16130F; --text-dim: #564F43; --accent: #C42D16; --accent-text: #A3230E;
     --border: rgba(22, 19, 15, 0.14); --border-strong: rgba(22, 19, 15, 0.42);
     position: relative;
     max-width: 440px;
@@ -442,7 +442,7 @@ kbd {
   }
   .pill i { width: 54px; height: 14px; border-radius: 8px; background: #8f887c; box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.25), 0 1px 0 rgba(255, 255, 255, 0.7); transition: background 0.1s; }
   .pill:active i { background: #6f695f; }
-  .pill.is-off { color: var(--accent); text-decoration: line-through; }
+  .pill.is-off { color: var(--accent-text); text-decoration: line-through; }
 
   .hh-grille { position: absolute; right: 8px; bottom: -6px; display: flex; gap: 8px; transform: rotate(-28deg); pointer-events: none; }
   .hh-grille i { width: 6px; height: 46px; border-radius: 4px; background: rgba(22, 19, 15, 0.16); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.28); }

@@ -24,7 +24,7 @@
 }
 
 .case-head h2 { font-size: clamp(2.6rem, 6vw, 4.4rem); margin: 0.8rem 0 1.2rem; max-width: 12ch; }
-.case-index { color: var(--accent); margin: 0; }
+.case-index { color: var(--accent-text); margin: 0; }
 .case-summary { max-width: 50ch; font-size: 1.02rem; margin-bottom: 1.6rem; }
 .case-links { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 2rem; }
 
@@ -80,7 +80,7 @@ code {
 
 .program-id:hover { border-color: var(--accent); }
 .program-id code { background: none; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.program-id .copy-label { color: var(--accent); flex-shrink: 0; }
+.program-id .copy-label { color: var(--accent-text); flex-shrink: 0; }
 
 @media (max-width: 880px) {
   .case { grid-template-columns: minmax(0, 1fr); gap: 2rem; }

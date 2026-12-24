@@ -24,7 +24,8 @@ if (navToggle && navLinks) {
   }, true);
 }
 
-// Scroll reveal
+// Scroll reveal. The large margin on top counts everything above the screen as seen, so parts that
+// were jumped over (a fast flick, the End key, the back button, a #link) are there when you scroll up.
 const revealEls = document.querySelectorAll('.reveal, .mark-wait, .roll-head');
 if ('IntersectionObserver' in window && !reduceMotion) {
   const observer = new IntersectionObserver((entries) => {
@@ -34,7 +35,7 @@ if ('IntersectionObserver' in window && !reduceMotion) {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  }, { threshold: 0.12, rootMargin: '100000px 0px -40px 0px' });
   revealEls.forEach(el => observer.observe(el));
 } else {
   revealEls.forEach(el => el.classList.add('is-visible'));

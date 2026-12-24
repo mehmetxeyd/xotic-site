@@ -85,7 +85,7 @@
   width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--accent);
 }
 .site-log li:first-child::before { background: var(--accent); }
-.site-log time { display: block; color: var(--accent); }
+.site-log time { display: block; color: var(--accent-text); }
 .site-log p { margin: 0.25rem 0 0; font-size: 0.98rem; }
 
 .site-log summary {

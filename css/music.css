@@ -472,7 +472,7 @@
   color: var(--text-dim); background: transparent; border: 1px solid var(--border-strong); padding: 0.55rem 0.85rem; cursor: pointer;
 }
 .chip.is-active { color: var(--bg); background: var(--text); border-color: var(--text); }
-.chip-warn { border-color: var(--accent); color: var(--accent); }
+.chip-warn { border-color: var(--accent); color: var(--accent-text); }
 .chip-warn:hover { background: var(--accent); color: var(--on-accent); }
 
 /* add */
@@ -486,7 +486,7 @@
 .add-form input:focus { border-color: var(--accent); }
 .add-form .btn { padding: 0.85rem 1.2rem; }
 .add-msg { margin: 0.6rem 0 0; min-height: 1.3em; font-size: 0.95rem; max-width: none; }
-.add-msg.is-error { color: var(--accent); }
+.add-msg.is-error { color: var(--accent-text); }
 .add-msg.is-ok { color: var(--text); }
 .results, .history { list-style: none; margin: 0.4rem 0 0; padding: 0; }
 .results li, .queue li, .history li {
@@ -540,7 +540,7 @@
   font-family: var(--font-mono); font-stretch: 125%; font-weight: 600; font-size: var(--label-s); letter-spacing: 0.04em; text-transform: uppercase;
   padding: 0.45rem 0.7rem; border: 1px solid var(--border-strong); color: var(--text);
 }
-.people li.is-me { border-color: var(--accent); color: var(--accent); }
+.people li.is-me { border-color: var(--accent); color: var(--accent-text); }
 .people li.is-host::after { content: ' ★'; color: var(--accent); }
 .name-form { display: flex; gap: 0.5rem; }
 .name-form input { flex: 1; min-width: 0; padding: 0.7rem 0.8rem; border: 1.5px solid var(--text); background: var(--field); font: inherit; color: var(--text); outline: none; border-radius: 0; }
@@ -559,12 +559,12 @@
 .c-head { margin: 0; max-width: none; display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; align-items: baseline;
   font-family: var(--font-mono); font-stretch: 125%; font-weight: 600; font-size: var(--label-s); letter-spacing: 0.03em; text-transform: uppercase; color: var(--text-dim); }
 .c-name { color: var(--text); font-weight: 700; }
-.chat-list .is-host .c-name { color: var(--accent); }
+.chat-list .is-host .c-name { color: var(--accent-text); }
 .c-text { margin: 0.2rem 0 0; max-width: none; font-size: 1rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
-.c-text a { color: var(--accent); border-bottom: 1px solid currentColor; }
+.c-text a { color: var(--accent-text); border-bottom: 1px solid currentColor; }
 .c-del { position: absolute; right: 0; top: 0.45rem; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: var(--text-dim); cursor: pointer; font-size: 0.85rem; }
 .c-del:hover, .c-del:focus-visible { color: var(--accent); }
-.chat-msg { margin: 0.5rem 0 0; min-height: 1.3em; max-width: none; font-size: 0.92rem; color: var(--accent); }
+.chat-msg { margin: 0.5rem 0 0; min-height: 1.3em; max-width: none; font-size: 0.92rem; color: var(--accent-text); }
 .chat-panel .panel-fine { margin-top: 0.1rem; }
 /* a new chat message while another tab is open */
 .dtab.has-new { position: relative; }
@@ -601,7 +601,7 @@
 .pl-songs .q-move button { width: 28px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--text-dim); font-size: 0.8rem; line-height: 1; }
 .pl-songs .q-move button:hover:not(:disabled) { color: var(--text); }
 .pl-songs .q-move button:disabled { opacity: 0.25; cursor: default; }
-.pl-fine .pl-delete { margin-left: 0.4rem; color: var(--accent); }
+.pl-fine .pl-delete { margin-left: 0.4rem; color: var(--accent-text); }
 
 /* ============================================
    RESPONSIVE

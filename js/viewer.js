@@ -8,7 +8,7 @@
   const links = [...document.querySelectorAll('a[data-full]')];
   if (!links.length || !window.HTMLDialogElement) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pageTitle = location.pathname.startsWith('/photos/') ? 'Photos — XOTIC' : document.title;
+  const pageTitle = location.pathname.startsWith('/photos/') ? 'Photos: cars in Berlin and the city at night — XOTIC' : document.title;
   const two = n => String(n).padStart(2, '0');
 
   const el = (tag, cls, text) => {

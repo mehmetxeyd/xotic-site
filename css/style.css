@@ -7,8 +7,9 @@
   --bg-elevated: #E0D9C8;
   --bg-elevated-2: #D5CDBA;
   --text: #16130F;          /* developer-black ink */
-  --text-dim: #625A4D;
+  --text-dim: #564F43;
   --accent: #C42D16;        /* darkroom safelight */
+  --accent-text: #A3230E;   /* the same red for small text: a shade deeper, so it can be read */
   --accent-soft: rgba(196, 45, 22, 0.1);
   --on-accent: #fff;        /* text on the accent colour, always readable (4.5:1 or more) */
   --border: rgba(22, 19, 15, 0.14);
@@ -54,6 +55,7 @@
   --text: #EDE6D6;
   --text-dim: #A39886;
   --accent: #FF5A3A;
+  --accent-text: #FF5A3A;
   --accent-soft: rgba(255, 90, 58, 0.14);
   --on-accent: #16130F;
   --border: rgba(237, 230, 214, 0.14);
@@ -78,6 +80,7 @@
   --text: #EDE6D6;
   --text-dim: #A39886;
   --accent: #FF4B2B;
+  --accent-text: #FF4B2B;
   --accent-soft: rgba(255, 75, 43, 0.14);
   --on-accent: #16130F;
   --border: rgba(237, 230, 214, 0.14);
@@ -746,7 +749,7 @@ section { padding: 7rem 0; }
   /* always print on light paper, whatever the screen shows */
   :root, :root[data-theme="dark"] {
     --bg: #E9E3D5; --bg-elevated: #E0D9C8; --bg-elevated-2: #D5CDBA;
-    --text: #16130F; --text-dim: #625A4D; --accent: #C42D16;
+    --text: #16130F; --text-dim: #564F43; --accent: #C42D16; --accent-text: #A3230E;
     --border: rgba(22, 19, 15, 0.14); --border-strong: rgba(22, 19, 15, 0.42);
     --page: #E9E3D5; --paper: #F3EEE3; --field: #fff;
     color-scheme: light;
