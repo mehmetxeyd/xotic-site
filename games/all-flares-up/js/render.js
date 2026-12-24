@@ -14,19 +14,22 @@ export class Pipeline {
     const orig = renderer.shadowMap.render, self = this; this.shadowHooks = [];
     renderer.shadowMap.render = (lights, scene, camera) => {
       if (!renderer.shadowMap.needsUpdate && !renderer.shadowMap.autoUpdate) return;
-      const act = lights.filter(l => self.shadowLights.has(l) || !l.shadow.map); if (!act.length) return;
+      const act = lights.filter(l => self.shadowLights.has(l) || l.fresh); if (!act.length) return; for (const l of act) l.fresh = false;
       for (const h of self.shadowHooks) h(true, act); orig.call(renderer.shadowMap, act, scene, camera); for (const h of self.shadowHooks) h(false, act);
     };
     this.shadowLights = new Set();
-    const hdr = { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, resolveDepthBuffer: false };
+    const hdr = { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, resolveDepthBuffer: false }, gl = renderer.getContext();
+    // four bytes a pixel instead of eight, where the browser can draw into that format
+    if (gl.getExtension('EXT_color_buffer_float') && (gl.getInternalformatParameter(gl.RENDERBUFFER, gl.R11F_G11F_B10F, gl.SAMPLES) || []).length) { hdr.format = THREE.RGBFormat; hdr.internalFormat = 'R11F_G11F_B10F'; }
     this.clock = new GpuClock(renderer.getContext()); this.level = { s: 1, aa: 4 }; this.hdr = hdr; this.main = new THREE.WebGLRenderTarget(4, 4, { ...hdr, samples: 4 }); this.scope = new THREE.WebGLRenderTarget(4, 4, { ...hdr, samples: 4 }); this.mips = [];
     this.down = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, sc: { value: 1 }, first: { value: 0 } }, vertexShader: VS, fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float sc,first; varying vec2 v;
       vec3 s(vec2 o){ vec3 c=texture2D(t,min(v*sc+o*px,vec2(sc)-px*.5)).rgb; if(first>0.){ c=min(c,vec3(60.)); c*=1./(1.+max(c.r,max(c.g,c.b))*.12);} return c; }
-      void main(){ vec3 c=s(vec2(0.))*.125+(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125+(s(vec2(-2.,0.))+s(vec2(2.,0.))+s(vec2(0.,2.))+s(vec2(0.,-2.)))*.0625+(s(vec2(-2.,-2.))+s(vec2(2.,-2.))+s(vec2(-2.,2.))+s(vec2(2.,2.)))*.03125; gl_FragColor=vec4(c,1.); }` });
+      void main(){ // the first step goes straight to a quarter: four blended lookups see all sixteen pixels
+        vec3 c=first>0.?(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.25:(s(vec2(0.))*4.+s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125; gl_FragColor=vec4(c,1.); }` });
     this.up = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } }, vertexShader: VS, fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float k; varying vec2 v; vec3 s(float x,float y){ return texture2D(t,v+vec2(x,y)*px).rgb; }
-      void main(){ vec3 c=s(0.,0.)*4.+(s(-1.,0.)+s(1.,0.)+s(0.,1.)+s(0.,-1.))*2.+s(-1.,-1.)+s(1.,-1.)+s(-1.,1.)+s(1.,1.); gl_FragColor=vec4(c/16.*k,1.); }` });
+      void main(){ gl_FragColor=vec4((s(-.5,-.5)+s(.5,-.5)+s(-.5,.5)+s(.5,.5))*.25*k,1.); }` });
     this.cu = {
-      tM: { value: null }, tB: { value: null }, tB2: { value: null }, tS: { value: null }, uNoise: U.uNoise, res: { value: new THREE.Vector2() }, sc: { value: 1 }, time: U.uTime, expo: { value: 1 }, bloom: { value: .06 },
+      tM: { value: null }, tB2: { value: null }, mpx: { value: new THREE.Vector2() }, smoothE: { value: 0 }, sharp: { value: 0 }, tS: { value: null }, uNoise: U.uNoise, res: { value: new THREE.Vector2() }, sc: { value: 1 }, time: U.uTime, expo: { value: 1 }, bloom: { value: .06 },
       sOn: { value: 0 }, sC: { value: new THREE.Vector2() }, sR: { value: .8 }, sS: { value: .85 }, sTan: { value: .05 }, eye: { value: new THREE.Vector2() }, eyeR: { value: 1 }, ret: { value: 0 }, retC: { value: new THREE.Vector3(1, .05, .02) }, retI: { value: 1 }, fogG: { value: 0 }, par: { value: new THREE.Vector2() },
       hurt: { value: 0 }, dead: { value: 0 }, flash: { value: 0 }, fade: { value: 0 }, focus: { value: 0 }, grain: { value: 1 }, cold: { value: .3 }, sup: { value: 0 },
     };
@@ -38,9 +41,9 @@ export class Pipeline {
   }
   // l.s: share of the full size, l.aa: edge smoothing. Buffers are made to measure, so a lower step is cheaper in every pass.
   setLevel(l) {
-    this.level = l; const w = Math.max(16, Math.round(this.w * l.s)), h = Math.max(16, Math.round(this.h * l.s)); for (const t of [this.main, this.scope]) if (t.samples !== l.aa) { t.samples = l.aa; t.dispose(); }
+    this.level = l; U.uSamples.value = Math.max(1, l.aa); this.cu.smoothE.value = l.edge ? 1 : 0; this.cu.sharp.value = l.edge === undefined ? 0 : .55 * Math.min(1, (1 - l.s) * 2.2); const w = Math.max(16, Math.round(this.w * l.s)), h = Math.max(16, Math.round(this.h * l.s)); for (const t of [this.main, this.scope]) if (t.samples !== l.aa) { t.samples = l.aa; t.dispose(); }
     const sz = Math.round(Math.min(this.q.scopeMax, Math.min(this.w, this.h) * .96) * Math.max(.6, l.s)); this.scope.setSize(sz, sz); if (this.main.width === w && this.main.height === h && this.mips.length) return;
-    this.main.setSize(w, h); for (const m of this.mips) m.dispose(); this.mips = []; let a = w >> 1, b = h >> 1; for (let i = 0; i < 6 && Math.min(a, b) > 6; i++) { this.mips.push(new THREE.WebGLRenderTarget(a, b, { ...this.hdr, depthBuffer: false })); a >>= 1; b >>= 1; }
+    this.main.setSize(w, h); for (const m of this.mips) m.dispose(); this.mips = []; let a = Math.max(1, w >> 2), b = Math.max(1, h >> 2); for (let i = 0; i < 5 && (!i || Math.min(a, b) > 6); i++) { this.mips.push(new THREE.WebGLRenderTarget(a, b, { ...this.hdr, depthBuffer: false })); a >>= 1; b >>= 1; }
   }
   // scopeCam null when not looking through glass
   render(scene, cam, scopeCam, beforeView) {
@@ -52,15 +55,24 @@ export class Pipeline {
     let src = this.main, ss = sc; const D = this.down.uniforms;
     for (let i = 0; i < this.mips.length; i++) { D.t.value = src.texture; D.px.value.set(1 / src.width, 1 / src.height); D.sc.value = ss; D.first.value = i ? 0 : 1; r.setRenderTarget(this.mips[i]); r.render(this.sD, cam0); src = this.mips[i]; ss = 1; }
     const P = this.up.uniforms; r.autoClear = false;
-    for (let i = this.mips.length - 1; i > 0; i--) { P.t.value = this.mips[i].texture; P.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); P.k.value = i > 3 ? .75 : .9; r.setRenderTarget(this.mips[i - 1]); r.render(this.sU, cam0); }
-    r.autoClear = true; u.tM.value = this.main.texture; u.tB.value = this.mips[0].texture; u.tB2.value = this.mips[Math.min(1, this.mips.length - 1)].texture; u.tS.value = this.scope.texture; u.sOn.value = scopeCam ? 1 : 0;
+    for (let i = this.mips.length - 1; i > 0; i--) { P.t.value = this.mips[i].texture; P.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); P.k.value = i > 2 ? .75 : .9; r.setRenderTarget(this.mips[i - 1]); r.render(this.sU, cam0); }
+    r.autoClear = true; u.tM.value = this.main.texture; u.tB2.value = this.mips[0].texture; u.mpx.value.set(1 / this.main.width, 1 / this.main.height); u.tS.value = this.scope.texture; u.sOn.value = scopeCam ? 1 : 0;
     r.setRenderTarget(null); r.render(this.sC, cam0); this.clock.end();
   }
 }
 
 const COMP = /* glsl */`
-uniform sampler2D tM,tB,tB2,tS,uNoise; uniform vec2 res,sC,eye,par; uniform float sc,time,expo,bloom,sOn,sR,sS,sTan,eyeR,ret,retI,fogG,hurt,dead,flash,fade,focus,grain,cold,sup; uniform vec3 retC; varying vec2 v;
+uniform sampler2D tM,tB2,tS,uNoise; uniform vec2 res,sC,eye,par,mpx; uniform float smoothE,sharp,sc,time,expo,bloom,sOn,sR,sS,sTan,eyeR,ret,retI,fogG,hurt,dead,flash,fade,focus,grain,cold,sup; uniform vec3 retC; varying vec2 v;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+// Smooths stair-steps along edges and brings back the crispness a smaller picture loses, in one go.
+vec3 sq(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); }
+vec3 look(vec2 q){ return sq(texture2D(tM,clamp(q,mpx,vec2(sc)-mpx)).rgb*expo*2.); }
+vec3 clean(vec2 q){
+  vec3 M=look(q), A=look(q+vec2(-.75,-.75)*mpx), B=look(q+vec2(.75,-.75)*mpx), C=look(q+vec2(-.75,.75)*mpx), D=look(q+vec2(.75,.75)*mpx), L=vec3(.3,.59,.11), av=(A+B+C+D)*.25, r=M;
+  float a=dot(A,L), b=dot(B,L), c=dot(C,L), d=dot(D,L), m=dot(M,L), lo=min(m,min(min(a,b),min(c,d))), hi=max(m,max(max(a,b),max(c,d)));
+  if(smoothE>.5&&hi-lo>max(.02,hi*.10)){ vec2 e=vec2(-((a+b)-(c+d)),(a+c)-(b+d)); e*=1./(min(abs(e.x),abs(e.y))+max((a+b+c+d)*.03,.004)); e=clamp(e,-6.,6.)*mpx;
+    vec3 n=.5*(look(q-e*.1667)+look(q+e*.1667)), f=n*.5+.25*(look(q-e*.5)+look(q+e*.5)); float lf=dot(f,L); r=lf<lo||lf>hi?n:f; }
+  r=clamp(r+(M-av)*sharp,min(M,min(min(A,B),min(C,D))),max(M,max(max(A,B),max(C,D)))); return r/max(1.-max(r.r,max(r.g,r.b)),.004)/(expo*2.); }
 float line(float d,float w,float px){ return smoothstep(w+px,w,abs(d)); }
 float box(vec2 p,vec2 b,float px){ vec2 d=abs(p)-b; return smoothstep(px,-px*.2,max(d.x,d.y)); }
 // Reticles are drawn in milliradians at the first focal plane, so holds stay true at every magnification.
@@ -84,7 +96,8 @@ void main(){
   float asp=res.x/res.y; vec2 uv=v; vec2 c0=uv-.5; float rv=length(c0*vec2(asp,1.));
   float ca=.0012+.006*hurt; vec2 dir=c0*rv*ca*2.;
   vec3 c=vec3(texture2D(tM,(uv+dir)*sc).r,texture2D(tM,uv*sc).g,texture2D(tM,(uv-dir)*sc).b);
-  vec3 bl=texture2D(tB,uv).rgb, b2=texture2D(tB2,uv).rgb; c=mix(c,b2*.42,max(focus,0.)); c=c+bl*bloom;
+  if((smoothE>.5||sharp>.01)&&focus<.3){ vec3 k=clean(uv*sc), o=texture2D(tM,uv*sc).rgb; float w=length(dir*res); c=mix(k,k+(c-o),clamp(w-.5,0.,1.)); }
+  vec3 b2=texture2D(tB2,uv).rgb, bl=b2*.9+min(c,vec3(20.)); c=mix(c,b2*.42,max(focus,0.)); c=c+bl*bloom;
   if(sOn>.5){
     vec2 q=(uv*2.-1.)*vec2(asp,1.)-sC; float r=length(q)/sR; float aa=2./(res.y*sR);
     vec3 ring=vec3(.006,.0065,.007); 

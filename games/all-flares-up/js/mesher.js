@@ -51,5 +51,6 @@ export function lighter(geo, cell) {
   const out = []; for (let i = 0; i < src.length; i += 3) { const a = rep[src[i]], b = rep[src[i + 1]], c = rep[src[i + 2]]; if (a !== b && b !== c && a !== c) out.push(best[a][1], best[b][1], best[c][1]); }
   const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(P.count > 65535 ? new THREE.Uint32BufferAttribute(out, 1) : new THREE.Uint16BufferAttribute(out, 1)); return g;
 }
-// Which detail level each camera sees: layer 1 is the naked eye, layer 2 the scope. Low detail always casts the shadow.
-export const lodMask = (hi, lo, near1, near2, vis = 6) => { hi.layers.mask = ((near1 ? 2 : 0) | (near2 ? 4 : 0)) & vis; lo.layers.mask = ((near1 ? 0 : 2) | (near2 ? 0 : 4)) & vis; };
+// Which detail level each camera sees: layer 1 is the naked eye, layer 2 the scope. The last level always casts the shadow.
+export const lodMask = (levels, a, b, vis = 6) => levels.forEach((m, i) => { m.layers.mask = ((i === Math.min(a, levels.length - 1) ? 2 : 0) | (i === Math.min(b, levels.length - 1) ? 4 : 0)) & vis; });
+export const level = (d, q) => d < 9 * q ? 0 : d < 32 * q ? 1 : 2;
