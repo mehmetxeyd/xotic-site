@@ -7,7 +7,7 @@
 <meta name="description" content="About Mehmet X: car photography from Berlin, a day job in cybersecurity, and a few side projects.">
 <link rel="canonical" href="https://xotic.dev/about">
 <meta name="theme-color" content="#E9E3D5">
-<script src="js/theme.js"></script>
+<script src="/js/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XOTIC">
 <meta property="og:title" content="About — XOTIC">
@@ -15,38 +15,41 @@
 <meta property="og:url" content="https://xotic.dev/about">
 <meta property="og:image" content="https://xotic.dev/images/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/about.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/big-shoulders-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/about.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"></div>
 
-<nav class="site-nav">
-  <a href="index.html" class="logo" aria-label="XOTIC home">
+<nav class="site-nav" aria-label="Main">
+  <a href="/" class="logo">
     <svg class="mark" viewBox="8 6 84 88" aria-hidden="true">
     <defs><mask id="xm"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><polygon points="14,10 40,10 86,90 60,90" fill="#000" stroke="#000" stroke-width="9"/></mask></defs>
     <g mask="url(#xm)"><polygon class="mk-b mk-b1" points="60,10 70,10 24,90 14,90"/><polygon class="mk-b mk-b2" points="76,10 86,10 40,90 30,90"/></g>
     <polygon class="mk-a" points="14,10 40,10 86,90 60,90"/>
     <circle class="mk-dot" cx="50" cy="50" r="6.5"/>
-    </svg><span>OTIC</span>
+    </svg><span aria-hidden="true">OTIC</span><span class="sr-only">XOTIC home</span>
   </a>
-  <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
-  <ul class="nav-links">
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+  <ul class="nav-links" id="menu">
     <li class="nav-theme"><button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4a8.6 8.6 0 1 0 11.3 11.3z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></svg><span class="theme-label">Dark mode</span><span class="theme-switch" aria-hidden="true"></span></button></li>
-    <li><a href="index.html">Home</a></li>
-    <li><a href="work.html">Work</a></li>
-    <li><a href="games.html">Games</a></li>
-    <li><a href="music.html">Music</a></li>
-    <li><a href="cv.html">CV</a></li>
-    <li><a href="about.html">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
+    <li><a href="/">Home</a></li>
+    <li><a href="/photos">Photos</a></li>
+    <li><a href="/work">Work</a></li>
+    <li><a href="/games">Games</a></li>
+    <li><a href="/music">Music</a></li>
+    <li><a href="/cv">CV</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
   </ul>
 </nav>
 
@@ -62,14 +65,14 @@
 <section class="bio">
   <div class="container bio-grid">
     <figure class="bio-portrait reveal">
-      <img class="portrait-photo" src="images/photo1-sm.jpg" width="600" height="900" loading="lazy" alt="A white race car in red and blue sponsor livery on a transport trailer at a Berlin street event">
+      <img class="portrait-photo" src="/images/photo1-sm.jpg" width="600" height="900" loading="lazy" alt="A white race car in red and blue sponsor livery on a transport trailer at a Berlin street event">
       <figcaption class="mono-caption">Frame 001 · Endurance livery · Berlin</figcaption>
     </figure>
     <div class="bio-text reveal">
       <p>I'm Mehmet X, and XOTIC is the name I put on my photos. Photography is my passion project. I started with a camera at car meets and classic car days around Berlin, learning to find the frame inside a busy scene: what to include, what to cut, where the eye should land first.</p>
-      <p>By day I work in cybersecurity, as a junior PKI consultant. It's a different kind of detail work: certificates, keys, and making sure the right things are trusted. That curiosity led to side projects like an <a class="inline-link" href="work.html#solana">on-chain credential revocation prototype on Solana</a>.</p>
-      <p>Building websites turned out to be the same exercise as photography, with type and grids instead of light and glass. Every layout is a composition, and every page has a frame. I build them for myself and, now and then, for others. Lately that habit has also turned into <a class="inline-link" href="music.html">a room where friends listen to music together</a> and <a class="inline-link" href="games.html">a few small games</a>.</p>
-      <p>The full list is on my <a class="inline-link" href="cv.html">CV</a>, and more photos are on <a class="inline-link" href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a>.</p>
+      <p>By day I work in cybersecurity, as a junior PKI consultant. It's a different kind of detail work: certificates, keys, and making sure the right things are trusted. That curiosity led to side projects like an <a class="inline-link" href="/work#solana">on-chain credential revocation prototype on Solana</a>.</p>
+      <p>Building websites turned out to be the same exercise as photography, with type and grids instead of light and glass. Every layout is a composition, and every page has a frame. I build them for myself and, now and then, for others. Lately that habit has also turned into <a class="inline-link" href="/music">a room where friends listen to music together</a> and <a class="inline-link" href="/games">a few small games</a>.</p>
+      <p>The full list is on my <a class="inline-link" href="/cv">CV</a>, and more photos are on <a class="inline-link" href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a>.</p>
     </div>
   </div>
 </section>
@@ -108,7 +111,7 @@
         <div><dt class="mono-caption">Type</dt><dd>Big Shoulders Display for headlines, Newsreader for reading, Archivo for the small labels. All three are served from this domain.</dd></div>
         <div><dt class="mono-caption">Code</dt><dd>Hand-written HTML, CSS and JavaScript. No framework and no build step, so every page is the file you'd see in the repo.</dd></div>
         <div><dt class="mono-caption">Hosting</dt><dd>Cloudflare Workers. The pages come straight from the edge, and one Durable Object runs the listening room.</dd></div>
-        <div><dt class="mono-caption">Privacy</dt><dd>No cookies, no analytics, no trackers. Other services only load when you ask for them, like YouTube once you join the room. <a class="inline-link" href="privacy.html">Details</a></dd></div>
+        <div><dt class="mono-caption">Privacy</dt><dd>No cookies, no analytics, no trackers. Other services only load when you ask for them, like YouTube once you join the room. <a class="inline-link" href="/privacy">Details</a></dd></div>
         <div><dt class="mono-caption">Photos</dt><dd>Canon EOS 4000D with the EF-S 18–55mm kit lens, the same lens drawn in the footer.</dd></div>
         <div><dt class="mono-caption">Source</dt><dd><a class="inline-link" href="https://github.com/mehmetxeyd/xotic-site" target="_blank" rel="noopener">Open on GitHub</a>. Every push deploys.</dd></div>
       </dl>
@@ -136,7 +139,7 @@
 <section class="cta-band reveal">
   <div class="container cta-inner">
     <h2>Want to work<br>together?</h2>
-    <a href="contact.html" class="btn btn-solid">Get in touch</a>
+    <a href="/contact" class="btn btn-solid">Get in touch</a>
   </div>
 </section>
 </main>
@@ -148,13 +151,13 @@
       <li><a href="mailto:mehmet.xeyd@xotic.dev">Email</a></li>
       <li><a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a></li>
       <li><a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="imprint.html">Legal notice</a></li>
-      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="/imprint">Legal notice</a></li>
+      <li><a href="/privacy">Privacy</a></li>
     </ul>
   </div>
 </footer>
 
-<script src="js/main.js"></script>
-<script src="js/water.js"></script>
+<script src="/js/main.js"></script>
+<script src="/js/water.js"></script>
 </body>
 </html>

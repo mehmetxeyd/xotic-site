@@ -8,6 +8,11 @@
   var root = document.documentElement;
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
+  // Parts that fade in while scrolling start hidden, but only when scripts work (.js in style.css).
+  // If js/main.js hasn't arrived after a few seconds, everything is shown anyway.
+  root.classList.add('js');
+  setTimeout(function () { if (!root.classList.contains('ready')) root.classList.remove('js'); }, 4000);
+
   function saved() {
     try { var v = localStorage.getItem(KEY); return v === 'dark' || v === 'light' ? v : null; } catch (e) { return null; }
   }
