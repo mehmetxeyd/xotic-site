@@ -36,9 +36,10 @@
     const c = Math.hypot(lab[1], lab[2]), k = c < 0.004 ? 0 : clamp(c, min, max) / c;
     return [L, lab[1] * k, lab[2] * k];
   };
-  // a colour in the shade. Yellow would turn olive there; real gold turns to copper
-  const shade = (lab, L, min, max) => {
-    const [, a, b] = tone(lab, L, min, max), h = Math.atan2(b, a), turn = -0.34 * Math.exp(-(((h - 1.45) / 0.45) ** 2));
+  // a colour in the shade. Yellow would turn olive there; real gold turns to copper, and on
+  // pink water even more so (red)
+  const shade = (lab, L, min, max, red = 0) => {
+    const [, a, b] = tone(lab, L, min, max), h = Math.atan2(b, a), turn = -(0.34 + red) * Math.exp(-(((h - 1.45) / 0.45) ** 2));
     return [L, a * Math.cos(turn) - b * Math.sin(turn), a * Math.sin(turn) + b * Math.cos(turn)];
   };
   const ramp = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -72,10 +73,11 @@
       out.uShine = [1, 1, 1];
       out.uInk = colour(tone(W, 0.2, 0, 0.04), 0.55);
       // silver has no colour of its own, so there the lines are a deep tone of the water
-      const deep = l => mix(tone(W, l, 0, 0.15), shade(G, l, 0, 0.17), clamp(Math.hypot(G[1], G[2]) / 0.06, petrol ? 1 : 0.15, 1));
+      const red = clamp(W[1] * 4, 0, 0.3);
+      const deep = l => mix(tone(W, l, 0, 0.15), shade(G, l, 0, 0.17, red), clamp(Math.hypot(G[1], G[2]) / 0.06, petrol ? 1 : 0.15, 1));
       out.uLine = colour(deep(clamp(L - 0.36, 0.34, 0.54)), 0.8);
       out.uGlow = colour(deep(clamp(L - 0.2, 0.5, 0.72)), 0.55);
-      out.uFlake = colour(shade(G, 0.33, 0, 0.12), 1);
+      out.uFlake = colour(shade(G, 0.33, 0, 0.12, red), 1);
       out.uTone = colour(tone(G, 0.92, 0, 0.12), 1);
       out.uFlash = [1, 0.99, 0.95, 1];
       out.uGrain = [3.1, 0.42, 1.6];
