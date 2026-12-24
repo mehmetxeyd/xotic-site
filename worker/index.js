@@ -2,6 +2,7 @@
 // only these reach this code (see run_worker_first in wrangler.jsonc):
 //
 // /api/music/*    -> the listening-party room, a single Durable Object ("PartyRoom")
+// /api/canal/*    -> the Canal Escape leaderboard, a single Durable Object ("CanalBoard", worker/canal.js)
 // /photos/<name>  -> photos.html, with that photo's title and picture for link previews
 //
 // Secrets (Cloudflare dashboard -> xotic-site -> Settings -> Variables and Secrets):
@@ -9,6 +10,7 @@
 //   YOUTUBE_API_KEY  optional. Enables search (YouTube Data API v3).
 
 import { DurableObject } from 'cloudflare:workers';
+export { CanalBoard } from './canal.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -43,6 +45,9 @@ export default {
       }
       const room = env.PARTY.get(env.PARTY.idFromName('main'));
       return room.fetch(request);
+    }
+    if (url.pathname.startsWith('/api/canal/')) {
+      return env.CANAL.get(env.CANAL.idFromName('board')).fetch(request);
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'not-found' }, 404);
     if (url.pathname.startsWith('/photos/')) {

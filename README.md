@@ -19,6 +19,7 @@ Every push to `main` deploys.
 | Listening room (browser side) | `js/music.js` |
 | Listening room (server: one Durable Object) | `worker/index.js` |
 | Links to a single photo, `/photos/<name>` | `worker/index.js` (`photoPage`) |
+| Canal Escape leaderboard (server: one Durable Object) | `worker/canal.js` |
 | Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape) |
 | Photos and share images | `images/` |
 | Scripts for adding photos | `tools/` (not published) |
@@ -48,6 +49,15 @@ Every push to `main` deploys.
 - **New Canal Escape build:** the game's source lives in its own repo
   (`mehmetxeyd/canal-escape`). Run `npm run build` there and copy everything in
   its `dist/` folder into `games/canal-escape/`.
+- **Canal Escape leaderboard, a rude name:** see the board with
+  `curl https://xotic.dev/api/canal/board` (each entry has an `id`), then reset
+  that name to "Player 123456" (`"action":"rename"`) or delete the entry
+  (`"action":"remove"`). `pass` is the listening room's `PARTY_HOST_KEY`:
+
+  ```bash
+  curl -X POST https://xotic.dev/api/canal/admin -H 'Content-Type: application/json' \
+    -d '{"pass":"YOUR_HOST_KEY","id":123456,"action":"rename"}'
+  ```
 - **Site log:** the dated list on the About page (`about.html`, "Site log"). The
   newest six are open, older ones go under "Earlier".
 - **Changed a page a lot?** Update its date in `sitemap.xml`.
