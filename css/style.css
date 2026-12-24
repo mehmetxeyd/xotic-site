@@ -552,6 +552,8 @@ a.teaser:hover, a.teaser:focus-visible { box-shadow: 5px 5px 0 var(--accent); tr
 }
 
 .footer-grid .mono-caption { margin: 0; max-width: 46ch; }
+/* in light mode copper-coloured light passes behind it, so it needs the darkest ink */
+:root:not([data-theme="dark"]) .footer-grid .mono-caption { color: var(--text); }
 
 .footer-links {
   display: flex;
