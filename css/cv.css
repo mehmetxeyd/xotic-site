@@ -33,7 +33,7 @@
 }
 
 .cv-label { margin: 0.35rem 0 0; font-weight: 400; }
-.cv-section h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 600; margin-bottom: 0.3rem; }
+.cv-section h3 { font-family: var(--font-body); font-size: 1.1rem; line-height: 1.25; font-weight: 600; margin-bottom: 0.3rem; }
 
 /* Skills */
 .skill-grid {
@@ -82,35 +82,49 @@
    PRINT / SAVE AS PDF
    ============================================ */
 @media print {
-  @page { margin: 16mm 14mm; }
+  /* one A4 page, dark ink on white */
+  @page { size: A4; margin: 13mm 15mm 12mm; }
 
   :root, :root[data-theme="dark"] {
     --bg: #fff;
     --text: #111;
-    --text-dim: #444;
-    --border: #ddd;
-    --border-strong: #bbb;
+    --text-dim: #333;
+    --accent: #9A2A13;
+    --border: #ccc;
+    --border-strong: #aaa;
   }
 
-  body { background: #fff; color: #111; font-size: 10.5pt; }
-  .site-nav, .site-footer, .cv-actions { display: none !important; }
-  .print-only { display: flex; gap: 1.2rem; list-style: none; padding: 0; margin: 0; width: 100%; }
-  .reveal { opacity: 1 !important; transform: none !important; }
+  html { font-size: 9.4pt; }
+  body { background: #fff; color: #111; line-height: 1.4; }
+  .skip-link, .scroll-progress, .site-nav, .site-footer, .cv-actions, .no-print { display: none !important; }
   .fill-me { outline: none; }
-
-  .page-header { padding: 0 0 1rem; }
-  .page-title { font-size: 26pt; max-width: none; }
-  .page-lede { margin-top: 0.6rem; max-width: none; }
-
   .container { max-width: none; padding: 0; }
-  .cv-section { grid-template-columns: 130px 1fr; gap: 1rem; padding: 1rem 0; break-inside: avoid; }
-  .skill-grid { grid-template-columns: repeat(3, 1fr); gap: 0.8rem 1.2rem; }
-  .skill-grid h3 { margin-bottom: 0.3rem; }
-  .tags li { color: #111; padding: 0.15rem 0.4rem; }
-  .timeline { gap: 1rem; }
-  .entry { grid-template-columns: 90px 1fr; gap: 1rem; break-inside: avoid; }
-  .achievements li { grid-template-columns: 90px 1fr; }
-  .eyebrow::before { background: #111; }
-  .entry-date, .achievements .mono-caption { color: #111; }
-  a { color: #111 !important; }
+  a { color: inherit !important; border: 0 !important; }
+  a[data-print] { font-size: 0; }
+  a[data-print]::after { content: attr(data-print); font-size: 9.4pt; }
+
+  .page-header { padding: 0 0 3.5mm; }
+  .page-header .container::before, .page-header .container::after, .page-header .eyebrow { display: none; }
+  .cv-header { display: block; }
+  .page-title { font-size: 31pt; line-height: 1; max-width: none; }
+  .page-lede { font-size: 11pt; line-height: 1.35; margin: 2mm 0 0; max-width: none; }
+  .print-only { display: flex; flex-wrap: wrap; gap: 0 6mm; list-style: none; padding: 0; margin: 2.2mm 0 0; font: 500 9.4pt/1.4 var(--font-body); letter-spacing: 0; text-transform: none; max-width: none; color: #111; }
+
+  .cv-body { padding: 0; }
+  .cv-section { grid-template-columns: 27mm 1fr; gap: 4mm; padding: 3.4mm 0; border-top: 0.3mm solid #111; }
+  .cv-label { font-size: 7.6pt; margin: 0.6mm 0 0; color: #111; break-after: avoid; }
+  .eyebrow::before { display: none; }
+  .timeline { gap: 2.7mm; }
+  .entry { grid-template-columns: 21mm 1fr; gap: 3mm; break-inside: avoid; }
+  .entry-date { font-size: 7.4pt; margin: 0.6mm 0 0; }
+  .cv-section h3 { font-size: 10.8pt; line-height: 1.25; margin: 0; }
+  .entry-where { font-size: 9pt; margin: 0 0 0.6mm; color: #333; max-width: none; }
+  .entry p:last-child { font-size: 9.4pt; line-height: 1.38; max-width: none; }
+
+  .skill-grid { grid-template-columns: repeat(3, 1fr); gap: 2.2mm 6mm; }
+  .skill-grid h3 { margin: 0; font-size: 9.8pt; }
+  .tags { display: block; font-size: 9pt; line-height: 1.36; }
+  .tags li { display: inline; border: 0; padding: 0; font: 400 9pt/1.36 var(--font-body); letter-spacing: 0; text-transform: none; color: #333; }
+  .tags li:not(:last-child)::after { content: ", "; }
+  .achievements li { grid-template-columns: 21mm 1fr; gap: 3mm; }
 }

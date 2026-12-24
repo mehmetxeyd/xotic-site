@@ -719,8 +719,6 @@ section { padding: 7rem 0; }
 /* Legal pages */
 .legal { max-width: 780px; padding-top: 0; }
 .title-sub { font-size: 0.5em; color: var(--text-dim); }
-.notfound em { color: var(--accent); }
-.notfound-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
 .legal h2 { font-size: 2.1rem; margin: 3rem 0 0.9rem; }
 .legal h3 { font-family: var(--font-body); font-size: 1.05rem; line-height: 1.3; font-weight: 600; margin: 1.6rem 0 0.5rem; }
 .legal p, .legal li { max-width: 66ch; color: var(--text-dim); }

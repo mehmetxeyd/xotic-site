@@ -71,7 +71,7 @@
     </div>
     <div class="cv-actions reveal">
       <button type="button" class="btn btn-solid" id="print-cv">Save as PDF</button>
-      <a href="/contact" class="btn">Contact</a>
+      <a href="/contact?about=job" class="btn">Contact</a>
     </div>
     <ul class="cv-contact mono-caption print-only">
       <li>xotic.dev</li>
@@ -83,6 +83,76 @@
 </header>
 
 <main id="main" class="container cv-body">
+
+  <!-- EXPERIENCE -->
+  <section class="cv-section reveal">
+    <h2 class="cv-label eyebrow">Experience</h2>
+    <ol class="timeline">
+      <li class="entry">
+        <p class="entry-date mono-caption">2026 – now</p>
+        <div>
+          <h3>Junior PKI Consultant</h3>
+          <p class="entry-where">Cybersecurity · PKI consultancy</p>
+          <p>Helping businesses with public key infrastructure: certificates, keys and the systems that decide what can be trusted.</p>
+        </div>
+      </li>
+      <li class="entry">
+        <p class="entry-date mono-caption">Ongoing</p>
+        <div>
+          <h3>Car photographer</h3>
+          <p class="entry-where">XOTIC · Berlin · Passion project</p>
+          <p>Car photography at meets and events around Berlin, shared on this site and on Instagram. I also build websites on the side.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="cv-section reveal">
+    <h2 class="cv-label eyebrow">Projects</h2>
+    <ol class="timeline">
+      <li class="entry">
+        <p class="entry-date mono-caption">2026</p>
+        <div>
+          <h3>Listening room</h3>
+          <p class="entry-where">Real-time web app · Cloudflare · <a href="/music" data-print="xotic.dev/music">Open it</a><span class="no-print"> · <a href="/work#music">Case study</a></span></p>
+          <p>Built a room where friends in different places hear the same song at the same second. One Durable Object holds the queue, votes, chat and a shared clock; browsers stay in sync over WebSockets and correct their own drift.</p>
+        </div>
+      </li>
+      <li class="entry">
+        <p class="entry-date mono-caption">2026</p>
+        <div>
+          <h3>Canal Escape, Cosmic Hide &amp; Seek and Silver lining</h3>
+          <p class="entry-where">Browser games · AI-assisted · <a href="/games" data-print="xotic.dev/games">Play them</a></p>
+          <p>A blocky 3D runner in Three.js about steering a whale out of a city canal, with touch and keyboard controls; a 2D pixel-art game with online hide and seek for two players; and a 3D game in Three.js about tiling the sky with mirrors. All three run in the browser with no download or account.</p>
+        </div>
+      </li>
+      <li class="entry">
+        <p class="entry-date mono-caption">2026</p>
+        <div>
+          <h3>Credential revocation on Solana</h3>
+          <p class="entry-where">Independent prototype · <a href="/work#solana" data-print="xotic.dev/work">Case study</a></p>
+          <p>Built a prototype and web app that put certificate revocation status on Solana, replacing CRL/OCSP servers with a public on-chain registry. Issuers sign credentials with Ed25519, and anyone can verify them without a wallet. Deployed to devnet.</p>
+        </div>
+      </li>
+      <li class="entry">
+        <p class="entry-date mono-caption">2026</p>
+        <div>
+          <h3>zen web solutions &amp; xotic.dev</h3>
+          <p class="entry-where">Web design &amp; development · <a href="https://zen.xotic.dev" target="_blank" rel="noopener">zen.xotic.dev</a></p>
+          <p>Designed and shipped static websites on Cloudflare, with custom domains, TLS, automatic deploys from GitHub and working contact forms.</p>
+        </div>
+      </li>
+      <li class="entry">
+        <p class="entry-date mono-caption">2024–2026</p>
+        <div>
+          <h3>Hayu</h3>
+          <p class="entry-where">Browser game · Unity · <a href="/hayu" data-print="xotic.dev/hayu">Play it</a><span class="no-print"> · <a href="https://mehmetxeyd.itch.io/hayu" target="_blank" rel="noopener">itch.io</a></span></p>
+          <p>My first finished game: a pixel-art dodger with levels and a best score. Built in Unity, exported to WebGL, released free on itch.io and playable on this site.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
 
   <!-- SKILLS -->
   <section class="cv-section reveal">
@@ -113,76 +183,6 @@
         <ul class="tags"><li>Photography</li><li>Composition</li><li>Web design</li></ul>
       </div>
     </div>
-  </section>
-
-  <!-- PROJECTS -->
-  <section class="cv-section reveal">
-    <h2 class="cv-label eyebrow">Projects</h2>
-    <ol class="timeline">
-      <li class="entry">
-        <p class="entry-date mono-caption">2026</p>
-        <div>
-          <h3>Listening room</h3>
-          <p class="entry-where">Real-time web app · Cloudflare · <a href="/music">Open it</a> · <a href="/work#music">Case study</a></p>
-          <p>Built a room where friends in different places hear the same song at the same second. One Durable Object holds the queue, votes, chat and a shared clock; browsers stay in sync over WebSockets and correct their own drift.</p>
-        </div>
-      </li>
-      <li class="entry">
-        <p class="entry-date mono-caption">2026</p>
-        <div>
-          <h3>Canal Escape, Cosmic Hide &amp; Seek and Silver lining</h3>
-          <p class="entry-where">Browser games · AI-assisted · <a href="/games">Play them</a></p>
-          <p>A blocky 3D runner in Three.js about steering a whale out of a city canal, with touch and keyboard controls; a 2D pixel-art game with online hide and seek for two players; and a 3D game in Three.js about tiling the sky with mirrors. All three run in the browser with no download or account.</p>
-        </div>
-      </li>
-      <li class="entry">
-        <p class="entry-date mono-caption">2026</p>
-        <div>
-          <h3>Credential revocation on Solana</h3>
-          <p class="entry-where">Independent prototype · <a href="/work#solana">Case study</a></p>
-          <p>Built a prototype and web app that put certificate revocation status on Solana, replacing CRL/OCSP servers with a public on-chain registry. Issuers sign credentials with Ed25519, and anyone can verify them without a wallet. Deployed to devnet.</p>
-        </div>
-      </li>
-      <li class="entry">
-        <p class="entry-date mono-caption">2026</p>
-        <div>
-          <h3>zen web solutions &amp; xotic.dev</h3>
-          <p class="entry-where">Web design &amp; development · <a href="https://zen.xotic.dev" target="_blank" rel="noopener">zen.xotic.dev</a></p>
-          <p>Designed and shipped static websites on Cloudflare, with custom domains, TLS, automatic deploys from GitHub and working contact forms.</p>
-        </div>
-      </li>
-      <li class="entry">
-        <p class="entry-date mono-caption">2024–2026</p>
-        <div>
-          <h3>Hayu</h3>
-          <p class="entry-where">Browser game · Unity · <a href="/hayu">Play it</a> · <a href="https://mehmetxeyd.itch.io/hayu" target="_blank" rel="noopener">itch.io</a></p>
-          <p>My first finished game: a pixel-art dodger with levels and a best score. Built in Unity, exported to WebGL, released free on itch.io and playable on this site.</p>
-        </div>
-      </li>
-    </ol>
-  </section>
-
-  <!-- EXPERIENCE -->
-  <section class="cv-section reveal">
-    <h2 class="cv-label eyebrow">Experience</h2>
-    <ol class="timeline">
-      <li class="entry">
-        <p class="entry-date mono-caption">2026 — Now</p>
-        <div>
-          <h3>Junior PKI Consultant</h3>
-          <p class="entry-where">Cybersecurity · PKI consultancy</p>
-          <p>Helping businesses with public key infrastructure: certificates, keys and the systems that decide what can be trusted.</p>
-        </div>
-      </li>
-      <li class="entry">
-        <p class="entry-date mono-caption">Ongoing</p>
-        <div>
-          <h3>Car photographer</h3>
-          <p class="entry-where">XOTIC · Berlin · Passion project</p>
-          <p>Car photography at meets and events around Berlin, shared on this site and on Instagram. I also build websites on the side.</p>
-        </div>
-      </li>
-    </ol>
   </section>
 
   <!--

@@ -25,6 +25,7 @@
 <link rel="preload" href="/fonts/archivo-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/notfound.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -58,14 +59,26 @@
   <div class="container">
     <p class="eyebrow">Error 404</p>
     <h1 class="page-title">This frame<br>is <em>overexposed.</em></h1>
-    <p class="page-lede">The page you're looking for doesn't exist or has moved.</p>
+    <p class="page-lede">There's nothing at this address. The page may have moved, or the link has a typo in it.</p>
     <div class="notfound-actions">
       <a href="/" class="btn btn-solid">Back home</a>
-      <a href="/work" class="btn">See the work</a>
+      <a href="/photos" class="btn">See the photos</a>
       <a href="/games" class="btn">Play a game</a>
     </div>
   </div>
 </header>
+
+<!-- A strip of film where the frame in the middle, number 404, got too much light -->
+<div class="burnt" aria-hidden="true">
+  <div class="burnt-film">
+    <p><span>403</span><span>XOTIC 400</span></p>
+    <p><span>404</span><span>SAFETY FILM ▸</span></p>
+    <p><span>405</span><span>XOTIC 400</span></p>
+      <span class="burnt-frame"><picture><source type="image/avif" srcset="/images/photo3-480.avif 480w, /images/photo3-900.avif 900w" sizes="(max-width: 720px) 74vw, 34vw"><img src="/images/photo3-sm.jpg" width="900" height="600" decoding="async" alt=""></picture></span>
+      <span class="burnt-frame is-gone"><picture><source type="image/avif" srcset="/images/photo6-480.avif 480w, /images/photo6-900.avif 900w" sizes="(max-width: 720px) 74vw, 34vw"><img src="/images/photo6-sm.jpg" width="900" height="600" decoding="async" alt=""></picture></span>
+      <span class="burnt-frame"><picture><source type="image/avif" srcset="/images/photo5-480.avif 480w, /images/photo5-900.avif 900w" sizes="(max-width: 720px) 74vw, 34vw"><img src="/images/photo5-sm.jpg" width="900" height="600" decoding="async" alt=""></picture></span>
+  </div>
+</div>
 </main>
 
 <footer class="site-footer">
