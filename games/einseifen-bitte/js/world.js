@@ -43,13 +43,13 @@ export class World {
 }
 // Walking, crouching and looking around.
 export class Player {
-  constructor(world) { this.w = world; this.x = 3.4; this.z = 9.6; this.yaw = 0; this.pitch = 0; this.vx = this.vz = 0; this.h = 1.66; this.crouch = false; this.LOW = .70; this.bend = null; this.aim = null; this.speed = 0; this.step = 0; this.look = [0, 0]; this.dx = this.dy = 0; }
+  constructor(world) { this.w = world; this.x = 3.4; this.z = 9.6; this.yaw = 0; this.pitch = 0; this.vx = this.vz = 0; this.h = 1.66; this.crouch = false; this.LOW = .70; this.speed = 0; this.step = 0; this.look = [0, 0]; this.dx = this.dy = 0; }
   put(x, z, tx, ty, tz) { this.x = x; this.z = z; this.vx = this.vz = 0; this.yaw = Math.atan2(-(tx - x), -(tz - z)); this.pitch = Math.atan2(ty - this.h, Math.hypot(tx - x, tz - z)); }
   turn(dx, dy) { this.yaw -= dx; this.pitch = clamp(this.pitch - dy, -1.5, 1.5); this.dx += dx * 400; this.dy += dy * 400; }
   update(dt, k) {
-    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), l = max(1, sqrt(k.x * k.x + k.y * k.y)), v = (this.crouch ? 1.35 : this.h < 1.3 ? 1.6 : k.run ? 3.7 : 2.25) / l, tx = (k.x * c - k.y * s) * v, tz = (-k.x * s - k.y * c) * v, a = 1 - Math.exp(-dt * 11); this.vx += (tx - this.vx) * a; this.vz += (tz - this.vz) * a;
+    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), l = max(1, sqrt(k.x * k.x + k.y * k.y)), v = (this.crouch ? 1.35 : k.run ? 3.7 : 2.25) / l, tx = (k.x * c - k.y * s) * v, tz = (-k.x * s - k.y * c) * v, a = 1 - Math.exp(-dt * 11); this.vx += (tx - this.vx) * a; this.vz += (tz - this.vz) * a;
     const nx = this.x + this.vx * dt, nz = this.z + this.vz * dt, w = this.w; if (!w.ok(this.x, this.z)) this.rescue(); if (w.ok(nx, nz)) { this.x = nx; this.z = nz; } else if (w.ok(nx, this.z)) { this.x = nx; this.vz *= .5; } else if (w.ok(this.x, nz)) { this.z = nz; this.vx *= .5; } else { this.vx = this.vz = 0; }
-    this.speed = sqrt(this.vx * this.vx + this.vz * this.vz); this.step += this.speed * dt; const h0 = this.h, to = this.crouch ? this.LOW : this.bend ?? 1.66; this.h += clamp((to - h0) * (1 - Math.exp(-dt * 8)), -2.4 * dt, 2.4 * dt); if (this.aim && (this.crouch || this.bend !== null) && abs(this.h - h0) > 1e-5) { const d = max(.25, Math.hypot(this.aim[0] - this.x, this.aim[2] - this.z)); this.pitch = clamp(this.pitch + Math.atan2(this.aim[1] - this.h, d) - Math.atan2(this.aim[1] - h0, d), -1.5, 1.5); } this.look = [this.dx, this.dy]; this.dx = this.dy = 0;
+    this.speed = sqrt(this.vx * this.vx + this.vz * this.vz); this.step += this.speed * dt; this.h += clamp(((this.crouch ? this.LOW : 1.66) - this.h) * (1 - Math.exp(-dt * 8)), -2.4 * dt, 2.4 * dt); this.look = [this.dx, this.dy]; this.dx = this.dy = 0;
   }
   rescue() { for (let r = .05; r < 6; r += .1) for (let i = 0; i < 16; i++) { const x = this.x + Math.cos(i * .3927) * r, z = this.z + Math.sin(i * .3927) * r; if (this.w.ok(x, z)) { this.x = x; this.z = z; return; } } }
   apply(cam) { const b = Math.sin(this.step * 5.2 * .5) * .012 * min(1, this.speed); cam.position.set(this.x, this.h + b, this.z); cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); cam.updateMatrixWorld(true); }

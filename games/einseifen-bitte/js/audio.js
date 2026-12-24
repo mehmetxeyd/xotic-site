@@ -1,8 +1,8 @@
-// Sound. Recorded: trains, vacuum, drips, footsteps, voices (see LICENSES.txt). Computed here: water, soap, paint, chimes.
+// Sound. Recorded: trains, vacuum, footsteps, voices (see LICENSES.txt). Computed here: station air, water, soap, paint, chimes.
 import { clamp, min, max, lerp, sin, exp, PI } from './util.js';
 
 let ac, master, sfx, envB, pa, hallIn, inLP, ambG, loops = {}, buf = {}, vol = { all: .9, voice: 1, amb: .8 }, inside = 0, ok = false; const N = {};
-const FILES = ['k_einsteigen', 'k_zurueck', 'k_hoenow', 'k_hbf', 'k_nicht', 'k_einfahrt', 'k_einseifen', 't_einseifen', 't_einsteigen', 't_zurueck', 't_abfahrt', 'train_stop', 'train_slow', 'train_roll', 'train_fast', 'vacuum', 'garage', 'drips', 'steps_raw', 'steps2', 'splash'];
+const FILES = ['k_einsteigen', 'k_zurueck', 'k_hoenow', 'k_hbf', 'k_nicht', 'k_einfahrt', 'k_einseifen', 't_einseifen', 't_einsteigen', 't_zurueck', 't_abfahrt', 'train_stop', 'train_slow', 'train_roll', 'train_fast', 'vacuum', 'steps_raw', 'steps2', 'splash'];
 const G = (g, to) => { const n = ac.createGain(); n.gain.value = g; if (to) n.connect(to); return n; }, F = (type, f, q, to, g = 0) => { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = g; if (to) n.connect(to); return n; }, set = (p, v, t = .03) => p.setTargetAtTime(v, ac.currentTime, t);
 const noise = (sec, f) => { const n = ac.sampleRate * sec | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let s = {}; for (let i = 0; i < n; i++) d[i] = f(i / ac.sampleRate, i, s); return b; };
 export const ready = () => ok;
@@ -21,12 +21,12 @@ export async function start() {
   { const o = N.can = G(0, sfx); src(N.white, 1.1).connect(F('bandpass', 6800, .75, G(.75, o))); src(N.white, .7).connect(F('highpass', 3200, .5, G(.22, o))); }
   { const o = N.rub = G(0, sfx); src(N.pink, 1.2).connect(N.rubF = F('bandpass', 900, .9, G(1.3, o))); src(N.white, .5).connect(N.rubH = F('bandpass', 3300, 1.2, G(.20, o))); }
   { const o = N.scrape = G(0, sfx); src(N.pink, .8).connect(F('bandpass', 620, .8, G(1, o))); }
-  // station air: ventilation and far-off trains
-  { const o = G(.055, envB); src(N.pink, .33).connect(F('lowpass', 240, .5, o)); src(N.pink, .5).connect(F('bandpass', 510, 2.5, G(.10, o))); }
+  // station air: the ventilation, and a draught from the tunnel that comes and goes slowly
+  { const o = G(.06, envB); src(N.pink, .33).connect(F('lowpass', 240, .5, o)); src(N.pink, .5).connect(F('bandpass', 510, 2.5, G(.10, o))); const d = G(.018, envB), a = ac.createOscillator(), b = ac.createOscillator(); src(N.pink, .4).connect(F('bandpass', 330, .7, d)); a.frequency.value = .061; b.frequency.value = .023; a.connect(G(.009, d.gain)); b.connect(G(.007, d.gain)); a.start(); b.start(); }
   // train motors, built from tones so they follow the speed
   N.tr = [0, 1].map(() => { const o = G(0, envB), pan = ac.createStereoPanner ? ac.createStereoPanner() : G(1); pan.connect(o); const roll = G(0, pan), mot = G(0, pan), sq = G(0, pan); src(N.pink, .55).connect(F('lowpass', 190, .7, G(3.2, roll))); const os = [1, 2.02, 3.5].map((k, i) => { const x = ac.createOscillator(); x.type = i ? 'triangle' : 'sawtooth'; x.connect(F('lowpass', 1400, .5, G([.10, .10, .05][i], mot))); x.start(); return [x, k]; }); const s1 = F('bandpass', 2900, 26, G(1.5, sq)), s2 = F('bandpass', 3740, 34, G(.9, sq)); const wn = src(N.white); wn.connect(s1); wn.connect(s2); return { o, pan, roll, mot, sq, os, n: null }; });
   ok = true; await Promise.all(FILES.map(async f => { try { const r = await fetch(`sounds/${f}.mp3`); buf[f] = await ac.decodeAudioData(await r.arrayBuffer()); } catch { } }));
-  loopFile('garage', .16, envB); loopFile('drips', .30, envB); loopFile('vacuum', 0, sfx);
+  loopFile('vacuum', 0, sfx);
 }
 // a short recording looped without a seam: copies overlap and fade into each other
 function loopFile(k, g, to) { const b = buf[k]; if (!b) return; const o = loops[k] = G(g, to), f = .8, len = b.duration - .1; let t = ac.currentTime + .05; const next = () => { if (!loops[k]) return; while (t < ac.currentTime + 4) { const s = ac.createBufferSource(), e = G(0, o); s.buffer = b; s.connect(e); e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(1, t + f); e.gain.setValueAtTime(1, t + len - f); e.gain.linearRampToValueAtTime(0.0001, t + len); s.start(t); s.stop(t + len + .02); t += len - f; } setTimeout(next, 1500); }; next(); }
@@ -49,7 +49,6 @@ export const fx = {
   ding(n = 0) { const s = [0, 2, 4, 7, 9, 12, 14, 16][n % 8], f = 784 * 2 ** (s / 12); for (const [m, g, d] of [[1, .13, 1.1], [2, .05, .7], [3.01, .035, .4]]) { tone(f * m, 0, d, g); tone(f * 1.5 * m, .11, d * 1.2, g * .85); } },
   cash() { for (let i = 0; i < 3; i++) tone(2093 * [1, 1.25, 1.5][i], i * .055, .35, .06); burst(0, .06, .14, 'highpass', 5000, 1); }, no() { tone(196, 0, .16, .09, { type: 'square' }); tone(165, .12, .22, .09, { type: 'square' }); },
   done() { [[523, 0], [659, .13], [784, .26], [1047, .42], [1319, .56], [1568, .74]].forEach(([f, t]) => { tone(f, t, 1.6, .10); tone(f * 2, t, .8, .04); tone(f / 2, t, 1.2, .05, { type: 'triangle' }); }); }, shutter() { burst(0, .03, .35, 'highpass', 1800, .8); burst(.07, .05, .28, 'bandpass', 1200, 1); burst(.02, .06, .10, 'bandpass', 420, 2); },
-  drop() { tone(R(700, 1500), 0, .09, .03, { to_: R(1500, 2600) }); }, pop() { tone(R(900, 1500), 0, .035, .035, { to_: 2600 }); },
 };
 let gait = 0, sq = 0; const SLICE = { steps_raw: [], steps2: [] };
 function slices(k) { const b = buf[k]; if (!b || SLICE[k].length) return SLICE[k]; const d = b.getChannelData(0), w = b.sampleRate * .02 | 0; let last = -1, pk = 0; for (let i = 0; i < d.length; i++) pk = max(pk, Math.abs(d[i])); for (let i = 0; i + w < d.length; i += w) { let e = 0; for (let j = 0; j < w; j++) e = max(e, Math.abs(d[i + j])); const t = i / b.sampleRate; if (e > pk * .45 && t - last > .28 && t < b.duration - .3) { SLICE[k].push(max(0, t - .02)); last = t; } } return SLICE[k]; }
