@@ -51,6 +51,7 @@ code {
   padding: 0.1em 0.35em;
   border-radius: 2px;
 }
+code span { white-space: nowrap; }
 
 .case-foot {
   grid-column: 1 / -1;

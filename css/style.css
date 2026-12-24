@@ -610,6 +610,12 @@ a.teaser:hover, a.teaser:focus-visible { box-shadow: 5px 5px 0 var(--accent); tr
 
 .js .reveal.is-visible { opacity: 1; transform: none; }
 
+/* the top of a page doesn't wait for a script: you can read it straight away, it only settles into place */
+.js .page-header .reveal { opacity: 1; transform: none; transition: none; animation: settle 0.8s var(--ease) backwards; }
+.js .page-header .page-title { animation-delay: 60ms; }
+.js .page-header .page-lede, .js .page-header .cv-actions { animation-delay: 120ms; }
+@keyframes settle { from { transform: translateY(16px); } }
+
 section { padding: 7rem 0; }
 
 @media (max-width: 720px) {
