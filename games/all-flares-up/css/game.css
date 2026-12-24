@@ -38,7 +38,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .opts button{border:1px solid var(--line);border-radius:3px;padding:9px 14px;min-height:44px;font-weight:600;background:rgba(18,7,9,.35);text-align:left;transition:border-color .12s,background .12s}
 .opts button:hover{border-color:rgba(236,239,243,.5)}
 .opts button[aria-pressed=true]{background:var(--snow);color:var(--ink);border-color:var(--snow)}
-.note{font-size:15px;color:#ddd3d5;margin:8px 0 0!important;min-height:2.9em}
+.note code{font:inherit;color:var(--snow);text-decoration:underline;text-underline-offset:3px;user-select:all;-webkit-user-select:all}
+.note{flex:none;font-size:15px;color:#ddd3d5;margin:8px 0 0!important;min-height:2.9em}
 .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
 .row label{flex:1}.row output{min-width:3.6em;text-align:right;color:var(--dim)}
 input[type=range]{width:min(210px,42vw);accent-color:var(--ember);height:32px;touch-action:none}

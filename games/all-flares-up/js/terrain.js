@@ -173,7 +173,7 @@ export function centre(x, z) { if (Math.abs(x - near.x) > 1.2 || Math.abs(z - ne
 function stitched(S, st) { const id = [], at = (i, j) => j * (S + 1) + i; for (let j = 0; j < S; j += st) for (let i = 0; i < S; i += st) { const P = [], run = (x, y, dx, dy, edge) => { for (let k = 0; k < st; k += edge ? 1 : st) P.push(at(x + dx * k, y + dy * k)); }; run(i, j, 0, 1, i === 0); run(i, j + st, 1, 0, j + st === S); run(i + st, j + st, 0, -1, i + st === S); run(i + st, j, -1, 0, j === 0); if (P.length === 4) id.push(P[0], P[1], P[3], P[3], P[1], P[2]); else { const c = at(i + st / 2, j + st / 2); P.forEach((p, k) => id.push(c, p, P[(k + 1) % P.length])); } } return new THREE.BufferAttribute(new Uint16Array(id), 1); }
 const TS = 64, TR = TS * CELL / 2; // one tile: 64 cells, 128 m
 let ox = 1e9, oz = 1e9, ring = [];
-export const view = (name, zoom) => { U.uPatch.value.z = name === 'main' ? T.half : 0; U.uZoom.value = zoom; };
+export const view = (name, zoom, plain) => { patchMesh.visible = !plain; U.uPatch.value.z = name === 'main' && !plain ? T.half : 0; U.uZoom.value = zoom; };
 const wrap = a => ((a % 6.28319) + 9.42478) % 6.28319 - 3.14159;
 // Ground detail for both views. views: per camera its heading and half of what it sees sideways, or null.
 export function lod(p, k1, k2, q, views) {

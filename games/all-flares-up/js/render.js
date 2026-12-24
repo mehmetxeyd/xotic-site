@@ -29,7 +29,7 @@ export class Pipeline {
     this.up = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } }, vertexShader: VS, fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float k; varying vec2 v; vec3 s(float x,float y){ return texture2D(t,v+vec2(x,y)*px).rgb; }
       void main(){ gl_FragColor=vec4((s(-.5,-.5)+s(.5,-.5)+s(-.5,.5)+s(.5,.5))*.25*k,1.); }` });
     this.cu = {
-      tM: { value: null }, tB2: { value: null }, mpx: { value: new THREE.Vector2() }, smoothE: { value: 0 }, sharp: { value: 0 }, tS: { value: null }, uNoise: U.uNoise, res: { value: new THREE.Vector2() }, sc: { value: 1 }, time: U.uTime, expo: { value: 1 }, bloom: { value: .06 },
+      tM: { value: null }, tB2: { value: null }, mpx: { value: new THREE.Vector2() }, smoothE: { value: 0 }, lite: { value: 0 }, sharp: { value: 0 }, tS: { value: null }, uNoise: U.uNoise, res: { value: new THREE.Vector2() }, sc: { value: 1 }, time: U.uTime, expo: { value: 1 }, bloom: { value: .06 },
       sOn: { value: 0 }, sC: { value: new THREE.Vector2() }, sR: { value: .8 }, sS: { value: .85 }, sTan: { value: .05 }, eye: { value: new THREE.Vector2() }, eyeR: { value: 1 }, ret: { value: 0 }, retC: { value: new THREE.Vector3(1, .05, .02) }, retI: { value: 1 }, fogG: { value: 0 }, par: { value: new THREE.Vector2() },
       hurt: { value: 0 }, dead: { value: 0 }, flash: { value: 0 }, fade: { value: 0 }, focus: { value: 0 }, grain: { value: 1 }, cold: { value: .3 }, sup: { value: 0 },
     };
@@ -41,8 +41,8 @@ export class Pipeline {
   }
   // l.s: share of the full size, l.aa: edge smoothing. Buffers are made to measure, so a lower step is cheaper in every pass.
   setLevel(l) {
-    this.level = l; U.uSamples.value = Math.max(1, l.aa); this.cu.smoothE.value = l.edge ? 1 : 0; this.cu.sharp.value = l.edge === undefined ? 0 : .55 * Math.min(1, (1 - l.s) * 2.2); const w = Math.max(16, Math.round(this.w * l.s)), h = Math.max(16, Math.round(this.h * l.s)); for (const t of [this.main, this.scope]) if (t.samples !== l.aa) { t.samples = l.aa; t.dispose(); }
-    const sz = Math.round(Math.min(this.q.scopeMax, Math.min(this.w, this.h) * .96) * Math.max(.6, l.s)); this.scope.setSize(sz, sz); if (this.main.width === w && this.main.height === h && this.mips.length) return;
+    this.level = l; U.uSamples.value = Math.max(1, l.aa); const k = Math.min(1, l.s / (l.out || 1)); this.cu.lite.value = l.plain ? 1 : 0; this.cu.smoothE.value = l.edge ? 1 : 0; this.cu.sharp.value = l.edge === undefined ? 0 : .55 * Math.min(1, (1 - l.s) * 2.2); const w = Math.max(16, Math.round(this.w * k)), h = Math.max(16, Math.round(this.h * k)); for (const t of [this.main, this.scope]) if (t.samples !== l.aa) { t.samples = l.aa; t.dispose(); }
+    const sz = Math.round(Math.min(this.q.scopeMax, Math.min(this.w, this.h) * .96) * Math.max(.6, k)); this.scope.setSize(sz, sz); if (this.main.width === w && this.main.height === h && this.mips.length) return;
     this.main.setSize(w, h); for (const m of this.mips) m.dispose(); this.mips = []; let a = Math.max(1, w >> 2), b = Math.max(1, h >> 2); for (let i = 0; i < 5 && (!i || Math.min(a, b) > 6); i++) { this.mips.push(new THREE.WebGLRenderTarget(a, b, { ...this.hdr, depthBuffer: false })); a >>= 1; b >>= 1; }
   }
   // scopeCam null when not looking through glass
@@ -62,7 +62,7 @@ export class Pipeline {
 }
 
 const COMP = /* glsl */`
-uniform sampler2D tM,tB2,tS,uNoise; uniform vec2 res,sC,eye,par,mpx; uniform float smoothE,sharp,sc,time,expo,bloom,sOn,sR,sS,sTan,eyeR,ret,retI,fogG,hurt,dead,flash,fade,focus,grain,cold,sup; uniform vec3 retC; varying vec2 v;
+uniform sampler2D tM,tB2,tS,uNoise; uniform vec2 res,sC,eye,par,mpx; uniform float smoothE,sharp,lite,sc,time,expo,bloom,sOn,sR,sS,sTan,eyeR,ret,retI,fogG,hurt,dead,flash,fade,focus,grain,cold,sup; uniform vec3 retC; varying vec2 v;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 // Smooths stair-steps along edges and brings back the crispness a smaller picture loses, in one go.
 vec3 sq(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); }
@@ -95,15 +95,15 @@ vec2 reticle(vec2 m,float px,float full){
 void main(){
   float asp=res.x/res.y; vec2 uv=v; vec2 c0=uv-.5; float rv=length(c0*vec2(asp,1.));
   float ca=.0012+.006*hurt; vec2 dir=c0*rv*ca*2.;
-  vec3 c=vec3(texture2D(tM,(uv+dir)*sc).r,texture2D(tM,uv*sc).g,texture2D(tM,(uv-dir)*sc).b);
-  if((smoothE>.5||sharp>.01)&&focus<.3){ vec3 k=clean(uv*sc), o=texture2D(tM,uv*sc).rgb; float w=length(dir*res); c=mix(k,k+(c-o),clamp(w-.5,0.,1.)); }
+  vec3 c=texture2D(tM,uv*sc).rgb; if(lite<.5) c.rb=vec2(texture2D(tM,(uv+dir)*sc).r,texture2D(tM,(uv-dir)*sc).b);
+  if(lite<.5&&(smoothE>.5||sharp>.01)&&focus<.3){ vec3 k=clean(uv*sc), o=texture2D(tM,uv*sc).rgb; float w=length(dir*res); c=mix(k,k+(c-o),clamp(w-.5,0.,1.)); }
   vec3 b2=texture2D(tB2,uv).rgb, bl=b2*.9+min(c,vec3(20.)); c=mix(c,b2*.42,max(focus,0.)); c=c+bl*bloom;
   if(sOn>.5){
     vec2 q=(uv*2.-1.)*vec2(asp,1.)-sC; float r=length(q)/sR; float aa=2./(res.y*sR);
     vec3 ring=vec3(.006,.0065,.007); 
     if(r<1.){ vec2 n=q/sR; float r2=r*r, e8=pow(r,14.);
       float f=1.+.055*r2+.16*e8; vec3 s=vec3(0.); float wS=0.; float cr=.0025*r2+.022*e8;
-      for(int i=0;i<3;i++){ float k=float(i)-1.; vec2 t=.5+.5*n*sS*(f+k*cr); vec3 m=vec3(i==0?1.:0.,i==1?1.:0.,i==2?1.:0.);
+      if(lite>.5) s=texture2D(tS,.5+.5*n*sS*f).rgb; else for(int i=0;i<3;i++){ float k=float(i)-1.; vec2 t=.5+.5*n*sS*(f+k*cr); vec3 m=vec3(i==0?1.:0.,i==1?1.:0.,i==2?1.:0.);
         float bl_=(.0012*r2+.010*e8+fogG*.004); vec3 a=texture2D(tS,t).rgb*2.; a+=texture2D(tS,t+vec2(bl_,0.)).rgb+texture2D(tS,t-vec2(bl_,0.)).rgb+texture2D(tS,t+vec2(0.,bl_)).rgb+texture2D(tS,t-vec2(0.,bl_)).rgb; s+=m*a/6.; }
       vec2 tq=n*sS*f; vec2 mil=(tq*sTan+par)*1000.; float px=sTan*1000.*aa*1.1; vec2 R=reticle(mil,px,sTan*1000.*1.2);
       s*=vec3(.93,.965,.94);                                                          // coated-glass tint
@@ -124,6 +124,15 @@ void main(){
   c=aces(c*1.02); c=pow(c,vec3(1./2.2));
   c=mix(c,c*vec3(.95,.99,1.06)+vec3(.0,.002,.007),cold);
   if(hurt>.01){ float n=texture2D(uNoise,uv*vec2(asp,1.)*.9).x*.6+texture2D(uNoise,uv*vec2(asp,1.)*2.7).y*.4; float e=smoothstep(.62-hurt*.42,1.15,rv+n*.42); c=mix(c,vec3(.22,.006,.006)*(.5+n),e*min(1.,hurt*1.5)); }
-  float g=texture2D(uNoise,uv*res/256.+fract(vec2(time*7.31,time*3.77))).z-.5; c+=g*(.016+.026*(1.-smoothstep(.0,.35,lum)))*grain;
+  if(lite<.5){ float g=texture2D(uNoise,uv*res/256.+fract(vec2(time*7.31,time*3.77))).z-.5; c+=g*(.016+.026*(1.-smoothstep(.0,.35,lum)))*grain; }
   c=mix(c,vec3(1.,.96,.9),flash); c*=1.-fade; gl_FragColor=vec4(c,1.);
 }`;
+
+// Is a graphics chip doing the drawing? Browsers may hide its name, so time a little work that any chip finishes
+// in a few milliseconds and a processor does not.
+export function drawsWithoutChip(r) {
+  const n = 64, px = new Uint8Array(n * n * 4); for (let i = 0; i < px.length; i++) px[i] = i * 7919 >> 3 & 255; const tex = new THREE.DataTexture(px, n, n); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true;
+  const rt = new THREE.WebGLRenderTarget(512, 512, { depthBuffer: false }), m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: tex } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'uniform sampler2D t; varying vec2 v; void main(){ vec4 a=vec4(0.); for(int i=0;i<8;i++) a+=texture2D(t,v*(3.+float(i)*2.7)+a.xy*.1); gl_FragColor=a*.125; }' });
+  const s = new THREE.Scene(), o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), c = new THREE.Camera(), one = new Uint8Array(4), was = r.getRenderTarget(); o.frustumCulled = false; s.add(o); r.setRenderTarget(rt); let best = 1e9; for (const k of [1, 8, 8, 8]) { const t = performance.now(); for (let i = 0; i < k; i++) r.render(s, c); r.readRenderTargetPixels(rt, 0, 0, 1, 1, one); if (k > 1) best = Math.min(best, performance.now() - t); if (best < 12 || (k > 1 && best > 120)) break; }
+  r.setRenderTarget(was); rt.dispose(); tex.dispose(); m.dispose(); o.geometry.dispose(); return best;
+}
