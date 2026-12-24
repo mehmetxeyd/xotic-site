@@ -100,7 +100,7 @@ code span { white-space: nowrap; }
 .games-band { padding-top: 0; }
 .game-cards {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2rem;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem;
 }
 .game-cards a {
   display: flex; flex-direction: column; gap: 0.35rem; height: 100%;

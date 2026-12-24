@@ -1,0 +1,69 @@
+Einseifen, bitte! bundles the following third-party work.
+
+== three.js r170 (lib/three.module.min.js) ==
+
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+== Fira Sans and Fira Sans Condensed (fonts/) ==
+
+SIL Open Font License 1.1, see fonts/LICENSE-FiraSans.txt
+
+== Permanent Marker (fonts/) ==
+
+Apache License 2.0, see fonts/LICENSE-PermanentMarker.txt
+
+== Sedgwick Ave Display (fonts/) ==
+
+SIL Open Font License 1.1, see fonts/LICENSE-SedgwickAveDisplay.txt
+
+== Recordings (sounds/) ==
+
+All from freesound.org and released into the public domain (CC0 1.0,
+https://creativecommons.org/publicdomain/zero/1.0/). Cut, levelled and converted
+to MP3 for the game. No credit is required. Thank you anyway:
+
+train_stop.mp3   Train coming to a stop (recorded between two cars), by avakas
+                 https://freesound.org/people/avakas/sounds/197118/
+train_slow.mp3   Train moving slowly (recorded between two cars), by avakas
+train_roll.mp3   https://freesound.org/people/avakas/sounds/197121/
+train_fast.mp3   Between two wagons on a train in Argentina, by felix.blume
+                 https://freesound.org/people/felix.blume/sounds/165791/
+vacuum.mp3       Vacuum cleaner Bomann 1600 Watt, by ohrpilot
+                 https://freesound.org/people/ohrpilot/sounds/182007/
+splash.mp3       Water splash 3.wav, by Adam_N
+                 https://freesound.org/people/Adam_N/sounds/164592/
+steps_raw.mp3    Footsteps in Factory Hall on Wood and Concrete.wav, by RutgerMuller
+                 https://freesound.org/people/RutgerMuller/sounds/155858/
+steps2.mp3       Walking on pavement.wav, by JohnsonBrandEditing
+                 https://freesound.org/people/JohnsonBrandEditing/sounds/244310/
+
+== Station announcements (sounds/k_*.mp3 and sounds/t_*.mp3) ==
+
+Computer voices, not recordings of a transport company. Made with Piper from the
+voices "Kerstin" (https://github.com/rhasspy/dataset-voice-kerstin) and "Thorsten"
+(https://github.com/thorstenMueller/Thorsten-Voice), both trained on recordings
+released under CC0.
+
+Everything else you hear (water, soap, spray cans, chimes, door signals) is
+computed while you play. The train, the station, the posters, the dirt and the
+graffiti are made by the game's own code.

@@ -63,6 +63,11 @@
 /games/all-flares-up/*
   Cache-Control: public, max-age=0, must-revalidate
 
+# Einseifen, bitte! (three.js game): runs under the site-wide CSP above and makes
+# no outside requests. Always revalidate, so a new build shows up right away.
+/games/einseifen-bitte/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Puddle (glittering water to play with): runs under the site-wide CSP above and
 # makes no outside requests.
 /games/puddle/*
