@@ -1,0 +1,80 @@
+/* ============================================
+   PHOTOS — every roll starts with its film can, and the film pulled out of it carries the title.
+   The grid and the viewer are in frames.css.
+   ============================================ */
+.roll + .roll { margin-top: 6.5rem; }
+
+.roll-head {
+  --h: 126px;                       /* the film's height; the can and the holes follow it */
+  display: flex;
+  align-items: center;
+  margin-bottom: 2.4rem;
+}
+
+/* the can */
+.can {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: calc(var(--h) * 1.42);
+  width: auto;
+  margin: 0 calc(var(--h) * -0.03) 0 calc(var(--h) * -0.04);
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.55));
+}
+.can-word { font-family: var(--font-display); font-weight: 900; font-size: 41px; fill: #16130F; }
+.can-no { font-family: var(--font-display); font-weight: 800; font-size: 32px; letter-spacing: 0.04em; fill: #F7EEDD; }
+
+/* the film: it slides out of the can when the roll comes into view */
+.roll-pull { flex: 1; min-width: 0; overflow: hidden; }
+.roll-film { display: flex; height: var(--h); transition: transform 1.5s cubic-bezier(.2, .7, .2, 1) 0.15s; }
+.js .roll-head:not(.is-visible) .roll-film { transform: translateX(-101%); }
+
+.roll-base {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2rem;
+  padding: 0 0.6rem 0 calc(var(--h) * 0.24);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 5rem),
+    linear-gradient(100deg, transparent 30%, rgba(255, 214, 170, 0.13) 38%, transparent 47%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='126'%3E%3Cg fill='%2312100D'%3E%3Crect x='5' y='5' width='7' height='7' rx='1.4'/%3E%3Crect x='5' y='114' width='7' height='7' rx='1.4'/%3E%3C/g%3E%3C/svg%3E") 100% 0 / calc(var(--h) * 0.135) 100%,
+    linear-gradient(180deg, #713519, #A25628 26%, #8A4520 70%, #632D14);   /* same as #film-base in photos.html */
+}
+.roll-tongue { flex: none; height: 100%; width: auto; margin-left: -1px; }
+.roll-holes { fill: none; stroke: #12100D; stroke-width: 7; }
+
+.roll-base h2 { font-size: calc(var(--h) * 0.62); line-height: 1; color: #FBF1DF; }
+.roll-meta {
+  margin: 0;
+  max-width: none;
+  display: grid;
+  gap: 0.2rem;
+  text-align: right;
+  font-family: var(--font-mono); font-stretch: 125%; font-weight: 600;
+  font-size: var(--label); letter-spacing: 0.06em; text-transform: uppercase;
+  color: #F3DFC4;
+}
+.roll-meta b { font-weight: 700; color: #FFD08A; }
+
+/* the question before the footer, on paper */
+.cta-paper { padding: 5.5rem 0; }
+
+/* the roll that isn't finished: only its can */
+.roll-next { --h: 126px; display: flex; align-items: center; gap: 1.6rem; }
+.roll-next h2 { font-size: clamp(2rem, 4.6vw, 3.2rem); margin-bottom: 0.6rem; }
+.roll-next p { margin: 0; max-width: 46ch; }
+
+@media (max-width: 720px) {
+  .roll + .roll { margin-top: 4.5rem; }
+  .roll-head { --h: 92px; margin-bottom: 1.6rem; }
+  .roll-next { --h: 92px; gap: 1.1rem; align-items: flex-start; }
+}
+@media (max-width: 560px) {
+  .roll-base { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.1rem; }
+  .roll-base h2 { font-size: calc(var(--h) * 0.44); }
+  .roll-meta { text-align: left; font-size: var(--label-s); }
+  .roll-meta span { display: none; }
+}
