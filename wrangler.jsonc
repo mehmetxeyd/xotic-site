@@ -1,7 +1,8 @@
 // Cloudflare Workers config for xotic.dev.
 // Static files are served straight from the assets store (free, no Worker run).
-// Only /api/* runs worker/index.js: the listening-party room on the Music page
-// and the Canal Escape leaderboard.
+// Only two kinds of address run worker/index.js: /api/* (the listening room on the Music page
+// and the Canal Escape leaderboard) and /photos/<name> (the photos page with one photo's title
+// and picture for link previews).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "xotic-site",
@@ -14,8 +15,8 @@
     "not_found_handling": "404-page",
     // /work serves work.html
     "html_handling": "auto-trailing-slash",
-    // Only API requests reach the Worker code
-    "run_worker_first": ["/api/*"]
+    // Everything else never reaches the Worker code
+    "run_worker_first": ["/api/*", "/photos/*"]
   },
   // The listening room and the Canal Escape leaderboard: one Durable Object each
   // (SQLite-backed, available on the free plan)

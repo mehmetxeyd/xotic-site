@@ -3,50 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Contact — XOTIC</title>
-<meta name="description" content="Get in touch about photography or web design projects.">
+<title>Contact Mehmet X — XOTIC</title>
+<meta name="description" content="Write about photos, a website, a job or anything else. I read every message myself and usually reply within a couple of days.">
 <link rel="canonical" href="https://xotic.dev/contact">
 <meta name="theme-color" content="#E9E3D5">
-<script src="js/theme.js"></script>
+<script src="/js/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XOTIC">
-<meta property="og:title" content="Contact — XOTIC">
-<meta property="og:description" content="Get in touch about photography or web design projects.">
+<meta property="og:title" content="Contact Mehmet X">
+<meta property="og:description" content="About photos, a website, a job or anything else. I read every message myself.">
 <meta property="og:url" content="https://xotic.dev/contact">
 <meta property="og:image" content="https://xotic.dev/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The XOTIC logo over a race car in grey camouflage with green details.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/contact.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/big-shoulders-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/contact.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"></div>
 
-<nav class="site-nav">
-  <a href="index.html" class="logo" aria-label="XOTIC home">
+<nav class="site-nav" aria-label="Main">
+  <a href="/" class="logo">
     <svg class="mark" viewBox="8 6 84 88" aria-hidden="true">
     <defs><mask id="xm"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><polygon points="14,10 40,10 86,90 60,90" fill="#000" stroke="#000" stroke-width="9"/></mask></defs>
     <g mask="url(#xm)"><polygon class="mk-b mk-b1" points="60,10 70,10 24,90 14,90"/><polygon class="mk-b mk-b2" points="76,10 86,10 40,90 30,90"/></g>
     <polygon class="mk-a" points="14,10 40,10 86,90 60,90"/>
     <circle class="mk-dot" cx="50" cy="50" r="6.5"/>
-    </svg><span>OTIC</span>
+    </svg><span aria-hidden="true">OTIC</span><span class="sr-only">XOTIC home</span>
   </a>
-  <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
-  <ul class="nav-links">
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+  <ul class="nav-links" id="menu">
     <li class="nav-theme"><button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4a8.6 8.6 0 1 0 11.3 11.3z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></svg><span class="theme-label">Dark mode</span><span class="theme-switch" aria-hidden="true"></span></button></li>
-    <li><a href="index.html">Home</a></li>
-    <li><a href="work.html">Work</a></li>
-    <li><a href="games.html">Games</a></li>
-    <li><a href="music.html">Music</a></li>
-    <li><a href="cv.html">CV</a></li>
-    <li><a href="about.html">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
+    <li><a href="/">Home</a></li>
+    <li><a href="/photos">Photos</a></li>
+    <li><a href="/work">Work</a></li>
+    <li><a href="/games">Games</a></li>
+    <li><a href="/music">Music</a></li>
+    <li><a href="/cv">CV</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
   </ul>
 </nav>
 
@@ -55,75 +61,92 @@
 <header class="page-header">
   <div class="container">
     <p class="eyebrow reveal">Contact</p>
-    <h1 class="page-title reveal">Tell me what<br>you're building.</h1>
+    <h1 class="page-title reveal"><span>Drop me</span> <em>a line.</em></h1>
+    <p class="page-lede reveal">About photos, a website, a job, or just to ask something. I read everything myself and usually reply within a couple of days.</p>
   </div>
 </header>
 
 <section class="contact-section">
-  <div class="container contact-grid">
-    <div class="contact-info reveal">
-      <p>Photography inquiries, web design projects, or just a question — all welcome. I read everything personally and usually reply within a couple of days.</p>
+  <div class="container">
+    <!-- An envelope from a photo lab: the form is printed on it, the direct contact details are on the slip you tear off -->
+    <div class="envelope reveal">
+      <div class="env-flap" aria-hidden="true"></div>
 
-      <dl class="contact-list">
-        <div>
-          <dt class="mono-caption">Email</dt>
-          <dd><a href="mailto:mehmet.xeyd@xotic.dev">mehmet.xeyd@xotic.dev</a></dd>
+      <!--
+        CONTACT FORM
+        Messages go to your inbox through https://web3forms.com (250 a month are free). The access_key below
+        belongs to your account there and is safe to be public. Without a key, the button opens the visitor's
+        email app with the message filled in.
+        A link like /contact?about=photos ticks the box with that data-about.
+      -->
+      <form id="contact-form" class="env-body" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="3b93c811-b983-4c28-b84f-00456bba920b">
+        <input type="hidden" name="subject" value="New message from xotic.dev">
+        <input type="hidden" name="from_name" value="xotic.dev contact form">
+        <!-- Spam trap: hidden from people, bots fill it in -->
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="env-head" aria-hidden="true">
+          <svg viewBox="8 6 84 88"><g mask="url(#xm)"><path d="M60 10h10L24 90H14zM76 10h10L40 90H30z"/></g><path fill-rule="evenodd" d="M14 10h26l46 80H60zM50 43.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13z"/></svg>
+          <p>Photos, websites<br>and questions</p>
+          <p class="env-no">Nº <b data-env-no>001</b></p>
         </div>
-        <div>
-          <dt class="mono-caption">Based in</dt>
-          <dd>Berlin, Germany</dd>
+
+        <fieldset class="env-about">
+          <legend>What's it about?</legend>
+          <label class="tick"><input type="radio" name="project_type" value="Photography" data-about="photos"><span>Photography</span></label>
+          <label class="tick"><input type="radio" name="project_type" value="Web design" data-about="website"><span>A website</span></label>
+          <label class="tick"><input type="radio" name="project_type" value="Job / collaboration" data-about="job"><span>A job or collaboration</span></label>
+          <label class="tick"><input type="radio" name="project_type" value="Other" data-about="other"><span>Something else</span></label>
+        </fieldset>
+
+        <div class="env-row">
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" autocomplete="name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required>
+          </div>
         </div>
-        <div>
-          <dt class="mono-caption">Elsewhere</dt>
-          <dd>
-            <a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a> · <a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a>
-          </dd>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" maxlength="5000" required></textarea>
         </div>
-      </dl>
+
+        <label class="tick consent">
+          <input type="checkbox" name="consent" value="yes" required>
+          <span>I agree that my details will be used to answer my enquiry and sent through Web3Forms, as described in the <a href="/privacy">privacy policy</a>. I can withdraw this at any time.</span>
+        </label>
+        <div class="env-foot">
+          <button type="submit" class="btn btn-solid">Send message</button>
+          <p class="form-hint" hidden>Opens your email app with this message filled in. Nothing is sent until you press send there.</p>
+          <p id="form-status" class="form-status" role="status"></p>
+        </div>
+
+        <p class="env-stamp" aria-hidden="true"><b>Sent</b><span data-env-date></span></p>
+      </form>
+
+      <div class="env-slip">
+        <p class="env-slip-title">Or write to me directly</p>
+        <dl class="contact-list">
+          <div>
+            <dt>Email</dt>
+            <dd><a href="mailto:mehmet.xeyd@xotic.dev">mehmet.xeyd@xotic.dev</a></dd>
+          </div>
+          <div>
+            <dt>Based in</dt>
+            <dd>Berlin, Germany</dd>
+          </div>
+          <div>
+            <dt>Elsewhere</dt>
+            <dd><a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a> · <a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a></dd>
+          </div>
+        </dl>
+        <p class="env-no" aria-hidden="true">Nº <b data-env-no>001</b></p>
+      </div>
     </div>
-
-    <!--
-      CONTACT FORM
-      Right now (no key) the button opens the visitor's email app with the message filled in.
-      To have messages sent straight to your inbox instead: get a free key at https://web3forms.com
-      (250 messages a month) and paste it into the access_key value below. The key is safe to be public.
-    -->
-    <form id="contact-form" class="contact-form reveal" action="https://api.web3forms.com/submit" method="POST">
-      <input type="hidden" name="access_key" value="3b93c811-b983-4c28-b84f-00456bba920b">
-      <input type="hidden" name="subject" value="New message from xotic.dev">
-      <input type="hidden" name="from_name" value="xotic.dev contact form">
-      <!-- Spam trap: hidden from people, bots fill it in -->
-      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-      <div class="field">
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" autocomplete="name" maxlength="80" required>
-      </div>
-      <div class="field">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required>
-      </div>
-      <div class="field">
-        <label for="project-type">What's it about?</label>
-        <select id="project-type" name="project_type">
-          <option value="Web design">Web design</option>
-          <option value="Photography">Photography</option>
-          <option value="Job / collaboration">Job or collaboration</option>
-          <option value="Other">Something else</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="message">Message</label>
-        <textarea id="message" name="message" rows="5" maxlength="5000" required></textarea>
-      </div>
-      <label class="consent">
-        <input type="checkbox" name="consent" value="yes" required>
-        <span>I agree that my details will be used to answer my enquiry and sent through Web3Forms, as described in the <a href="privacy.html">privacy policy</a>. I can withdraw this at any time.</span>
-      </label>
-      <button type="submit" class="btn btn-solid">Send message</button>
-      <p class="form-hint mono-caption" hidden>Opens your email app with this message filled in. Nothing is sent until you press send there.</p>
-      <p id="form-status" class="form-status mono-caption" role="status"></p>
-    </form>
   </div>
 </section>
 </main>
@@ -135,13 +158,13 @@
       <li><a href="mailto:mehmet.xeyd@xotic.dev">Email</a></li>
       <li><a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a></li>
       <li><a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="imprint.html">Legal notice</a></li>
-      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="/imprint">Legal notice</a></li>
+      <li><a href="/privacy">Privacy</a></li>
     </ul>
   </div>
 </footer>
 
-<script src="js/main.js"></script>
-<script src="js/water.js"></script>
+<script src="/js/main.js" defer></script>
+<script src="/js/water.js" defer></script>
 </body>
 </html>

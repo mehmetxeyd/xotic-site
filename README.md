@@ -8,28 +8,40 @@ Every push to `main` deploys.
 
 | What | File |
 | --- | --- |
-| Pages | `index.html`, `work.html`, `games.html`, `hayu.html`, `music.html`, `cv.html`, `about.html`, `contact.html`, `privacy.html`, `imprint.html`, `404.html` |
+| Pages | `index.html`, `photos.html`, `work.html`, `games.html`, `hayu.html`, `music.html`, `cv.html`, `about.html`, `contact.html`, `privacy.html`, `imprint.html`, `404.html` |
 | Shared look (colours, nav, footer, dark mode) | `css/style.css` |
-| Per-page styles | `css/<page>.css` |
+| Per-page styles | `css/<page>.css` (`css/notfound.css` is the 404 page) |
+| Film frames, on the home page and Photos | `css/frames.css` |
+| Photo viewer | `js/viewer.js` |
 | Menu, scroll reveal, contact form | `js/main.js` |
 | Light/dark switch | `js/theme.js` |
 | Water and lens in the footer | `js/water.js` |
 | Listening room (browser side) | `js/music.js` |
 | Listening room (server: one Durable Object) | `worker/index.js` |
+| Links to a single photo, `/photos/<name>` | `worker/index.js` (`photoPage`) |
 | Canal Escape leaderboard (server: one Durable Object) | `worker/canal.js` |
 | Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape) |
 | Photos and share images | `images/` |
+| Scripts for adding photos | `tools/` (not published) |
 | Security headers and caching | `_headers` |
+| Which pages the browser may fetch early | `speculation-rules.json` |
 | Cloudflare settings | `wrangler.jsonc` |
 
 ## Common edits
 
-- **New photo:** add `images/photoN.jpg` (full size) and `images/photoN-sm.jpg`
-  (900 px wide), then copy a `<figure class="shot">` block in `index.html` and
-  update the filter counts above the gallery.
+- **New photo:** three steps.
+  1. `python3 tools/photo.py original.jpg 14` makes all five files in `images/`
+     and removes the metadata (place, date, camera). Add
+     `--blur left,top,right,bottom` to hide a licence plate.
+  2. In `photos.html`, copy a `<figure class="shot">` into the right roll and
+     change its `id`, link, picture, `alt` and caption. The `id` is the photo's
+     address: `id="sandstone"` opens at `xotic.dev/photos/sandstone`.
+  3. `python3 tools/gallery.py` updates the numbers, the counts, the sitemap and
+     the list for search engines, and says so if something is missing.
 - **Contact form:** without a key, the form opens the visitor's email app. To
   get messages straight to your inbox, put a free [Web3Forms](https://web3forms.com)
-  key into `access_key` in `contact.html`.
+  key into `access_key` in `contact.html`. Links can tick the subject:
+  `/contact?about=photos`, `website`, `job` or `other`.
 - **CV:** Education, Achievements and Languages are written but commented out
   in `cv.html`. Fill them in and remove the comment markers.
 - **New Hayu build:** see the comment at the top of `games/hayu/index.html`.
@@ -45,7 +57,9 @@ Every push to `main` deploys.
   curl -X POST https://xotic.dev/api/canal/admin -H 'Content-Type: application/json' \
     -d '{"pass":"YOUR_HOST_KEY","id":123456,"action":"rename"}'
   ```
-- **Site log:** the dated list on the About page (`about.html`, "Site log").
+- **Site log:** the dated list on the About page (`about.html`, "Site log"). The
+  newest six are open, older ones go under "Earlier".
+- **Changed a page a lot?** Update its date in `sitemap.xml`.
 
 ## Run it locally
 

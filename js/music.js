@@ -673,7 +673,7 @@
     var li = el('li', (mine ? 'is-me' : '') + (x.host ? ' is-host' : ''));
     li.setAttribute('data-id', String(x.id));
     var head = el('p', 'c-head');
-    head.appendChild(el('b', 'c-name', x.name + (x.host ? ' · host' : '') + (mine ? ' (you)' : '')));
+    head.appendChild(el('b', 'c-name', x.name + (x.host && !/^host$/i.test(x.name) ? ' · host' : '') + (mine ? ' (you)' : '')));
     head.appendChild(el('span', 'c-time', clock(x.t)));
     li.appendChild(head);
     var p = el('p', 'c-text');

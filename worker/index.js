@@ -1,8 +1,9 @@
 // xotic.dev Worker. Static files are served straight from the assets store;
-// only /api/* reaches this code (see run_worker_first in wrangler.jsonc).
+// only these reach this code (see run_worker_first in wrangler.jsonc):
 //
-// /api/music/*  -> the listening-party room, a single Durable Object ("PartyRoom")
-// /api/canal/*  -> the Canal Escape leaderboard, a single Durable Object ("CanalBoard", worker/canal.js)
+// /api/music/*    -> the listening-party room, a single Durable Object ("PartyRoom")
+// /api/canal/*    -> the Canal Escape leaderboard, a single Durable Object ("CanalBoard", worker/canal.js)
+// /photos/<name>  -> photos.html, with that photo's title and picture for link previews
 //
 // Secrets (Cloudflare dashboard -> xotic-site -> Settings -> Variables and Secrets):
 //   PARTY_HOST_KEY   required. The host's passphrase; also seeds the room codes.
@@ -49,9 +50,58 @@ export default {
       return env.CANAL.get(env.CANAL.idFromName('board')).fetch(request);
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'not-found' }, 404);
+    if (url.pathname.startsWith('/photos/')) {
+      const page = await photoPage(request, env, url);
+      if (page) return page;
+    }
     return env.ASSETS.fetch(request);
   }
 };
+
+// --------------------------------------------------------------------------
+// One photo's own address, e.g. /photos/sandstone
+// --------------------------------------------------------------------------
+// The visitor gets photos.html and js/viewer.js opens the photo. Here only the <head> changes, so
+// a link sent to a friend shows that photo. Everything comes from the photo's <figure id="sandstone">
+// in photos.html: there is no second list to keep up to date.
+async function photoPage(request, env, url) {
+  const slug = url.pathname.slice('/photos/'.length).replace(/\/$/, '');
+  if (!/^[a-z0-9-]{1,60}$/.test(slug) || !['GET', 'HEAD'].includes(request.method)) return null;
+  const page = await env.ASSETS.fetch(new URL('/photos', url));
+  if (!page.ok) return null;
+  const html = await page.text();
+
+  const photo = { title: '', alt: '', file: '', w: '', h: '' };
+  await new HTMLRewriter()
+    .on(`figure#${slug} .shot-title`, { text(t) { photo.title += t.text; } })
+    .on(`figure#${slug} a[data-full]`, { element(e) {
+      photo.file = e.getAttribute('data-full');
+      photo.w = e.getAttribute('data-w');
+      photo.h = e.getAttribute('data-h');
+    } })
+    .on(`figure#${slug} img`, { element(e) { photo.alt = e.getAttribute('alt') || ''; } })
+    .transform(new Response(html)).arrayBuffer();
+  if (!photo.file) return null;            // no such photo: the normal 404 page
+
+  const title = decodeEntities(photo.title.trim()), alt = decodeEntities(photo.alt);
+  const set = value => ({ element(e) { e.setAttribute('content', value); } });
+  const headers = new Headers(page.headers);
+  headers.delete('ETag');                  // that one belongs to /photos
+  headers.delete('Content-Length');
+  return new HTMLRewriter()
+    .on('title', { element(e) { e.setInnerContent(`${title} — XOTIC`); } })
+    .on('meta[name="description"], meta[property="og:description"]', set(alt))
+    .on('meta[property="og:title"]', set(`${title} · photo by Mehmet X`))
+    .on('meta[property="og:url"]', set(`${url.origin}/photos/${slug}`))
+    .on('meta[property="og:image"]', set(`${url.origin}${photo.file}.jpg`))
+    .on('meta[property="og:image:width"]', set(photo.w))
+    .on('meta[property="og:image:height"]', set(photo.h))
+    .on('meta[property="og:image:alt"]', set(alt))
+    .on('head', { element(e) {
+      e.append(`<link rel="preload" as="image" type="image/avif" href="${photo.file}-1600.avif">`, { html: true });
+    } })
+    .transform(new Response(request.method === 'HEAD' ? null : html, { status: 200, headers }));
+}
 
 // --------------------------------------------------------------------------
 // Helpers
