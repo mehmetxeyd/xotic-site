@@ -1,7 +1,7 @@
 // Canal Escape leaderboard: one Durable Object holding a small SQLite table.
 // Only players who press "Join" in the game are stored. Results are checked
 // against a signed start time, so a score can't arrive faster than the game
-// could have produced it.
+// could have produced it, and starting several runs at once gains nothing.
 //
 //   GET  /api/canal/board   top 20 for Endless and for whales saved
 //   POST /api/canal/ticket  { mode }               signed start time for a run (nothing stored)
@@ -217,7 +217,10 @@ export class CanalBoard extends DurableObject {
       if (score > maxRows(tk.age)) return fail('That score came in faster than the game can go.', 422);
       if (score > p.endless) { p.endless = score; p.endless_at = now; }
     } else if (body.won === true) {
-      if (score !== ROWS || tk.age < STORY_MIN) return fail('That run was too quick to count.', 422);
+      // Runs can't overlap, so there must have been time for a whole run since the last result
+      // too. (last_run is 0 until the first one: the run played just before joining counts.)
+      const since = p.last_run ? now - p.seen : Infinity;
+      if (score !== ROWS || Math.min(tk.age, since) < STORY_MIN) return fail('That run was too quick to count.', 422);
       p.saved += 1; p.saved_at = now;
     }
     this.sql.exec('UPDATE players SET endless = ?, endless_at = ?, saved = ?, saved_at = ?, last_run = ?, seen = ? WHERE id = ?',
