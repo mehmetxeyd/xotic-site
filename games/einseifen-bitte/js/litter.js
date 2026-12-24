@@ -29,7 +29,7 @@ function shapes() {
 const TINT = { can: [[.78, .02, .03], [.02, .10, .42], [.80, .62, .02], [.02, .28, .10], [.02, .02, .02], [.75, .74, .7]], bag: [[.75, .05, .02], [.80, .55, .02], [.03, .20, .45], [.05, .40, .12], [.55, .04, .30]], cap: [[.70, .52, .10], [.65, .03, .03], [.7, .7, .7], [.02, .22, .08]] };
 
 export class Litter {
-  constructor(scene) { this.mat = surf('PROP', 'all', { side: THREE.DoubleSide }); this.m = {}; const g = shapes(); for (const k in TYPES) { const m = this.m[k] = new THREE.InstancedMesh(g[k], this.mat, TYPES[k].n); m.frustumCulled = false; m.count = 0; m.visible = false; m.layers.set(7); m.layers.enable(4); if (TINT[k]) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(TYPES[k].n * 3).fill(1), 3); scene.add(m); } this.list = []; this.total = 0; this.o = new THREE.Object3D(); this.moving = false; }
+  constructor(scene) { this.mat = surf('PROP', 'all', { side: THREE.DoubleSide, glow: 1 }); this.m = {}; const g = shapes(); for (const k in TYPES) { const m = this.m[k] = new THREE.InstancedMesh(g[k], this.mat, TYPES[k].n); m.frustumCulled = false; m.count = 0; m.visible = false; m.layers.set(7); m.layers.enable(4); if (TINT[k]) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(TYPES[k].n * 3).fill(1), 3); scene.add(m); } this.list = []; this.total = 0; this.o = new THREE.Object3D(); this.moving = false; }
   clear() { this.list.length = 0; this.total = 0; this.place(); }
   fill(seed, n, duck) {
     const r = rng(seed), bag = []; for (const k in TYPES) for (let i = 0; i < TYPES[k].w; i++) bag.push(k); this.list = []; const cnt = {};

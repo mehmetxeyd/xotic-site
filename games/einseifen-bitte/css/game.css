@@ -30,6 +30,7 @@ kbd{display:inline-block;min-width:1.55em;padding:0 .38em;border-radius:3px;back
 .tl{position:absolute;left:calc(20px + var(--sl));top:calc(18px + var(--st));display:grid;gap:6px;justify-items:start}
 .job{display:flex;gap:11px;align-items:center;padding:9px 15px 9px 10px}.job strong{display:block;font-weight:800;font-size:19px;line-height:1.1}.job span{color:var(--m);font-size:14px}
 .line{display:flex;align-items:flex-end;gap:16px;padding:12px 14px 9px 14px}
+#rest{padding:7px 14px 8px;max-width:min(430px,62vw);font-size:14px;line-height:1.35;color:var(--m)}#rest b{color:var(--w);font-weight:600}
 .line ol{display:flex;list-style:none;padding:0}.line li{position:relative;width:86px;padding-right:6px}
 .line em{display:block;height:6px;background:#3b3a38;margin-bottom:9px}.line li:first-child em{margin-left:0}.line em b{display:block;height:100%;background:var(--y);transition:width .3s}
 .line li:after{content:"";position:absolute;right:-2px;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--k);border:3px solid #6c6a65;z-index:1}.line li.ok:after{background:var(--y);border-color:var(--w)}
@@ -95,3 +96,4 @@ body:has(#menu.results) #hud{visibility:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#gain div{animation-duration:1s}}
 
 .fine{color:var(--m);font-size:14px;margin:6px 0 0}
+.framed .bc{bottom:calc(66px + var(--sb))}.framed #caption{bottom:calc(138px + var(--sb))}

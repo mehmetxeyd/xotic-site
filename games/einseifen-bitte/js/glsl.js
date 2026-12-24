@@ -237,12 +237,13 @@ void main(){
   vec3 v=normalize(cameraPosition-vP), n=normalize(vN); int id=int(vI.x+.5); float ins=${kind === 'PROP' ? 'insideCar(vP)' : 'vI.z>.5?1.:0.'};
   Surf s=Surf(vC,.5,0.,n,0.,0.,vec3(0.),1.); float por; vec2 m=${set === 'floor' || set === 'gravel' ? 'vP.xz' : 'vUv'}; gx=dFdx(m); gy=dFdy(m); lodOf(${kind === 'SIM' && set === 'print' ? 'vP.zy+vP.xx' : 'm'});
   material(s,id,vP,m,vC,ins,por);
-  ${o.gloss ? 's.r=uRough;' : ''}
+  ${o.gloss ? 's.r=uRough;' : ''}${o.glow ? 'if(uHi>0.) s.e+=vec3(.02,.55,.95)*uHi*(.75+.45*sin(uTime*5.));' : ''}
   { float q=dot(s.n,v); if(q<.02) s.n=normalize(s.n+v*(.03-q)); }
   ${kind === 'SIM' ? `if(vAt.x>=0.){ Lay l=layers(vAt); s.ao*=mix(1.,textureLod(tAO,vAt,0.).r,.82); dress(s,l,${set === 'print' ? 'vP.zy+vP.xx' : 'm'},por,step(.7,n.y)); }` : ''}
   ${set === 'floor' ? `if(vAt.x>=0.||uRain>0.){ Lay l=Lay(vec4(0.),0.,0.,vec4(0.),0.); if(vAt.x>=0.) l=layers(vAt); if(uRain>0.) l.w.r=max(l.w.r,uRain*(.06+.85*smoothstep(.36,.60,NO(vP.xz*.21,.21).r*.7+NO(vP.xz*.9,.9).r*.3))); if(l.w.r+l.w.g+l.paint.a+l.dust+l.grime+uHi>.004) dress(s,l,m,por,1.); }
   s.ao*=mix(.55,1.,smoothstep(0.,.35,PE+.0-abs(vP.x)+.35))*mix(mix(1.,.62,uCar),1.,smoothstep(.0,.5,abs(vP.x)-1.42));` : ''}
-  float sh=${kind === 'TRAIN' ? '1.' : '(id==27||id==10)?1.:shadow(vP,n)'}; vec3 c;
+  float sh=${kind === 'TRAIN' ? '1.' : kind === 'SIM' ? '(id==10)?1.:ins<.5&&abs(n.y)<.6?mix(.36,1.,smoothstep(.3,2.5,vP.y)):shadow(vP,n)' : '(id==27||id==10)?1.:shadow(vP,n)'};   // lamps overhead graze the sides of the train, so there a smooth falloff replaces the shadow map
+  vec3 c;
   ${set === 'floor' ? `if(uRef>.5){ // planar reflection: the mirrored station, broken up by the water film and blurred by roughness
     float nv=max(dot(s.n,v),.03); vec4 q=uRefM*vec4(vP,1.); vec2 uv=q.xy/q.w+s.n.xz*vec2(.35,.35)*(.35+s.r); float b=s.r*s.r*26.; vec3 rf=textureLod(tRef,uv,b*.22).rgb*.4+(textureLod(tRef,uv+vec2(0.,.004+.03*s.r),b*.25).rgb+textureLod(tRef,uv-vec2(0.,.004+.03*s.r),b*.25).rgb)*.3;
     vec3 F=envBRDF(vec3(.04),s.r,nv); c=s.a*(direct(vP,s.n,0.,s.sss)*sh+ambient(vP,s.n,0.)*s.ao)*(1.-F*.8)+rf*F*(1.+.7*s.wet)*mix(.5,1.,sh)*(1.-s.sss)+s.e; if(s.sss>.01) c+=envOut(vP,reflect(-v,s.n),s.r)*F*s.sss; }

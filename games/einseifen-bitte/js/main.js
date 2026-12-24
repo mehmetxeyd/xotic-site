@@ -6,6 +6,7 @@ import { touch, clamp, Q } from './util.js';
 import * as Store from './store.js';
 import * as Audio from './audio.js';
 
+if (window.claude) document.body.classList.add('framed');   // Claude's own button sits at the bottom middle there
 const $ = q => document.querySelector(q), S = Store.S, view = $('#view'), g = new Game(), K = new Set(); let ui, photo, locked = false, noLock = false, drag = null, down = false, sel = null;
 const playing = () => g.mode === 'work' || g.mode === 'spray', free = () => playing() && !ui.panel && !g.photo;
 const sound = () => { Audio.start().catch(() => { }); Audio.volume('all', S.all); Audio.volume('voice', S.voice); Audio.volume('amb', S.amb); };
@@ -36,8 +37,8 @@ function keys() {
     if (e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return; const c = e.code; if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c) && (free() || g.photo)) e.preventDefault(); if (e.repeat) return; K.add(c);
     if (g.photo) { if (c === 'Space' || c === 'Enter') { e.preventDefault(); photo.shoot(); } if (c === 'KeyH') document.body.classList.toggle('clean'); if (c === 'Escape' || c === 'KeyP') leavePhoto(); return; }
     if (ui.panel === 'palette' && (c === 'KeyQ' || c === 'Escape')) return play(); if (ui.panel === 'shop' && (c === 'KeyE' || c === 'Escape')) return play(); if (ui.panel === 'pause' && c === 'Escape' && !locked) return play(); if (!free()) return;
-    if (c === 'Escape') return pause(); if (/^Digit[1-9]$/.test(c)) { const t = g.list()[+c[5] - 1]; if (t) g.pickTool(t); } const m = { KeyE: () => g.use(), KeyR: () => g.rotate(), KeyB: () => g.fetch(), KeyF: () => g.allDoors(), KeyC: () => { g.player.crouch = !g.player.crouch; cT = performance.now(); }, KeyQ: () => act('palette'), KeyP: () => enterPhoto(), KeyH: () => document.body.classList.toggle('clean'), KeyG: () => g.sendOff() }; m[c]?.();
-  }); addEventListener('keyup', e => { K.delete(e.code); if (e.code === 'KeyC' && g.player.crouch && performance.now() - cT > 400) g.player.crouch = false; });   // a tap stays down, holding it stands up again on release
+    if (c === 'Escape') return pause(); if (/^Digit[1-9]$/.test(c)) { const t = g.list()[+c[5] - 1]; if (t) g.pickTool(t); } const m = { KeyE: () => g.use(), KeyR: () => g.rotate(), KeyB: () => g.fetch(), KeyF: () => g.allDoors(), KeyC: () => { g.player.crouch = !g.player.crouch; cT = e.timeStamp; }, KeyQ: () => act('palette'), KeyP: () => enterPhoto(), KeyH: () => document.body.classList.toggle('clean'), KeyG: () => g.sendOff() }; m[c]?.();
+  }); addEventListener('keyup', e => { K.delete(e.code); if (e.code === 'KeyC' && g.player.crouch && e.timeStamp - cT > 400) g.player.crouch = false; });   // a tap stays down, holding it stands up again on release
   addEventListener('blur', () => { K.clear(); g.in.fire = false; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (free()) pause(); else g.saveJob().catch(() => { }); Audio.suspend(true); } else { Audio.suspend(false); g.pace.rest(); } });
 }

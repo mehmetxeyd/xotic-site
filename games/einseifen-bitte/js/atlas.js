@@ -11,9 +11,9 @@ export class Sheet {
 export class Atlas {
   constructor(W, H) { this.W = W; this.H = H; this.sheets = []; this.parts = [{ id: 0, name: '', group: '' }]; this.areas = []; }
   add(s) { s.A = this; s.i = this.sheets.length; this.sheets.push(s); return s; }
-  // Areas that count towards the job. Several rectangles can belong to one part.
-  part(name, group, rects) { const p = { id: this.parts.length, name, group }; this.parts.push(p); for (const [s, u0, v0, u1, v1] of rects) this.areas.push([s, u0, v0, u1, v1, p.id]); return p.id; }
-  hide(s, u0, v0, u1, v1) { this.areas.push([s, u0, v0, u1, v1, 0]); }
+  // Pieces of a job. rects: what has to be clean. also: spots nobody can see or get at. They belong to the piece and come clean with it, but never hold it up.
+  part(name, group, rects, also = []) { const p = { id: this.parts.length, name, group }; this.parts.push(p); for (const r of also) this.areas.push([...r, p.id, 0]); for (const r of rects) this.areas.push([...r, p.id, 1]); return p.id; }
+  hide(s, u0, v0, u1, v1) { this.areas.push([s, u0, v0, u1, v1, -1, 0]); }
   pack() {
     const P = 4; let k = 1;
     for (let tries = 0; tries < 60; tries++, k *= .975) {
@@ -47,11 +47,11 @@ export class Atlas {
     const geo = new THREE.BufferGeometry(), A = (k, d, s) => geo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(d), s)); A('position', pos, 3); A('aN', nrm, 3); A('aAt', at, 2); A('aG', g, 3); A('aR', rect, 4); A('aI', inf, 3);
     this.full = new Uint32Array(n * 6); for (let i = 0; i < n; i++) this.full.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6); geo.setIndex(new THREE.BufferAttribute(this.full.slice(), 1)); this.geo = geo; return this;
   }
-  // Which part each block of 8 x 8 texels belongs to.
+  // Which part each block of 8 x 8 texels belongs to (pm), and which blocks have to be clean (pc).
   map() {
-    const w = this.mw = this.W >> 3, h = this.mh = this.H >> 3, m = this.pm = new Uint8Array(w * h);
-    for (const [s, u0, v0, u1, v1, id] of this.areas) { const [a, b] = s.at(u0, v0), [c, d] = s.at(u1, v1); for (let y = floor(b * h + .5); y < floor(d * h + .5); y++) for (let x = floor(a * w + .5); x < floor(c * w + .5); x++) m[y * w + x] = id; }
-    this.count = new Uint32Array(this.parts.length); for (const p of m) this.count[p]++; return this;
+    const w = this.mw = this.W >> 3, h = this.mh = this.H >> 3, m = this.pm = new Uint8Array(w * h), k = this.pc = new Uint8Array(w * h);
+    for (const [s, u0, v0, u1, v1, id, must] of this.areas) { const [a, b] = s.at(u0, v0), [c, d] = s.at(u1, v1), q = must || id < 0 ? .5 : 0, e = must || id < 0 ? .5 : .999; for (let y = floor(b * h + q); y < floor(d * h + e); y++) for (let x = floor(a * w + q); x < floor(c * w + e); x++) { const i = y * w + x; if (id >= 0) m[i] = id; k[i] = must ? id : 0; } }
+    this.count = new Uint32Array(this.parts.length); for (const p of k) this.count[p]++; return this;
   }
 }
 

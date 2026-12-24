@@ -3,7 +3,7 @@
 import { THREE, PI, sin, cos, abs, min, max, floor, sqrt, hypot, atan2, clamp, lerp } from './util.js';
 import { Sheet, Geo, roundRect } from './atlas.js';
 
-export const W = 1.32, WI = 1.22, YB = -.28, YT = 2.28, Z0 = -8, Z1 = 7.77, IZ0 = -7.86, IZ1 = 6.35, DOORS = [4.75, 0, -4.75], DH = .625, DT = 2.08, IH = 2.0, CX = .86, CY = 2.2, OX = 1.362, LW = .638, SLIDE = .612;
+export const W = 1.32, WI = 1.22, YB = -.28, YT = 2.28, Z0 = -8, ZF = 7.77, GE = .997, Z1 = ZF + .23 * sqrt(sqrt(1 - GE ** 4)), IZ0 = -7.86, IZ1 = 6.35, DOORS = [4.75, 0, -4.75], DH = .625, DT = 2.08, IH = 2.0, CX = .86, CY = 2.2, OX = 1.362, LW = .638, SLIDE = .612;
 const WY = [.98, 1.92], GAPS = [[1.36, 2.31], [2.44, 3.39]];
 export const WINDOWS = [[-7.35, -6.15], ...[0, -4.75].flatMap(d => GAPS.map(([a, b]) => [d + a, d + b]))];
 export const BENCHES = [[.74, 4.01], [-4.01, -.74], [-7.8, -5.49]];
@@ -15,19 +15,20 @@ const SR = .55, SA = 75 * PI / 180, SL = SR * SA;                      // roof s
 const curve = []; for (let i = 0; i <= 10; i++) { const t = i / 10 * SA; curve.push([W - SR + SR * cos(t), YT + SR * sin(t)]); } for (let i = 1; i <= 8; i++) { const x = curve[10][0] * (1 - i / 8); curve.push([x, curve[10][1] + .1 * (1 - (x / curve[10][0]) ** 2)]); }
 const polar = curve.map(([x, y]) => [atan2(y - YT, x), hypot(x, y - YT)]);
 const gauge = (x, y) => { x = abs(x); if (y <= YT) return x / W; const a = atan2(y - YT, x), r = hypot(x, y - YT); let k = 1; while (k < polar.length - 1 && polar[k][0] < a) k++; const [a0, r0] = polar[k - 1], [a1, r1] = polar[k]; return r / lerp(r0, r1, clamp((a - a0) / (a1 - a0 || 1))); };
-const bulge = g => .23 * sqrt(sqrt(max(0, 1 - min(1, g) ** 4)));
-export const frontZ = (x, y) => Z1 + bulge(gauge(x, y));
+// The front is a cushion shape. It gets endlessly steep at its rim, so it stops at GE, and the walls and the roof (Z1) reach exactly up to there.
+const bulge = g => .23 * sqrt(sqrt(1 - min(GE, g) ** 4));
+export const frontZ = (x, y) => ZF + bulge(gauge(x, y));
 
 export function sheets(A) {
   const S = {}, L = Z1 - Z0, zz = DOORS.flatMap(d => [d - LW, d, d + LW]);
   for (const s of [1, -1]) {
     const k = s > 0 ? 'R' : 'L', u = z => s > 0 ? Z1 - z : z - Z0, zOf = q => s > 0 ? Z1 - q : Z0 + q, si = s > 0 ? 0 : 6;
     const leaf = (q, v) => { const y = v + YB, z = zOf(q); if (y < -.02 || y > 2.12) return 0; for (let d = 0; d < 3; d++) if (abs(z - DOORS[d]) < LW) return si + d * 2 + (z > DOORS[d] ? 1 : 0) + 1; return 0; };
-    S['out' + k] = A.add(new Sheet('out' + k, L, YT - YB + SL, 190, (q, v, o) => { const f = YT - YB, l = leaf(q, v); o[2] = zOf(q); if (v <= f) { o[0] = s * (l ? OX : W); o[1] = YB + v; o[3] = s; o[4] = o[5] = 0; } else { const t = (v - f) / SR; o[0] = s * (W - SR + SR * cos(t)); o[1] = YT + SR * sin(t); o[3] = s * cos(t); o[4] = sin(t); o[5] = 0; } }, { ub: zz.map(u), vb: [-.02 - YB, 2.12 - YB, YT - YB, YT - YB + SL / 3, YT - YB + SL * 2 / 3], leaf, side: s, zu: u, uz: zOf }));
+    S['out' + k] = A.add(new Sheet('out' + k, L, YT - YB + SL, 190, (q, v, o) => { const f = YT - YB, l = leaf(q, v); o[2] = zOf(q); if (v <= f) { o[0] = s * (l ? OX : W); o[1] = YB + v; o[3] = s; o[4] = o[5] = 0; } else { const t = (v - f) / SR; o[0] = s * (W - SR + SR * cos(t)); o[1] = YT + SR * sin(t); o[3] = s * cos(t); o[4] = sin(t); o[5] = 0; } }, { ub: zz.map(u), vb: [-.02 - YB, 2.12 - YB, YT - YB, YT - YB + SL / 3, YT - YB + SL * 2 / 3], leaf, side: s, zu: u, uz: zOf, was: 15.77, grew: s > 0 ? 1 : 0 }));   // was, grew: older saves have a slightly shorter wall that ended here (1) or at the far end (0)
     const iu = z => s > 0 ? z - IZ0 : IZ1 - z, iz = q => s > 0 ? IZ0 + q : IZ1 - q, il = (q, v) => { const z = iz(q); if (v > DT) return 0; for (let d = 0; d < 3; d++) if (abs(z - DOORS[d]) < DH) return si + d * 2 + (z > DOORS[d] ? 1 : 0) + 1; return 0; };
     S['in' + k] = A.add(new Sheet('in' + k, IZ1 - IZ0, IH, 116, (q, v, o) => { o[0] = s * (il(q, v) ? OX - .035 : WI); o[1] = v; o[2] = iz(q); o[3] = -s; o[4] = o[5] = 0; }, { ub: DOORS.flatMap(d => [d - DH, d, d + DH]).map(iu), leaf: il, group: 'in', side: s, zu: iu, uz: iz }));
   }
-  S.front = A.add(new Sheet('front', 2 * W, 3.2, 170, (u, v, o) => { const x = clamp(u - W, -W * .997, W * .997), y = v + YB, e = .004, f = (a, b) => frontZ(a, b); o[0] = u - W; o[1] = y; o[2] = f(x, y); let nx = -(f(x + e, y) - f(x - e, y)) / (2 * e), ny = -(f(x, y + e) - f(x, y - e)) / (2 * e); nx = clamp(nx, -6, 6); ny = clamp(ny, -6, 6); const l = hypot(nx, ny, 1); o[3] = nx / l; o[4] = ny / l; o[5] = 1 / l; }, { cell: .22 }));
+  S.front = A.add(new Sheet('front', 2 * W, 3.2, 170, (u, v, o) => { let x = u - W, y = v + YB; const e = .004, f = frontZ; o[0] = x; o[1] = y; o[2] = f(x, y); const k = min(1, .99 / max(gauge(x, y), .01)); x *= k; if (y > YT) y = YT + (y - YT) * k; let nx = -(f(x + e, y) - f(x - e, y)) / (2 * e), ny = -(f(x, y + e) - f(x, y - e)) / (2 * e); nx = clamp(nx, -6, 6); ny = clamp(ny, -6, 6); const l = hypot(nx, ny, 1); o[3] = nx / l; o[4] = ny / l; o[5] = 1 / l; }, { cell: .22, ub: [.03, .08, .15, 2 * W - .15, 2 * W - .08, 2 * W - .03], vb: [2.45, 2.56, 2.67, 2.78, 2.89, 3, 3.1] }));
   S.rear = A.add(new Sheet('rear', 2 * W, 3.16, 150, (u, v, o) => { o[0] = W - u; o[1] = v + YB; o[2] = Z0; o[3] = o[4] = 0; o[5] = -1; }));
   S.floor = A.add(new Sheet('floor', IZ1 - IZ0, 2 * WI, 108, (u, v, o) => { o[0] = v - WI; o[1] = 0; o[2] = IZ0 + u; o[3] = 0; o[4] = 1; o[5] = 0; }, { group: 'in' }));
   S.ceil = A.add(new Sheet('ceil', IZ1 - IZ0, 2 * CX, 64, (u, v, o) => { o[0] = v - CX; o[1] = CY; o[2] = IZ0 + u; o[3] = 0; o[4] = -1; o[5] = 0; }, { group: 'in' }));
@@ -37,7 +38,7 @@ export function sheets(A) {
   const prof = smoothPoly([[.70, .05], [.70, .43], [1.09, .405], [1.165, .95]], [.045, .05]);
   S.bench = []; S.part = [];
   for (const s of [1, -1]) {
-    for (const [a, b] of BENCHES) S.bench.push(A.add(new Sheet('bench', b - a, prof.len, 104, (u, v, o) => { const [x, y, nx, ny] = prof(v); o[0] = s * x; o[1] = y; o[2] = s > 0 ? a + u : b - u; o[3] = s * nx; o[4] = ny; o[5] = 0; }, { group: 'in', cell: .2, a, b, side: s })));
+    for (const [a, b] of BENCHES) S.bench.push(A.add(new Sheet('bench', b - a, prof.len, 104, (u, v, o) => { const [x, y, nx, ny] = prof(v); o[0] = s * x; o[1] = y; o[2] = s > 0 ? a + u : b - u; o[3] = s * nx; o[4] = ny; o[5] = 0; }, { group: 'in', cell: .2, vb: [.33, .37, .41, .69, .74, .79], a, b, side: s })));   // finer where the cushion bends
     for (const [z, d] of PART) for (const f of [1, -1]) S.part.push(A.add(new Sheet('part', .6, 1.26, 104, (u, v, o) => { o[0] = s * (1.21 - (s * f > 0 ? .6 - u : u)); o[1] = .06 + v; o[2] = z + f * .016; o[3] = o[4] = 0; o[5] = f; }, { group: 'in', side: s, z, f })));
   }
   for (const s of [1, -1]) S['plat' + (s > 0 ? 'R' : 'L')] = A.add(new Sheet('plat', 23, 4.85, 40, (u, v, o) => { o[0] = s * (1.42 + v); o[1] = 0; o[2] = u - 11.5; o[3] = 0; o[4] = 1; o[5] = 0; }, { group: 'plat', cell: .5, side: s }));
@@ -50,26 +51,28 @@ function smoothPoly(P, r) {
   f.len = L[L.length - 1]; return f;
 }
 
-// What counts towards a finished job.
+// What counts towards a finished job. LOW, LOWF: a little above the platform's edge and the planks in front of the train.
 export function parts(A, S) {
-  const y = v => v - YB;
+  const y = v => v - YB, LOW = .07, LOWF = .13;
   for (const [k, side] of [['R', 'right'], ['L', 'left']]) {
     const s = S['out' + k], i = S['in' + k], r = (a, b, y0, y1) => { const p = s.zu(a), q = s.zu(b); return [s, min(p, q), y(y0), max(p, q), y(y1)]; }, ri = (a, b, y0, y1) => { const p = i.zu(a), q = i.zu(b); return [i, min(p, q), y0, max(p, q), y1]; }, g = [[.65, 4.1], [-4.1, -.65], [-7.98, -5.4]];
-    const top = A.part(`Roof edge, ${side}`, 'out', [r(Z0, Z1, 2.13, 2.80)]); A.parts[A.part(`Roof edge, ${side}`, 'top', [r(Z0, Z1, 2.80, 3.0)])].of = top;   // too high to see from the platform: comes clean with the rest
-     A.part(`Cab door, ${side}`, 'out', [r(5.4, Z1, YB, 2.13)]);
-    g.forEach(([a, b], n) => { A.part(`Lower panel ${n + 1}, ${side}`, 'out', [r(a, b, YB, .93)]); A.part(`Windows ${n + 1}, ${side}`, 'out', [r(a, b, .93, 2.13)]); });
-    DOORS.forEach((d, n) => A.part(`Door ${n + 1}, ${side}`, 'out', [r(d - LW, d + LW, YB, 2.12)]));
-    [[.63, 4.12], [-4.12, -.63], [IZ0, -5.38]].forEach(([a, b], n) => { A.part(`Inside windows ${n + 1}, ${side}`, 'in', [ri(a, b, .97, IH)]); A.hide(...ri(a, b, 0, .97)); });
-    A.part(`Inside wall by the cab, ${side}`, 'in', [ri(5.38, IZ1, 0, IH)]); DOORS.forEach((d, n) => A.part(`Inside door ${n + 1}, ${side}`, 'in', [ri(d - DH, d + DH, .03, DT)]));
+    // everything below the platform's edge and high up on the roof is out of sight
+    A.part(`Roof edge, ${side}`, 'out', [r(Z0, Z1, 2.13, 2.70)], [r(Z0, Z1, 2.13, 3.01)]); A.part('', '', []);   // the empty one keeps the numbers in old saves right
+    A.part(`Cab door, ${side}`, 'out', [r(5.4, Z1, LOW, 2.13)], [r(5.4, Z1, YB, 2.13)]);
+    g.forEach(([a, b], n) => { A.part(`Lower panel ${n + 1}, ${side}`, 'out', [r(a, b, LOW, .93)], [r(n === 2 ? Z0 : a, b, YB, .93)]); A.part(`Windows ${n + 1}, ${side}`, 'out', [r(a, b, .93, 2.13)], [r(n === 2 ? Z0 : a, b, .93, 2.13)]); });
+    DOORS.forEach((d, n) => A.part(`Door ${n + 1}, ${side}`, 'out', [r(d - LW, d + LW, LOW, 2.12)], [r(d - LW - .02, d + LW + .02, YB, 2.13)]));
+    [[.63, 4.12], [-4.12, -.63], [IZ0, -5.38]].forEach(([a, b], n) => { A.part(`Inside windows ${n + 1}, ${side}`, 'in', [ri(a, b, .97, IH)], [ri(a, b, 0, IH)]); });
+    A.part(`Inside wall by the cab, ${side}`, 'in', [ri(5.38, IZ1, .04, IH)], [ri(5.38, IZ1, 0, IH)]); DOORS.forEach((d, n) => A.part(`Inside door ${n + 1}, ${side}`, 'in', [ri(d - DH, d + DH, .04, DT)], [ri(d - DH, d + DH, 0, DT)]));
   }
-  A.part('Front, windscreen', 'out', [[S.front, .07, y(.98), 2.57, y(2.1)]]); A.part('Front, lower half', 'out', [[S.front, .07, 0, 2.57, y(.98)]]); A.part('Front, sign and brow', 'out', [[S.front, .16, y(2.1), 2.48, y(2.52)], [S.front, .5, y(2.52), 2.14, y(2.75)]]); A.part('Back end', 'out', [[S.rear, .02, 0, 2.62, y(2.2)], [S.rear, .3, y(2.2), 2.34, y(2.6)]]);
-  S.bench.forEach((b, n) => A.part(`Seats ${n % 3 + 1}, ${n < 3 ? 'right' : 'left'}`, 'in', [[b, 0, .02, b.w, b.h]]));
-  for (let n = 0; n < S.part.length; n += 2) A.part(`Screen ${n / 2 % 5 + 1}, ${n < 10 ? 'right' : 'left'}`, 'in', [S.part[n], S.part[n + 1]].map(p => [p, 0, 0, p.w, p.h]));
-  const L = IZ1 - IZ0; for (let n = 0; n < 3; n++) { A.part(`Floor ${n + 1}`, 'in', [[S.floor, L * n / 3, .04, L * (n + 1) / 3, 2 * WI - .04]]); } for (let n = 0; n < 3; n++) A.part(`Ceiling ${n + 1}`, 'in', [[S.ceil, L * n / 3, 0, L * (n + 1) / 3, 2 * CX]]);
+  const F = S.front, R = S.rear, ww = 2 * W; A.part('Front, windscreen', 'out', [[F, .04, y(.98), ww - .04, y(2.1)]], [[F, 0, y(.98), ww, y(2.1)]]); A.part('Front, lower half', 'out', [[F, .04, y(LOWF), ww - .04, y(.98)]], [[F, 0, 0, ww, y(.98)]]); A.part('Front, sign and brow', 'out', [[F, .10, y(2.1), ww - .10, y(2.42)], [F, .4, y(2.42), ww - .4, y(2.62)]], [[F, 0, y(2.1), ww, F.h]]);
+  A.part('Back end', 'out', [[R, .02, y(LOWF), ww - .02, y(2.3)], [R, .3, y(2.3), ww - .3, y(2.56)]], [[R, 0, 0, ww, R.h]]);
+  S.bench.forEach((b, n) => A.part(`Seats ${n % 3 + 1}, ${n < 3 ? 'right' : 'left'}`, 'in', [[b, 0, .04, b.w, b.h - .02]], [[b, 0, 0, b.w, b.h]]));
+  for (let n = 0; n < S.part.length; n += 2) A.part(`Screen ${n / 2 % 5 + 1}, ${n < 10 ? 'right' : 'left'}`, 'in', [S.part[n], S.part[n + 1]].map(p => [p, .04, .04, p.w - .04, p.h - .02]), [S.part[n], S.part[n + 1]].map(p => [p, 0, 0, p.w, p.h]));
+  const L = IZ1 - IZ0; for (let n = 0; n < 3; n++) { A.part(`Floor ${n + 1}`, 'in', [[S.floor, L * n / 3, .06, L * (n + 1) / 3, 2 * WI - .06]], [[S.floor, L * n / 3, 0, L * (n + 1) / 3, 2 * WI]]); } for (let n = 0; n < 3; n++) A.part(`Ceiling ${n + 1}`, 'in', [[S.ceil, L * n / 3, 0, L * (n + 1) / 3, 2 * CX]]);
   // the floor under the benches and the screens beside them can't be reached
   for (const p of S.part) if (PART.some(([z, d]) => z === p.z && d === p.f)) A.hide(p, p.side * p.f > 0 ? .08 : 0, 0, p.side * p.f > 0 ? .6 : .52, .43);
   for (const [a, b] of BENCHES) for (const s of [1, -1]) A.hide(S.floor, a - IZ0, s > 0 ? WI + .69 : 0, b - IZ0, s > 0 ? 2 * WI : WI - .69);
-  A.part('End wall, back', 'in', [[S.endA, .05, .12, 2.39, 1.98]]); A.part('End wall, cab', 'in', [[S.endB, .05, .12, 2.39, 1.98]]);
+  for (const [k, e] of [['back', S.endA], ['cab', S.endB]]) A.part(`End wall, ${k}`, 'in', [[e, .06, .12, e.w - .06, 1.98]], [[e, 0, 0, e.w, e.h]]);
 }
 
 // Geometry. lite: for the trains that only pass through.
@@ -108,7 +111,7 @@ export function build(S, D, lite) {
   m(M.ceil, 1, 0, roof); roof.patch(S.ceil, 0, 0, S.ceil.w, 2 * CX); m(M.roof, 0, 0, roof); { const x0 = curve[10][0], y0 = curve[10][1]; roof.grid(8, 1, (a, b) => { const x = lerp(-x0, x0, a), t = x / x0; return [x, y0 + .1 * (1 - t * t), lerp(Z0, Z1, b), .22 * t, 1, 0, x, b * 16]; }); for (const z of [-5, -1.5, 2, 5.2]) roof.box(-.55, 2.88, z - .7, .55, 3.02, z + .7, { bev: .03 }); }
   m(M.lino, 1); o.patch(S.floor, 0, 0, S.floor.w, 2 * WI);
   // front: one smooth face, then everything that sits on it
-  const F = S.front, y = v => v - YB; m(M.yellow); { const nx = lite ? 14 : 30, X = i => { const t = i / nx * 2 - 1; return W * (t < 0 ? -1 : 1) * (1 - (1 - abs(t)) ** 1.7) * .9995; }; o.grid(nx, lite ? 2 : 6, (a, b) => { const u = X(round(a * nx)) + W, v = b * (YT - YB); return [...F.pos(u, v), u, v, ...F.at(u, v)]; }); const top = [...curve, ...curve.slice(0, -1).reverse().map(([a, b]) => [-a, b])]; o.grid(top.length - 1, lite ? 5 : 10, (a, b) => { const c = top[round(a * (top.length - 1))], k = (1 - (1 - (1 - b)) ** 1.7) * .9995, x = c[0] * k, yy = YT + (c[1] - YT) * k, u = x + W, v = yy - YB, q = F.pos(u, v); return [...q, u, v, ...F.at(u, v)]; }); }
+  const F = S.front, y = v => v - YB; m(M.yellow); { const nx = lite ? 14 : 30, X = i => { const t = i / nx * 2 - 1; return W * (t < 0 ? -1 : 1) * (1 - (1 - abs(t)) ** 1.7); }; o.grid(nx, lite ? 2 : 6, (a, b) => { const u = X(round(a * nx)) + W, v = b * (YT - YB); return [...F.pos(u, v), u, v, ...F.at(u, v)]; }); const top = [...curve, ...curve.slice(0, -1).reverse().map(([a, b]) => [-a, b])]; o.grid(top.length - 1, lite ? 7 : 15, (a, b) => { const c = top[round(a * (top.length - 1))], k = 1 - b ** 1.7, x = c[0] * k, yy = YT + (c[1] - YT) * k, u = x + W, v = yy - YB, q = F.pos(u, v); return [...q, u, v, ...F.at(u, v)]; }); }
   function round(x) { return Math.round(x); }
   m(M.rubber); o.patch(F, .13, y(1.0), 2.51, y(2.06), { r: .16, off: .004, nu: 22, nv: 3 }); m(M.cab); o.patch(F, .18, y(1.05), .93, y(2.01), { r: .12, off: .009, nu: 8, nv: 2 }); o.patch(F, .98, y(1.05), 1.66, y(2.01), { r: .04, off: .009, nu: 5, nv: 2 }); o.patch(F, 1.71, y(1.05), 2.46, y(2.01), { r: .12, off: .009, nu: 8, nv: 2 });
   m(M.rubber); o.patch(F, .57, y(2.17), 2.07, y(2.5), { r: .07, off: .005, nu: 14, nv: 4 }); m(M.led); { const [a, b, c, d] = D.led.front; o.patch(F, .63, y(2.205), 2.01, y(2.465), { off: .009, nu: 14, nv: 4, uv: [a, b, c, d] }); }
