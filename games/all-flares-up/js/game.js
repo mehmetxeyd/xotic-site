@@ -1,35 +1,49 @@
 // The match: world building, the clock, the opening shot, cameras and glass, hits, deaths and the frame loop.
 import { THREE, U, G, patchChunks, noiseTexture, rimeTexture, clamp, lerp, smooth, damp, angDiff, V3, rng, hash1 } from './core.js';
 import * as TR from './terrain.js'; import * as Sky from './sky.js'; import * as Forest from './forest.js'; import { Pipeline } from './render.js'; import { Fx, amb } from './fx.js'; import { Flares, BURN, INBOUND } from './flare.js';
-import { Actor } from './actor.js'; import { eyeOf, SNIPERS } from './soldier.js'; import { RIFLES, SCOPES, SIGHT } from './rifle.js'; import { Bullets, windNow, windAt } from './bullets.js'; import { Animals } from './animals.js'; import { Bot, vantage, solve, SKILL } from './ai.js'; import * as Audio from './audio.js'; import { wound, ZONES, dope } from './ballistics.js'; import { lodMask } from './mesher.js'; import * as Net from './net.js';
+import { Actor } from './actor.js'; import { eyeOf, SNIPERS } from './soldier.js'; import { RIFLES, SCOPES, SIGHT } from './rifle.js'; import { Bullets, windNow, windAt } from './bullets.js'; import { Animals } from './animals.js'; import { Bot, vantage, solve, SKILL } from './ai.js'; import * as Audio from './audio.js'; import { wound, ZONES, dope } from './ballistics.js'; import { lodMask } from './mesher.js'; import * as Net from './net.js'; import { Pace, LADDER, fixed, chip, guess } from './pace.js';
 const { T } = TR;
 
 export const QUALITY = {
+  auto: { name: 'Auto', patchN: 190, patchSize: 34, sunShadow: 1024, flareShadow: 2048, sunRange: 42, msaa: 4, scopeMax: 1024, lod: 1, cover: .8, snow: 2000, dpr: 1.5, px: 2.1e6, min: .46, every: 1 },
   low: { name: 'Low', patchN: 110, patchSize: 26, sunShadow: 512, flareShadow: 1024, sunRange: 36, msaa: 0, scopeMax: 512, lod: .55, cover: .3, snow: 700, dpr: .8, min: .5, every: 3 },
-  medium: { name: 'Medium', patchN: 160, patchSize: 30, sunShadow: 1024, flareShadow: 1024, sunRange: 44, msaa: 2, scopeMax: 720, lod: .75, cover: .6, snow: 1500, dpr: 1, min: .55, every: 2 },
-  high: { name: 'High', patchN: 220, patchSize: 36, sunShadow: 2048, flareShadow: 2048, sunRange: 55, msaa: 4, scopeMax: 1024, lod: 1, cover: 1, snow: 2800, dpr: 1.25, min: .6, every: 1 },
-  ultra: { name: 'Ultra', patchN: 300, patchSize: 40, sunShadow: 2048, flareShadow: 4096, sunRange: 60, msaa: 4, scopeMax: 1400, lod: 1.5, cover: 1.4, snow: 4200, dpr: 2, min: .8, every: 1 },
+  medium: { name: 'Medium', patchN: 160, patchSize: 30, sunShadow: 1024, flareShadow: 1024, sunRange: 44, msaa: 2, scopeMax: 720, lod: .75, cover: .6, snow: 1500, dpr: 1, px: 1.5e6, min: .55, every: 2 },
+  high: { name: 'High', patchN: 220, patchSize: 36, sunShadow: 2048, flareShadow: 2048, sunRange: 55, msaa: 4, scopeMax: 1024, lod: 1, cover: 1, snow: 2800, dpr: 1.25, px: 2.4e6, min: .6, every: 1 },
+  ultra: { name: 'Ultra', patchN: 300, patchSize: 40, sunShadow: 2048, flareShadow: 4096, sunRange: 60, msaa: 4, scopeMax: 1400, lod: 1.5, cover: 1.4, snow: 4200, dpr: 2, px: 4.2e6, min: .8, every: 1 },
 };
 export const INTRO = 14.5, DUSK = 72, RESCUE = 420;
 export const game = { mode: 'menu', me: null, bots: [], actors: G.actors, clock: 0, paused: false, tps: false, ui: null, input: null, net: null, shots: [], feed: [] };
-let r, scene, P, cam, sc, fx, flares, bullets, zoo, q, W = 1, H = 1, view = { x: 0, z: 0, yaw: 0 }, spots = [], last = 0, ft = 16, frameN = 0, headVis = true, canvas;
+let r, scene, P, cam, sc, fx, flares, bullets, zoo, q, W = 1, H = 1, view = { x: 0, z: 0, yaw: 0 }, spots = [], last = 0, frameN = 0, base, headVis = true, canvas;
 const v0 = V3(), v1 = V3(), v2 = V3(), v3 = V3(), q0 = new THREE.Quaternion(), eu = new THREE.Euler();
+// Auto: phones keep the light setup that suits them; computers walk the whole ladder, starting from where they last settled.
+const touch = matchMedia('(pointer:coarse)').matches, mem = { get: () => { try { return JSON.parse(localStorage.getItem('afu-pace')) || {}; } catch { return {}; } }, set: o => { try { localStorage.setItem('afu-pace', JSON.stringify(o)); } catch { } } };
+export const pace = new Pace(); let gpu = { name: '', soft: false }; export const perf = () => ({ chip: gpu.name, soft: gpu.soft, fps: pace.fps, hz: 1000 / pace.refresh, w: P.main.width, h: P.main.height, step: pace.level, steps: pace.levels.length, gpu: pace.gpu, cpu: pace.cpu });
+function preset(k) { const auto = k === 'auto' && !touch; base = QUALITY[k === 'auto' && touch ? 'low' : k]; q = { ...base, trees: 1, shrubs: 1 }; pace.late = touch ? .25 : .10; const m = mem.get(); pace.set(auto ? LADDER : fixed(base), auto ? (m.chip === gpu.name && m.step >= 0 ? m.step : guess(gpu)) : 0); }
+function step() { const l = pace.now; q.lod = base.lod * l.lod; q.every = l.every; P.setLevel(l); if (G.settings.quality === 'auto' && !touch) mem.set({ chip: gpu.name, step: pace.level }); }
 const nap = () => new Promise(ok => setTimeout(ok, 0));
 
 export async function boot(cv, progress) {
-  canvas = cv; patchChunks(); r = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', stencil: false }); r.setPixelRatio(1); q = { ...QUALITY[G.settings.quality], trees: 1, shrubs: 1 }; G.renderer = r;
+  canvas = cv; patchChunks(); r = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', stencil: false }); r.setPixelRatio(1); gpu = chip(r.getContext()); preset(G.settings.quality); G.renderer = r; refresh();
   progress(.06, 'Reading the wind'); await nap(); U.uNoise.value = noiseTexture(); progress(.18, 'Growing rime'); await nap(); U.uDetail.value = rimeTexture(); scene = new THREE.Scene(); P = new Pipeline(r); cam = new THREE.PerspectiveCamera(60, 1, .05, 9000); cam.layers.enable(1); sc = new THREE.PerspectiveCamera(5, 1, 1.2, 9000); sc.layers.enable(2);
   P.shadowHooks.push((on, l) => { if (on) { if (l.includes(Sky.flareLight) && flares.k > 0) Forest.cullShadow(null, U.uFlareP.value, 300); else Forest.cullShadow(null, Sky.sun.target.position, q.sunRange * 1.6); } Forest.shadowVisible(on); const own = game.me?.soldier; if (own?.fp) own.head.visible = on; for (const l of lows()) { if (on) { l._m = l.layers.mask; l.layers.mask = 6; } else l.layers.mask = l._m; } });
-  resize(); addEventListener('resize', resize); await world(G.settings.seed || (Math.random() * 1e9 | 0), (p, m) => progress(.18 + p * .8, m));
+  resize(); step(); addEventListener('resize', resize); await world(G.settings.seed || (Math.random() * 1e9 | 0), (p, m) => progress(.18 + p * .8, m)); warm();
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); game.ui?.caption('The graphics driver reset. Reload the page to continue.', 60); });
 }
-export function resize() { const d = Math.min(devicePixelRatio || 1, 2) * q.dpr / (q.dpr > 1 ? 1 : 1), m = Math.min(1, 2560 / (innerWidth * d)); W = Math.max(64, Math.round(innerWidth * Math.min(d, q.dpr * 1.5) * m)); H = Math.max(64, Math.round(innerHeight * Math.min(d, q.dpr * 1.5) * m)); r.setSize(W, H, false); P.setSize(W, H, q); cam.aspect = W / H; }
-export function setQuality(k) { q = { ...QUALITY[k], trees: 1, shrubs: 1 }; TR.build(scene, q); Sky.build(scene, q); G.mem = new TR.SnowMemory(r, q.patchSize); fx.clear(); scene.remove(fx.mesh, fx.snow, fx.snowS, fx.brass, fx.dropM); for (const g of fx.glints) if (g) scene.remove(g); fx = G.fx = new Fx(scene, q); flares.fx = fx; bullets.fx = fx; P.scale = 1; resize(); }
+// How often this screen refreshes, counted while nothing is being drawn yet.
+function refresh() { let p = 0, n = 0; const d = [], f = t => { if (p) d.push(t - p); p = t; if (++n < 40 && d.filter(x => x > 2 && x < 40).length < 14) requestAnimationFrame(f); else { const g = d.filter(x => x > 2 && x < 40).sort((a, b) => a - b); if (g.length > 7) pace.screen(g[g.length >> 2]); } }; requestAnimationFrame(f); }
+// Draw one frame of everything that normally appears later (flare, aircraft, blood, prints, glass), so no shader is built mid-match.
+function warm() {
+  muzzleLight(0); const hid = [flares.star, flares.plane, flares.chute], was = hid.map(o => o.visible); for (const o of hid) o.visible = true; fx.brass.count = fx.dropM.count = 1; fx.glint(0, v0.set(0, -90, 0), .01, .01); G.mem.draw([[0, 0, 0, 0, .01, .01, 0, 0]], G.mem.near, 0); G.mem.draw([[0, 0, 0, 0, .01, .01, 0, 0]], G.mem.world, .4);
+  P.shadowLights.add(Sky.sun).add(Sky.flareLight); cam.position.set(view.x, T.h(view.x, view.z) + 1.6, view.z); cam.rotation.set(0, view.yaw, 0, 'YXZ'); cam.updateMatrixWorld(); sc.position.copy(cam.position); sc.quaternion.copy(cam.quaternion); sc.updateMatrixWorld(); r.setRenderTarget(P.main); r.compile(scene, cam); r.setRenderTarget(null); P.render(scene, cam, sc, (v, c) => { Forest.cull(v, c, q); fx.view(v, c); });
+  hid.forEach((o, i) => o.visible = was[i]); fx.brass.count = fx.dropM.count = 0; fx.glints[0].visible = false; G.mem.reset(); pace.rest();
+}
+export function resize() { const d = Math.min(Math.min(devicePixelRatio || 1, 2) * q.dpr, q.dpr * 1.5, q.px ? devicePixelRatio || 1 : 9), m = Math.min(1, 2560 / (innerWidth * d), q.px ? Math.sqrt(q.px / (innerWidth * innerHeight * d * d)) : 1); W = Math.max(64, Math.round(innerWidth * d * m)); H = Math.max(64, Math.round(innerHeight * d * m)); r.setSize(W, H, false); P.setSize(W, H, q); cam.aspect = W / H; }
+export function setQuality(k) { preset(k); TR.build(scene, q); Sky.build(scene, q); G.mem = new TR.SnowMemory(r, q.patchSize); fx.clear(); scene.remove(fx.mesh, fx.snow, fx.snowS, fx.brass, fx.dropM); for (const g of fx.glints) if (g) scene.remove(g); fx = G.fx = new Fx(scene, q); flares.fx = fx; bullets.fx = fx; resize(); step(); pace.rest(); }
 
 export async function world(seed, progress = () => { }) {
   if (T.seed === seed && game.fresh) return; clear(); progress(.05, 'Raising the hills'); await nap(); TR.generate(seed); progress(.25, 'Planting spruces'); await nap(); Forest.place(seed, q); progress(.45, 'Settling the snow'); await nap(); TR.bake(); progress(.6, 'Laying out the valley'); await nap(); TR.build(scene, q); Forest.build(scene, q);
   if (!fx) { Sky.build(scene, q); Sky.setDay(0); Sky.bakeEnv(r); G.mem = new TR.SnowMemory(r, q.patchSize); fx = G.fx = new Fx(scene, q); flares = G.flares = new Flares(scene, fx); bullets = G.bullets = new Bullets(fx); zoo = G.animals = new Animals(scene); wire(); }
-  G.mem.reset(); fx.clear(); flares.reset(); bullets.clear(); const w = rng(seed ^ 0x77), a = w() * 6.283, s = w.range(2.2, 6.4); G.baseWind = { x: Math.cos(a) * s, z: Math.sin(a) * s }; progress(.75, 'Letting the animals out'); await nap(); zoo.host = true; zoo.spawn(seed); view = vista(); spots = vantage(seed); G.time = 0; game.fresh = true; progress(1, 'Ready'); await nap();
+  G.mem.reset(); fx.clear(); flares.reset(); bullets.clear(); const w = rng(seed ^ 0x77), a = w() * 6.283, s = w.range(2.2, 6.4); G.baseWind = { x: Math.cos(a) * s, z: Math.sin(a) * s }; progress(.75, 'Letting the animals out'); await nap(); zoo.host = true; zoo.spawn(seed); view = vista(); spots = vantage(seed); G.time = 0; game.fresh = true; pace.rest(1500); progress(1, 'Ready'); await nap();
 }
 function clear() { for (const a of [...G.actors]) a.dispose(); G.actors.length = 0; game.bots = []; game.me = null; fx?.glints.forEach(g => g && (g.visible = false)); }
 // a shoulder of the hill that looks straight down the valley into the sunset
@@ -98,9 +112,8 @@ export const skipIntro = () => { if (game.mode === 'intro' && !game.net && game.
 
 // ---------- frame ----------
 export function frame(now) {
-  requestAnimationFrame(frame); const raw = Math.min(.25, (now - last) / 1000 || .016); last = now; if (document.hidden) return; tick(Math.min(.05, raw)); tune(raw);
+  requestAnimationFrame(frame); pace.beat(now); if (document.hidden) { last = now; return; } if (!pace.due(now)) return; const raw = Math.min(.25, (now - last) / 1000 || .016), t0 = performance.now(); last = now; frameN++; tick(Math.min(.05, raw)); if (pace.frame(now, performance.now() - t0, P.clock.read())) step();
 }
-function tune(dt) { ft = lerp(ft, dt * 1000, .06); if (++frameN % 24 || frameN < 90) return; const tgt = 1000 / 58; if (ft > tgt * 1.28) P.scale = Math.max(q.min, P.scale - .07); else if (ft < tgt * 1.06) P.scale = Math.min(1, P.scale + .035); }
 export function tick(dt) {
   const me = game.me, playing = game.mode === 'play' || game.mode === 'intro'; const run = !(game.paused && !game.net); if (!run) dt = 0; if (playing) { game.clock += dt; G.time = game.clock; } else G.time += dt; U.uTime.value += dt; const t = G.time;
   G.windNow = windNow(t); const ws = Math.hypot(G.windNow.x, G.windNow.z) || .001; U.uWind.value.set(G.windNow.x / ws, G.windNow.z / ws, ws, G.windNow.g);

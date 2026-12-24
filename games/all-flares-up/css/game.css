@@ -92,3 +92,6 @@ body.touch #comp{width:220px;object-fit:cover}body.touch #caption{bottom:calc(29
 @media (max-width:760px){#menu>.shade{background:linear-gradient(0deg,rgba(18,7,9,.94) 0%,rgba(18,7,9,.80) 52%,rgba(18,7,9,0) 84%)}#menu .col{width:100%;padding-top:calc(34vh + var(--sat))}#menu .col.home{padding-top:20px}#menu h1{margin-top:auto}.nav{margin-bottom:0}}
 @media (max-height:480px){#menu h1{font-size:44px}.nav button{font-size:20px;padding:4px 0}#menu h2{margin:8px 0 10px}}
 @media (prefers-reduced-motion:reduce){.nav button,#caption,#menu{transition:none}}
+#fps{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:50%;z-index:12;pointer-events:none;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--snow);text-shadow:0 1px 3px rgba(0,0,0,.9)}
+a.back{text-decoration:none}
+a.back:hover{color:var(--snow)}

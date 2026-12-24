@@ -16,7 +16,7 @@ function evalKeys(d) { let i = 0; while (i < K.length - 2 && K[i + 1].s <= d) i+
 const skyU = {}; for (const k of ['zen', 'mid', 'hor', 'band', 'glow', 'lit', 'sh']) skyU[k] = { value: V3() };
 Object.assign(skyU, { star: { value: 0 }, disk: { value: 0 }, cover: { value: .5 } });
 const domeMat = new THREE.ShaderMaterial({
-  uniforms: { ...U, ...skyU }, side: THREE.BackSide, depthWrite: false, depthTest: false,
+  uniforms: { ...U, ...skyU }, side: THREE.BackSide, depthWrite: false,
   vertexShader: `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*100.,1.); gl_Position=p.xyww; }`,
   fragmentShader: `${GLSL} uniform vec3 zen,mid,hor,band,glow,lit,sh; uniform float star,disk,cover; varying vec3 vD;
   float dens(vec2 p){ vec2 d=uWind.xy*uTime*.0006; float a=texture2D(uNoise,p*.045+d).x, b=texture2D(uNoise,p*.16+d*1.7+.3).x, c=texture2D(uNoise,p*.42+d*2.).y; return a*.50+b*.33+c*.17; }
@@ -51,7 +51,8 @@ let dome, envs = [], pmrem, moonDir = V3();
 
 export function build(scene, q) {
   if (!dome) {
-    dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), domeMat); dome.frustumCulled = false; dome.renderOrder = -100; scene.add(dome);
+    dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), domeMat); dome.frustumCulled = false; dome.renderOrder = 90; // last of the solid things, so the clouds are only worked out where sky shows
+    scene.add(dome);
     sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.normalBias = .09; sun.shadow.bias = -.0006;
     fill = new THREE.DirectionalLight(0xffffff, 1); hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
     flareLight = new THREE.SpotLight(0xffffff, 0, 0, 1.06, 1, 2); flareLight.castShadow = true; flareLight.shadow.bias = -.0012; flareLight.shadow.normalBias = .12; flareLight.shadow.camera.near = 4; flareLight.shadow.camera.far = 620;
@@ -84,7 +85,7 @@ export function follow(p, fwd) { // keep the sun's shadow box ahead of the camer
 // Image-based light for metal and glass, captured from the sky at three moments.
 export function bakeEnv(renderer) {
   pmrem ||= new THREE.PMREMGenerator(renderer); for (const e of envs) e.dispose(); envs = [];
-  const sc = new THREE.Scene(), m = new THREE.Mesh(dome.geometry, domeMat); m.frustumCulled = false; sc.add(m); const day = S.day ?? 0;
-  for (const d of [0, .32, 1]) { setDay(d); envs.push(pmrem.fromScene(sc, 0, .1, 100)); } setDay(day);
+  const sc = new THREE.Scene(), m = new THREE.Mesh(dome.geometry, domeMat); m.frustumCulled = false; sc.add(m); const day = S.day ?? 0; domeMat.depthTest = false;
+  for (const d of [0, .32, 1]) { setDay(d); envs.push(pmrem.fromScene(sc, 0, .1, 100)); } domeMat.depthTest = true; setDay(day);
 }
 export const env = () => envs[S.day < .2 ? 0 : S.day < .55 ? 1 : 2]?.texture;

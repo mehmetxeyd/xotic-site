@@ -1,6 +1,6 @@
 // Frame pipeline: HDR world → bloom → (optional) second render through the rifle scope → lens composite.
 import { THREE, U, G, clamp } from './core.js';
-import * as Sky from './sky.js';
+import * as Sky from './sky.js'; import { GpuClock } from './pace.js';
 
 const FS = new THREE.BufferGeometry(); FS.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const VS = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }';
@@ -17,9 +17,9 @@ export class Pipeline {
       const act = lights.filter(l => self.shadowLights.has(l) || !l.shadow.map); if (!act.length) return;
       for (const h of self.shadowHooks) h(true, act); orig.call(renderer.shadowMap, act, scene, camera); for (const h of self.shadowHooks) h(false, act);
     };
-    this.shadowLights = new Set(); this.scale = 1;
-    const hdr = { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter };
-    this.hdr = hdr; this.main = new THREE.WebGLRenderTarget(4, 4, { ...hdr, samples: 4 }); this.scope = new THREE.WebGLRenderTarget(4, 4, { ...hdr, samples: 4 }); this.mips = [];
+    this.shadowLights = new Set();
+    const hdr = { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, resolveDepthBuffer: false };
+    this.clock = new GpuClock(renderer.getContext()); this.level = { s: 1, aa: 4 }; this.hdr = hdr; this.main = new THREE.WebGLRenderTarget(4, 4, { ...hdr, samples: 4 }); this.scope = new THREE.WebGLRenderTarget(4, 4, { ...hdr, samples: 4 }); this.mips = [];
     this.down = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, sc: { value: 1 }, first: { value: 0 } }, vertexShader: VS, fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float sc,first; varying vec2 v;
       vec3 s(vec2 o){ vec3 c=texture2D(t,min(v*sc+o*px,vec2(sc)-px*.5)).rgb; if(first>0.){ c=min(c,vec3(60.)); c*=1./(1.+max(c.r,max(c.g,c.b))*.12);} return c; }
       void main(){ vec3 c=s(vec2(0.))*.125+(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125+(s(vec2(-2.,0.))+s(vec2(2.,0.))+s(vec2(0.,2.))+s(vec2(0.,-2.)))*.0625+(s(vec2(-2.,-2.))+s(vec2(2.,-2.))+s(vec2(-2.,2.))+s(vec2(2.,2.)))*.03125; gl_FragColor=vec4(c,1.); }` });
@@ -34,15 +34,18 @@ export class Pipeline {
     this.sD = quad(this.down); this.sU = quad(this.up); this.sC = quad(this.comp);
   }
   setSize(w, h, q) {
-    this.w = w; this.h = h; const s = q.msaa; for (const t of [this.main, this.scope]) if (t.samples !== s) { t.samples = s; t.dispose(); }
-    this.main.setSize(w, h); const sz = Math.min(q.scopeMax, Math.round(Math.min(w, h) * .96)); this.scope.setSize(sz, sz);
-    for (const m of this.mips) m.dispose(); this.mips = []; let a = w >> 1, b = h >> 1; for (let i = 0; i < 6 && Math.min(a, b) > 6; i++) { this.mips.push(new THREE.WebGLRenderTarget(a, b, { ...this.hdr, depthBuffer: false })); a >>= 1; b >>= 1; }
-    this.cu.res.value.set(w, h);
+    this.w = w; this.h = h; this.q = q; this.cu.res.value.set(w, h); this.setLevel(this.level);
+  }
+  // l.s: share of the full size, l.aa: edge smoothing. Buffers are made to measure, so a lower step is cheaper in every pass.
+  setLevel(l) {
+    this.level = l; const w = Math.max(16, Math.round(this.w * l.s)), h = Math.max(16, Math.round(this.h * l.s)); for (const t of [this.main, this.scope]) if (t.samples !== l.aa) { t.samples = l.aa; t.dispose(); }
+    const sz = Math.round(Math.min(this.q.scopeMax, Math.min(this.w, this.h) * .96) * Math.max(.6, l.s)); this.scope.setSize(sz, sz); if (this.main.width === w && this.main.height === h && this.mips.length) return;
+    this.main.setSize(w, h); for (const m of this.mips) m.dispose(); this.mips = []; let a = w >> 1, b = h >> 1; for (let i = 0; i < 6 && Math.min(a, b) > 6; i++) { this.mips.push(new THREE.WebGLRenderTarget(a, b, { ...this.hdr, depthBuffer: false })); a >>= 1; b >>= 1; }
   }
   // scopeCam null when not looking through glass
   render(scene, cam, scopeCam, beforeView) {
-    const r = this.r, u = this.cu; r.info.reset(); const sc = scopeCam ? Math.min(this.scale, .55) : this.scale; u.sc.value = sc;
-    const W = Math.round(this.w * sc), H = Math.round(this.h * sc);
+    const r = this.r, u = this.cu; r.info.reset(); this.clock.begin(); const sc = scopeCam ? Math.min(1, .55 / this.level.s) : 1; u.sc.value = sc; // around the scope the world is out of focus anyway
+    const W = Math.round(this.main.width * sc), H = Math.round(this.main.height * sc);
     r.shadowMap.needsUpdate = this.shadowLights.size > 0 || !this.warm; this.warm = true;
     beforeView?.('main', cam); this.main.viewport.set(0, 0, W, H); this.main.scissor.set(0, 0, W, H); this.main.scissorTest = true; r.setRenderTarget(this.main); r.render(scene, cam);
     if (scopeCam) { beforeView?.('scope', scopeCam); r.setRenderTarget(this.scope); r.render(scene, scopeCam); }
@@ -51,7 +54,7 @@ export class Pipeline {
     const P = this.up.uniforms; r.autoClear = false;
     for (let i = this.mips.length - 1; i > 0; i--) { P.t.value = this.mips[i].texture; P.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); P.k.value = i > 3 ? .75 : .9; r.setRenderTarget(this.mips[i - 1]); r.render(this.sU, cam0); }
     r.autoClear = true; u.tM.value = this.main.texture; u.tB.value = this.mips[0].texture; u.tB2.value = this.mips[Math.min(1, this.mips.length - 1)].texture; u.tS.value = this.scope.texture; u.sOn.value = scopeCam ? 1 : 0;
-    r.setRenderTarget(null); r.render(this.sC, cam0);
+    r.setRenderTarget(null); r.render(this.sC, cam0); this.clock.end();
   }
 }
 
