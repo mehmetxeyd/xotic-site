@@ -7,7 +7,7 @@
 <meta name="description" content="XOTIC is the car photography of Mehmet X from Berlin, plus the side projects of someone who works in cybersecurity by day.">
 <link rel="canonical" href="https://xotic.dev/">
 <meta name="theme-color" content="#E9E3D5">
-<script src="js/theme.js"></script>
+<script src="/js/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XOTIC">
 <meta property="og:title" content="XOTIC — Car photography by Mehmet X">
@@ -15,38 +15,42 @@
 <meta property="og:url" content="https://xotic.dev/">
 <meta property="og:image" content="https://xotic.dev/images/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/home.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/big-shoulders-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/frames.css">
+<link rel="stylesheet" href="/css/home.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"></div>
 
-<nav class="site-nav">
-  <a href="index.html" class="logo" aria-label="XOTIC home">
+<nav class="site-nav" aria-label="Main">
+  <a href="/" class="logo">
     <svg class="mark" viewBox="8 6 84 88" aria-hidden="true">
     <defs><mask id="xm"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><polygon points="14,10 40,10 86,90 60,90" fill="#000" stroke="#000" stroke-width="9"/></mask></defs>
     <g mask="url(#xm)"><polygon class="mk-b mk-b1" points="60,10 70,10 24,90 14,90"/><polygon class="mk-b mk-b2" points="76,10 86,10 40,90 30,90"/></g>
     <polygon class="mk-a" points="14,10 40,10 86,90 60,90"/>
     <circle class="mk-dot" cx="50" cy="50" r="6.5"/>
-    </svg><span>OTIC</span>
+    </svg><span aria-hidden="true">OTIC</span><span class="sr-only">XOTIC home</span>
   </a>
-  <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
-  <ul class="nav-links">
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+  <ul class="nav-links" id="menu">
     <li class="nav-theme"><button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4a8.6 8.6 0 1 0 11.3 11.3z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></svg><span class="theme-label">Dark mode</span><span class="theme-switch" aria-hidden="true"></span></button></li>
-    <li><a href="index.html">Home</a></li>
-    <li><a href="work.html">Work</a></li>
-    <li><a href="games.html">Games</a></li>
-    <li><a href="music.html">Music</a></li>
-    <li><a href="cv.html">CV</a></li>
-    <li><a href="about.html">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
+    <li><a href="/">Home</a></li>
+    <li><a href="/photos">Photos</a></li>
+    <li><a href="/work">Work</a></li>
+    <li><a href="/games">Games</a></li>
+    <li><a href="/music">Music</a></li>
+    <li><a href="/cv">CV</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
   </ul>
 </nav>
 
@@ -54,7 +58,7 @@
 
 <!-- HERO: the page "develops" on load -->
 <header class="hero">
-  <div class="container">
+  <div class="container"><div class="hero-inner">
     <div class="hero-meta hero-in" style="--i:0">
       <p class="eyebrow">Car photography by Mehmet X</p>
       <p class="mono-caption">Sheet 001 · Berlin · 52.50°N</p>
@@ -67,10 +71,10 @@
 
     <div class="hero-lower">
       <div class="hero-copy">
-        <p class="hero-sub hero-in" style="--i:6">Car meets, classics and the details people walk past, in Berlin. A passion project next to my day job in cybersecurity.</p>
+        <p class="hero-sub hero-in" style="--i:6">Car meets, classics and the details people walk past, in Berlin. I do this next to my day job in cybersecurity.</p>
         <div class="hero-actions hero-in" style="--i:7">
-          <a href="#work" class="btn btn-solid">View the frames</a>
-          <a href="work.html" class="btn">See the builds</a>
+          <a href="/photos" class="btn btn-solid">See the photos</a>
+          <a href="/work" class="btn">My builds</a>
         </div>
       </div>
 
@@ -84,12 +88,12 @@
         <div class="strip darkroom" aria-hidden="true">
           <div class="strip-edge mono-caption"><span>XOTIC 400</span><span>SAFETY FILM ▸</span></div>
           <div class="strip-frames">
-            <div class="strip-frame" style="--f:0"><img src="images/photo2-sm.jpg" alt="" width="900" height="600"><span>14</span></div>
-            <div class="strip-frame" style="--f:1"><img src="images/photo5-sm.jpg" alt="" width="900" height="600"><span>15</span></div>
-            <div class="strip-frame pick" style="--f:2"><img src="images/photo4-sm.jpg" alt="" width="900" height="600"><span>16</span>
+            <div class="strip-frame" style="--f:0"><picture><source type="image/avif" srcset="/images/photo2-480.avif"><img src="/images/photo2-sm.jpg" alt="" width="900" height="600"></picture><span>14</span></div>
+            <div class="strip-frame" style="--f:1"><picture><source type="image/avif" srcset="/images/photo5-480.avif"><img src="/images/photo5-sm.jpg" alt="" width="900" height="600"></picture><span>15</span></div>
+            <div class="strip-frame pick" style="--f:2"><picture><source type="image/avif" srcset="/images/photo4-480.avif"><img src="/images/photo4-sm.jpg" alt="" width="900" height="600"></picture><span>16</span>
               <svg class="pencil-ring" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M10 58 C 4 24, 38 4, 64 8 C 92 12, 99 40, 94 64 C 88 90, 56 98, 32 92 C 10 86, 2 64, 12 40 C 16 30, 24 22, 34 18"/></svg>
             </div>
-            <div class="strip-frame" style="--f:3"><img src="images/photo3-sm.jpg" alt="" width="900" height="600"><span>17</span></div>
+            <div class="strip-frame" style="--f:3"><picture><source type="image/avif" srcset="/images/photo3-480.avif"><img src="/images/photo3-sm.jpg" alt="" width="900" height="600" loading="lazy"></picture><span>17</span></div>
           </div>
         </div>
         <svg class="cords cords-front" viewBox="-120 -150 1220 510" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -113,7 +117,7 @@
           <ellipse cx="6.5" cy="-42" rx="4.4" ry="2.6" transform="rotate(-18 6.5 -42)" fill="#A39E95"/>
           <path d="M-3.4 -1.5 Q0 0.2 3.4 -1.5" fill="none" stroke="#B7B1A6" stroke-width="0.8"/>
         </svg></span>
-        <a class="shuffle" href="music.html" aria-label="Music: listen together">
+        <a class="shuffle" href="/music" aria-label="Music: listen together">
           <svg viewBox="0 0 100 132" aria-hidden="true" focusable="false">
             <defs>
               <linearGradient id="shuf-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C66C3A"/><stop offset=".55" stop-color="#A04E2C"/><stop offset="1" stop-color="#76321A"/></linearGradient>
@@ -139,7 +143,7 @@
         </a>
       </div>
     </div>
-  </div>
+  </div></div>
 </header>
 
 <!-- TICKER -->
@@ -149,6 +153,67 @@
     <span>Photography</span><span class="o">Car Culture</span><span>Berlin</span><span class="o">Cybersecurity</span><span>Street Meets</span><span class="o">PKI</span><span>Web Design</span><span class="o">Games</span><span>Music</span><span class="o">Classics</span>
   </div>
 </div>
+
+<!-- PHOTOS: five picks. All of them are in photos.html; the viewer is js/viewer.js -->
+<section id="work" class="gallery-section darkroom">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Photos</p>
+      <h2>The <em>keepers</em></h2>
+    </div>
+    <div class="frames">
+      <figure class="shot tall reveal" style="--d:0">
+        <a class="shot-btn" href="/photos/endurance-livery" data-full="/images/photo1" data-w="1066" data-h="1600">
+          <picture>
+            <source type="image/avif" srcset="/images/photo1-480.avif 480w, /images/photo1-900.avif 900w" sizes="(max-width: 560px) 92vw, (max-width: 1000px) 45vw, (max-width: 1560px) 30vw, 480px">
+            <img src="/images/photo1-sm.jpg" width="600" height="900" loading="lazy" decoding="async" alt="A white race car in red and blue sponsor livery, parked on a transport trailer at a street event">
+          </picture>
+        </a>
+        <figcaption><span class="shot-no">01</span> <span class="shot-title">Endurance livery</span> <span class="shot-meta">29MM · F/7.1<i> · 1/160 · ISO 100</i></span></figcaption>
+      </figure>
+      <figure class="shot reveal" style="--d:1">
+        <a class="shot-btn" href="/photos/no-30" data-full="/images/photo4" data-w="1600" data-h="1066">
+          <picture>
+            <source type="image/avif" srcset="/images/photo4-480.avif 480w, /images/photo4-900.avif 900w" sizes="(max-width: 560px) 92vw, (max-width: 1000px) 45vw, (max-width: 1560px) 30vw, 480px">
+            <img src="/images/photo4-sm.jpg" width="900" height="600" loading="lazy" decoding="async" alt="A red vintage race car with white stripes and race number 30, bonnet covered in papers">
+          </picture>
+        </a>
+        <figcaption><span class="shot-no">04</span> <span class="shot-title">No. 30</span> <span class="shot-meta">21MM · F/7.1<i> · 1/250 · ISO 100</i></span></figcaption>
+      </figure>
+      <figure class="shot tall reveal" style="--d:2">
+        <a class="shot-btn" href="/photos/fernsehturm" data-full="/images/photo12" data-w="1200" data-h="1600">
+          <picture>
+            <source type="image/avif" srcset="/images/photo12-480.avif 480w, /images/photo12-900.avif 900w" sizes="(max-width: 560px) 92vw, (max-width: 1000px) 45vw, (max-width: 1560px) 30vw, 480px">
+            <img src="/images/photo12-sm.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Berlin's TV tower seen from below through bare branches against a clear blue evening sky">
+          </picture>
+        </a>
+        <figcaption><span class="shot-no">12</span> <span class="shot-title">Fernsehturm</span> <span class="shot-meta">PHONE · BLUE HOUR</span></figcaption>
+      </figure>
+      <figure class="shot reveal" style="--d:1">
+        <a class="shot-btn" href="/photos/copper" data-full="/images/photo5" data-w="1600" data-h="1066">
+          <picture>
+            <source type="image/avif" srcset="/images/photo5-480.avif 480w, /images/photo5-900.avif 900w" sizes="(max-width: 560px) 92vw, (max-width: 1000px) 45vw, (max-width: 1560px) 30vw, 480px">
+            <img src="/images/photo5-sm.jpg" width="900" height="600" loading="lazy" decoding="async" alt="A copper-coloured classic coupe parked on a tree-lined city street">
+          </picture>
+        </a>
+        <figcaption><span class="shot-no">05</span> <span class="shot-title">Copper</span> <span class="shot-meta">20MM · F/4<i> · 1/400 · ISO 100</i></span></figcaption>
+      </figure>
+      <figure class="shot wide reveal" style="--d:0">
+        <a class="shot-btn" href="/photos/trident" data-full="/images/photo6" data-w="1600" data-h="1066">
+          <picture>
+            <source type="image/avif" srcset="/images/photo6-480.avif 480w, /images/photo6-900.avif 900w, /images/photo6-1600.avif 1600w" sizes="(max-width: 1560px) 92vw, 1460px">
+            <img src="/images/photo6-sm.jpg" width="900" height="600" loading="lazy" decoding="async" alt="A chrome trident emblem on iridescent purple paintwork">
+          </picture>
+        </a>
+        <figcaption><span class="shot-no">06</span> <span class="shot-title">Trident</span> <span class="shot-meta">55MM · F/5.6<i> · 1/80 · ISO 500</i></span></figcaption>
+      </figure>
+    </div>
+    <div class="sheet-foot reveal">
+      <a class="btn btn-solid" href="/photos">All 13 photos →</a>
+      <a class="text-link" href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">More on Instagram ↗</a>
+    </div>
+  </div>
+</section>
 
 <!-- INTRO -->
 <section class="intro">
@@ -165,10 +230,10 @@
 
     <div class="intro-text">
       <p class="eyebrow reveal">Hello</p>
-      <p class="intro-lede reveal">I'm Mehmet X. By day I work in cybersecurity. <em>XOTIC</em> is my passion project: car photography from Berlin.</p>
-      <p class="reveal">Most of my photos are taken where cars gather: meets, classic car days, the kerb outside a showroom on a Saturday afternoon. I'm rarely after the whole car. I look for the part people walk past, like a badge, a wing or a line of light along a door.</p>
-      <p class="reveal">My day job is a different kind of detail work. As a junior PKI consultant I help businesses with certificates, keys and the systems that decide what can be trusted online. Some of that curiosity spills into side projects, like a <a href="work.html#solana">credential revocation prototype on Solana</a>.</p>
-      <p class="reveal">And sometimes I just build things: this website, <a href="music.html">a room where friends listen to music together</a>, and <a href="games.html">a few small games</a> you can play right here.</p>
+      <p class="intro-lede reveal">I'm Mehmet X. I work in cybersecurity, and <em>XOTIC</em> is what I do after that: car photography from Berlin.</p>
+      <p class="reveal">Most of my photos are taken where cars gather: meets, classic car days, the kerb outside a showroom on a Saturday afternoon. I like the parts people walk past, a badge, a wing, the light along a door. Lately it's also the city after dark, on my phone.</p>
+      <p class="reveal">As a junior PKI consultant I help businesses with certificates and keys, the part of the internet that decides who can be trusted. Some of that follows me home, like the <a href="/work#solana">prototype that keeps certificate revocations on Solana</a>.</p>
+      <p class="reveal">The rest is things I felt like building: this website, <a href="/music">a room where friends hear the same song at the same time</a>, and <a href="/games">a few small games</a>.</p>
       <dl class="now reveal">
         <div><dt class="mono-caption">Shooting</dt><dd>Berlin car meets &amp; classics</dd></div>
         <div><dt class="mono-caption">Working</dt><dd>Junior PKI consultant, since 2026</dd></div>
@@ -179,133 +244,15 @@
   </div>
 </section>
 
-<!-- GALLERY: the darkroom -->
-<section id="work" class="gallery-section darkroom">
-  <div class="container">
-    <div class="gallery-head">
-      <div class="section-head reveal">
-        <p class="eyebrow">Selected Frames</p>
-        <h2>Proof <em>sheet</em></h2>
-      </div>
-      <div class="filters reveal" role="group" aria-label="Filter photos">
-        <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All <span>13</span></button>
-        <button type="button" class="chip" data-filter="city" aria-pressed="false">City <span>07</span></button>
-        <button type="button" class="chip" data-filter="motorsport" aria-pressed="false">Motorsport <span>03</span></button>
-        <button type="button" class="chip" data-filter="classic" aria-pressed="false">Classics <span>01</span></button>
-        <button type="button" class="chip" data-filter="detail" aria-pressed="false">Details <span>02</span></button>
-      </div>
-    </div>
-
-    <div class="masonry" id="gallery">
-      <figure class="shot tall reveal" data-cat="motorsport" style="--d:0">
-        <button type="button" class="shot-btn" data-full="images/photo1.jpg">
-          <img src="images/photo1-sm.jpg" width="600" height="900" loading="lazy" alt="A white race car in red and blue sponsor livery, parked on a transport trailer at a street event">
-          <span class="shot-overlay"><span class="shot-title">Endurance livery</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 01</b> 29MM · F/7.1 · 1/160 · ISO 100</figcaption>
-      </figure>
-      <figure class="shot reveal" data-cat="motorsport" style="--d:1">
-        <button type="button" class="shot-btn" data-full="images/photo2.jpg">
-          <img src="images/photo2-sm.jpg" width="900" height="600" loading="lazy" alt="Front view of a supercar wrapped in grey camouflage with neon green accents">
-          <span class="shot-overlay"><span class="shot-title">Camouflage</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 02</b> 21MM · F/8 · 1/60 · ISO 100</figcaption>
-      </figure>
-      <figure class="shot reveal" data-cat="detail" style="--d:2">
-        <button type="button" class="shot-btn" data-full="images/photo3.jpg">
-          <img src="images/photo3-sm.jpg" width="900" height="600" loading="lazy" alt="Close-up of a black rear wing with an embossed badge, a blue and silver sports car blurred behind it">
-          <span class="shot-overlay"><span class="shot-title">Wing &amp; badge</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 03</b> 42MM · F/8 · 1/125 · ISO 100</figcaption>
-      </figure>
-      <figure class="shot reveal" data-cat="motorsport" style="--d:3">
-        <button type="button" class="shot-btn" data-full="images/photo4.jpg">
-          <img src="images/photo4-sm.jpg" width="900" height="600" loading="lazy" alt="A red vintage race car with white stripes and race number 30, bonnet covered in papers">
-          <span class="shot-overlay"><span class="shot-title">No. 30</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 04</b> 21MM · F/7.1 · 1/250 · ISO 100</figcaption>
-      </figure>
-      <figure class="shot reveal" data-cat="classic" style="--d:4">
-        <button type="button" class="shot-btn" data-full="images/photo5.jpg">
-          <img src="images/photo5-sm.jpg" width="900" height="600" loading="lazy" alt="A copper-coloured classic coupe parked on a tree-lined city street">
-          <span class="shot-overlay"><span class="shot-title">Copper</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 05</b> 20MM · F/4 · 1/400 · ISO 100</figcaption>
-      </figure>
-      <figure class="shot wide reveal" data-cat="detail" style="--d:5">
-        <button type="button" class="shot-btn" data-full="images/photo6.jpg">
-          <img src="images/photo6-sm.jpg" width="900" height="600" loading="lazy" alt="A chrome trident emblem on iridescent purple paintwork">
-          <span class="shot-overlay"><span class="shot-title">Trident</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 06</b> 55MM · F/5.6 · 1/80 · ISO 500</figcaption>
-      </figure>
-      <!-- City frames: all portrait. The order (tall, tall, tall, tall, flat, tall, flat) fills the grid with no gaps in 3 and 2 columns. -->
-      <figure class="shot tall reveal" data-cat="city" style="--d:0">
-        <button type="button" class="shot-btn" data-full="images/photo7.jpg">
-          <img src="images/photo7-sm.jpg" width="600" height="800" loading="lazy" alt="A Gothic sandstone church lit from below at night, its tower fading into fog above a tiled corner turret and a tall tracery window">
-          <span class="shot-overlay"><span class="shot-title">Sandstone</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 07</b> PHONE · NIGHT FOG</figcaption>
-      </figure>
-      <figure class="shot tall reveal" data-cat="city" style="--d:1">
-        <button type="button" class="shot-btn" data-full="images/photo8.jpg">
-          <img src="images/photo8-sm.jpg" width="600" height="800" loading="lazy" alt="Bare trees and a church spire in silhouette against a pink and violet evening sky, street lamps glowing along a row of apartment blocks">
-          <span class="shot-overlay"><span class="shot-title">Pink hour</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 08</b> PHONE · DUSK</figcaption>
-      </figure>
-      <figure class="shot tall reveal" data-cat="city" style="--d:2">
-        <button type="button" class="shot-btn" data-full="images/photo9.jpg">
-          <img src="images/photo9-sm.jpg" width="600" height="800" loading="lazy" alt="A corner tower with a lit cupola seen through bare branches, a wet street of parked cars and warm street lamps below">
-          <span class="shot-overlay"><span class="shot-title">Lit cupola</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 09</b> PHONE · BLUE HOUR</figcaption>
-      </figure>
-      <figure class="shot tall reveal" data-cat="city" style="--d:0">
-        <button type="button" class="shot-btn" data-full="images/photo10.jpg">
-          <img src="images/photo10-sm.jpg" width="600" height="800" loading="lazy" alt="The red brick tower of Berlin's town hall with its flag against a deep blue sky, a Christmas market stall with string lights in front">
-          <span class="shot-overlay"><span class="shot-title">Rotes Rathaus</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 10</b> PHONE · BLUE HOUR</figcaption>
-      </figure>
-      <figure class="shot reveal" data-cat="city" style="--d:1">
-        <button type="button" class="shot-btn" data-full="images/photo11.jpg">
-          <img src="images/photo11-sm.jpg" style="--pos: 50% 72%" width="600" height="800" loading="lazy" alt="A river at night swallowed by fog, one lit tree and a few windows reflected in the dark water">
-          <span class="shot-overlay"><span class="shot-title">River in fog</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 11</b> PHONE · NIGHT FOG</figcaption>
-      </figure>
-      <figure class="shot tall reveal" data-cat="city" style="--d:2">
-        <button type="button" class="shot-btn" data-full="images/photo12.jpg">
-          <img src="images/photo12-sm.jpg" width="600" height="800" loading="lazy" alt="Berlin's TV tower seen from below through bare branches against a clear blue evening sky">
-          <span class="shot-overlay"><span class="shot-title">Fernsehturm</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 12</b> PHONE · BLUE HOUR</figcaption>
-      </figure>
-      <figure class="shot reveal" data-cat="city" style="--d:1">
-        <button type="button" class="shot-btn" data-full="images/photo13.jpg">
-          <img src="images/photo13-sm.jpg" style="--pos: 50% 74%" width="600" height="800" loading="lazy" alt="A dark SUV parked on a rain-soaked street at blue hour, headlights and shop windows reflected in the wet road, a sticker-covered sign on the left">
-          <span class="shot-overlay"><span class="shot-title">Wet street</span></span>
-        </button>
-        <figcaption class="mono-caption"><b>▸ 13</b> PHONE · RAIN</figcaption>
-      </figure>
-    </div>
-    <div class="sheet-foot reveal">
-      <a class="text-link" href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">More frames on Instagram · @xotic_studios ↗</a>
-      <p class="sheet-note mono-caption">Cars on a Canon EOS 4000D · City on a phone · Click any frame to open it full screen</p>
-    </div>
-  </div>
-</section>
-
 <!-- PRACTICE -->
 <section class="practice">
   <div class="container practice-grid">
     <div class="practice-text reveal">
       <p class="eyebrow">On the side</p>
-      <h2>I also build the sites that <em>hold</em> work like this.</h2>
-      <p>Next to photography, I design and build fast, clean websites for photographers, founders and small businesses who don't want a template.</p>
+      <h2>I also build <em>websites.</em></h2>
+      <p class="practice-lede">For photographers, founders and small businesses who don't want a template. Small, fast and written by hand.</p>
       <div class="practice-actions">
-        <a href="about.html" class="btn">More about the practice →</a>
+        <a href="/about" class="btn">How I work →</a>
         <a class="text-link" href="https://zen.xotic.dev" target="_blank" rel="noopener">Latest: zen web solutions ↗</a>
       </div>
     </div>
@@ -315,58 +262,63 @@
         <span class="practice-num">01</span>
         <div>
           <h3>Design</h3>
-          <p>A visual identity built around your subject, not a theme or a kit.</p>
+          <p>A look made for what you do, not a theme or a kit.</p>
         </div>
       </li>
       <li class="reveal" style="--d:1">
         <span class="practice-num">02</span>
         <div>
           <h3>Build</h3>
-          <p>Fast, lightweight static sites with free hosting, free TLS and global delivery.</p>
+          <p>Light static pages that load fast, with free hosting and HTTPS.</p>
         </div>
       </li>
       <li class="reveal" style="--d:2">
         <span class="practice-num">03</span>
         <div>
           <h3>Launch</h3>
-          <p>Connected to your domain and deployed. You can maintain it yourself or hand it off.</p>
+          <p>On your own domain. After that you can look after it yourself, or leave that to me.</p>
         </div>
       </li>
     </ol>
   </div>
 </section>
 
-<!-- PROJECTS TEASER -->
+<!-- BUILDS -->
 <section class="projects-teaser">
   <div class="container">
     <div class="section-head reveal">
-      <p class="eyebrow">Beyond the Lens</p>
+      <p class="eyebrow">Away from the camera</p>
       <h2>Recent <em>builds</em></h2>
     </div>
     <div class="teaser-grid">
-      <a href="work.html#solana" class="teaser teaser-main reveal" style="--d:0">
-        <span class="teaser-no">A</span>
-        <span class="mono-caption">Solana · web3.js · PKI</span>
+      <a href="/work#solana" class="teaser reveal" style="--d:0">
+        <span class="teaser-pic"><picture><source type="image/avif" srcset="/images/work/certificate-480.avif 480w, /images/work/certificate-900.avif 900w" sizes="(max-width: 880px) 92vw, 30vw"><img src="/images/work/certificate.jpg" width="1600" height="1001" loading="lazy" decoding="async" alt="A paper certificate with a red stamp across it: revoked"></picture></span>
+        <span class="mono-caption">Solana · PKI</span>
         <h3>Credential revocation on Solana</h3>
-        <p>Certificate revocation status kept on-chain instead of on a CRL server. Anyone can check it, and no wallet is needed.</p>
-        <span class="text-link">Read the case study →</span>
+        <p>Whether a certificate has been revoked, kept on a public chain instead of one server. Anyone can check it, no wallet needed.</p>
+        <span class="text-link">How it works →</span>
       </a>
-      <a href="games.html" class="teaser reveal" style="--d:1">
-        <span class="teaser-no">B</span>
+      <a href="/games" class="teaser reveal" style="--d:1">
+        <span class="teaser-pic teaser-four">
+            <picture><source type="image/avif" srcset="/images/canal-escape/cover-480.avif"><img src="/images/canal-escape/cover.jpg" width="1600" height="900" loading="lazy" decoding="async" alt=""></picture>
+            <picture><source type="image/avif" srcset="/images/cosmic-hide-and-seek/cover-480.avif"><img src="/images/cosmic-hide-and-seek/cover.jpg" width="1600" height="900" loading="lazy" decoding="async" alt=""></picture>
+            <picture><source type="image/avif" srcset="/images/silver-lining/cover-480.avif"><img src="/images/silver-lining/cover.jpg" width="1600" height="900" loading="lazy" decoding="async" alt=""></picture>
+            <picture><source type="image/avif" srcset="/images/hayu/play-480.avif"><img src="/images/hayu/play.png" width="1600" height="900" loading="lazy" decoding="async" alt=""></picture>
+          </span>
         <span class="mono-caption">Games · Playable here</span>
         <h3>Four small games</h3>
-        <p>A whale stuck in a city canal, a bunny searching tiny planets for a lost kitty, a sky to tile with mirrors, and Hayu, my first game. All four run in your browser.</p>
+        <p>A whale stuck in a city canal, a bunny searching tiny planets for a lost kitty, a sky to tile with mirrors, and Hayu, my first one.</p>
         <span class="text-link">Pick one ▶</span>
       </a>
-      <a href="music.html" class="teaser reveal" style="--d:2">
-        <span class="teaser-no">C</span>
+      <a href="/music" class="teaser reveal" style="--d:2">
+        <span class="teaser-pic"><picture><source type="image/avif" srcset="/images/work/listening-room-480.avif 480w, /images/work/listening-room-900.avif 900w" sizes="(max-width: 880px) 92vw, 30vw"><img src="/images/work/listening-room.jpg" width="1600" height="1001" loading="lazy" decoding="async" alt="A rust-coloured music player with a click wheel beside a spiral-bound diary"></picture></span>
         <span class="mono-caption">Cloudflare · WebSockets</span>
         <h3>A listening room</h3>
         <p>Friends in different places hear the same song at the same second. They queue songs, vote on what's next and chat.</p>
         <span class="text-link">Open the room →</span>
       </a>
     </div>
-    <p class="teaser-more reveal"><a class="text-link" href="work.html">All projects →</a></p>
+    <p class="teaser-more reveal"><a class="text-link" href="/work">All projects →</a></p>
   </div>
 </section>
 
@@ -374,26 +326,11 @@
 <section class="cta-band">
   <div class="container cta-inner reveal">
     <h2>Have a project <em>in mind?</em></h2>
-    <a href="contact.html" class="btn btn-solid">Get in touch</a>
+    <a href="/contact" class="btn btn-solid">Get in touch</a>
   </div>
 </section>
 
 </main>
-
-<!-- LIGHTBOX -->
-<div class="lightbox darkroom" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
-  <button type="button" class="lb-close" aria-label="Close">Close ✕</button>
-  <button type="button" class="lb-nav lb-prev" aria-label="Previous photo">←</button>
-  <figure class="lb-figure">
-    <img class="lb-img" alt="">
-    <figcaption class="lb-caption">
-      <span class="lb-title"></span>
-      <span class="mono-caption lb-meta"></span>
-      <span class="mono-caption lb-count"></span>
-    </figcaption>
-  </figure>
-  <button type="button" class="lb-nav lb-next" aria-label="Next photo">→</button>
-</div>
 
 <footer class="site-footer">
   <div class="footer-grid">
@@ -402,14 +339,14 @@
       <li><a href="mailto:mehmet.xeyd@xotic.dev">Email</a></li>
       <li><a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a></li>
       <li><a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="imprint.html">Legal notice</a></li>
-      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="/imprint">Legal notice</a></li>
+      <li><a href="/privacy">Privacy</a></li>
     </ul>
   </div>
 </footer>
 
-<script src="js/main.js"></script>
-<script src="js/water.js"></script>
-<script src="js/home.js"></script>
+<script src="/js/main.js"></script>
+<script src="/js/water.js"></script>
+<script src="/js/viewer.js"></script>
 </body>
 </html>
