@@ -66,10 +66,14 @@ async function photoPage(request, env, url) {
   if (!page.ok) return null;
   const html = await page.text();
 
-  const photo = { title: '', alt: '', file: '' };
+  const photo = { title: '', alt: '', file: '', w: '', h: '' };
   await new HTMLRewriter()
     .on(`figure#${slug} .shot-title`, { text(t) { photo.title += t.text; } })
-    .on(`figure#${slug} a[data-full]`, { element(e) { photo.file = e.getAttribute('data-full'); } })
+    .on(`figure#${slug} a[data-full]`, { element(e) {
+      photo.file = e.getAttribute('data-full');
+      photo.w = e.getAttribute('data-w');
+      photo.h = e.getAttribute('data-h');
+    } })
     .on(`figure#${slug} img`, { element(e) { photo.alt = e.getAttribute('alt') || ''; } })
     .transform(new Response(html)).arrayBuffer();
   if (!photo.file) return null;            // no such photo: the normal 404 page
@@ -85,6 +89,9 @@ async function photoPage(request, env, url) {
     .on('meta[property="og:title"]', set(`${title} · photo by Mehmet X`))
     .on('meta[property="og:url"]', set(`${url.origin}/photos/${slug}`))
     .on('meta[property="og:image"]', set(`${url.origin}${photo.file}.jpg`))
+    .on('meta[property="og:image:width"]', set(photo.w))
+    .on('meta[property="og:image:height"]', set(photo.h))
+    .on('meta[property="og:image:alt"]', set(alt))
     .on('head', { element(e) {
       e.append(`<link rel="preload" as="image" type="image/avif" href="${photo.file}-1600.avif">`, { html: true });
     } })

@@ -8,6 +8,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
   Speculation-Rules: "/speculation-rules.json"
+  X-Robots-Tag: max-image-preview:large
 
 # When a visitor points at a link, Chrome and Edge already fetch that page (only its HTML, about
 # 8 KB, no pictures or scripts). Single photos are left out: they open on the page itself.
