@@ -354,57 +354,11 @@
 }
 
 /* ============================================
-   RECENT BUILDS — index cards with a picture on top
+   RECENT BUILDS (the picture cards are in style.css)
    ============================================ */
 .projects-teaser { padding-top: 2rem; }
 
-.teaser-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.4rem;
-}
-
-.teaser {
-  position: relative;
-  background: var(--paper);
-  border: 1.5px solid var(--text);
-  padding: 0 1.5rem 1.6rem;
-  display: flex;
-  flex-direction: column;
-  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease), box-shadow 0.3s var(--ease);
-  transition-delay: calc(var(--d, 0) * 90ms), calc(var(--d, 0) * 90ms), 0s;
-}
-.teaser:hover, .teaser:focus-visible { box-shadow: 5px 5px 0 var(--accent); transition-delay: 0s; }
-.js .teaser.is-visible:hover, .js .teaser.is-visible:focus-visible { transform: translate(-4px, -4px); }
-
-.teaser-pic {
-  display: block;
-  margin: 0 -1.5rem 1.4rem;
-  border-bottom: 1.5px solid var(--text);
-  background: var(--film);
-  overflow: hidden;
-}
-.teaser-pic img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 1.2s var(--ease); }
-.teaser:hover .teaser-pic > picture img { transform: scale(1.03); }
-.teaser-four { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5px; background: var(--text); }
-
-.teaser h3 { font-size: 2.1rem; text-transform: uppercase; margin: 0.6rem 0 0.7rem; }
-.teaser p { margin: 0 0 1.4rem; }
-.teaser .text-link { margin-top: auto; align-self: flex-start; }
 .teaser-more { margin: 1.8rem 0 0; text-align: right; max-width: none; }
-
-@media (max-width: 880px) {
-  .teaser-grid { grid-template-columns: 1fr; }
-}
-@media (min-width: 561px) and (max-width: 880px) {
-  /* tablets: the picture beside the words */
-  .teaser { display: grid; grid-template-columns: 42% 1fr; grid-template-rows: auto auto 1fr auto; column-gap: 1.6rem; padding: 0 1.6rem 0 0; }
-  .teaser-pic { grid-row: 1 / -1; margin: 0; border-bottom: 0; border-right: 1.5px solid var(--text); }
-  .teaser-pic > picture, .teaser-pic > picture img { display: block; height: 100%; }
-  .teaser-four img { height: 100%; aspect-ratio: auto; }
-  .teaser > .mono-caption { margin-top: 1.5rem; }
-  .teaser .text-link { margin-bottom: 1.5rem; justify-self: start; }
-}
 
 /* ============================================
    REDUCED MOTION

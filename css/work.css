@@ -4,14 +4,23 @@
 .featured { padding-top: 1rem; }
 
 .case {
+  --pad: clamp(1.4rem, 4vw, 3.2rem);
   border: 0;
   background:
     radial-gradient(ellipse 60% 80% at 100% 0%, var(--accent-soft), transparent 70%),
     var(--bg-elevated);
-  padding: clamp(1.6rem, 4vw, 3.2rem);
+  padding: var(--pad);
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 3rem 4rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 2.6rem clamp(2rem, 4.5vw, 4rem);
+  align-items: center;
+}
+.case-pic { margin: 0; border: 1px solid var(--border-strong); overflow: hidden; }
+.case-pic img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+@media (min-width: 881px) {
+  /* every second picture on the other side, always in the wider column */
+  .case:nth-child(even) { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .case:nth-child(even) .case-pic { order: -1; }
 }
 
 .case-head h2 { font-size: clamp(2.6rem, 6vw, 4.4rem); margin: 0.8rem 0 1.2rem; max-width: 12ch; }
@@ -20,13 +29,14 @@
 .case-links { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 2rem; }
 
 .case-steps {
+  grid-column: 1 / -1;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.6rem;
-  align-self: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.6rem clamp(1.4rem, 3vw, 2.6rem);
+  align-items: start;
 }
 
 .case-steps li { border-top: 1px solid var(--border-strong); padding-top: 1rem; }
@@ -73,7 +83,14 @@ code {
 .program-id .copy-label { color: var(--accent); flex-shrink: 0; }
 
 @media (max-width: 880px) {
-  .case { grid-template-columns: minmax(0, 1fr); }
+  .case { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .case-links .btn { padding-left: 1.2rem; padding-right: 1.2rem; }
+  .case .case-pic { order: -1; }
+  .case-pic, .case .case-shot { margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0; border-width: 0 0 1px; }   /* edge to edge on top */
+}
+
+@media (max-width: 640px) {
+  .case-steps { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ============================================
@@ -90,6 +107,8 @@ code {
   transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
 .game-cards a:hover, .game-cards a:focus-visible { transform: translate(-4px, -4px); box-shadow: 5px 5px 0 var(--accent); }
+.game-cards picture { display: contents; }
+.game-cards source { display: none; }                    /* or it would take a place in the grid */
 .game-cards img { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1.5px solid var(--text); margin-bottom: 0.6rem; }
 .game-cards .mono-caption, .game-cards b { padding: 0 1rem; }
 .game-cards b { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1; text-transform: uppercase; }
@@ -105,39 +124,6 @@ code {
   .game-cards b { align-self: start; padding: 0 0 0.8rem; font-size: 1.45rem; }
 }
 @media (prefers-reduced-motion: reduce) { .game-cards a { transition: none; } }
-
-/* ============================================
-   PROJECT GRID
-   ============================================ */
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: var(--border);
-  border: 1px solid var(--border);
-}
-
-.project {
-  background: var(--bg);
-  padding: 2.2rem;
-  display: flex;
-  flex-direction: column;
-  transition: background 0.3s var(--ease);
-}
-
-.project:hover { background: var(--bg-elevated); }
-.project > .mono-caption { margin: 0 0 0.8rem; }
-.project h3 { font-size: 2.2rem; margin-bottom: 0.8rem; text-transform: uppercase; }
-.project > p:not(.mono-caption) { max-width: 44ch; }
-.project .tags { margin: 0.4rem 0 1.6rem; }
-.project-links { display: flex; gap: 1.4rem; margin-top: auto; }
-
-@media (max-width: 980px) {
-  .project-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 720px) {
-  .project { padding: 1.6rem; }
-}
 
 /* ============================================
    LIVE REPO LIST
@@ -173,15 +159,15 @@ code {
 .repos-note .text-link { font-size: inherit; }
 
 /* ============================================
-   CASE 02 — HAYU (game)
+   GAMES (games.html): the picture comes first in the page, on wide screens it swaps sides
    ============================================ */
 .case + .case { margin-top: 1.6rem; }
 .case-game {
   background:
     radial-gradient(ellipse 60% 80% at 0% 100%, rgba(232, 163, 61, 0.12), transparent 70%),
     var(--bg-elevated);
-  align-items: center;
 }
+@media (min-width: 881px) { .case-game:nth-child(odd) .case-shot { order: 1; } }
 .case-shot {
   position: relative;
   display: block;
@@ -203,7 +189,7 @@ code {
   font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
   padding: 0.9rem 1.3rem;
   transition: opacity 0.3s, transform 0.4s var(--ease);
@@ -219,5 +205,6 @@ code {
   color: var(--edge);
 }
 @media (hover: none) {
-  .case-shot-play { opacity: 1; transform: translate(-50%, -50%); }
+  /* no hovering on a phone: always there, but out of the picture's way */
+  .case-shot-play, .case-shot:focus-visible .case-shot-play { opacity: 1; left: auto; top: auto; right: 0; bottom: 0; transform: none; padding: 0.7rem 1rem; }
 }
