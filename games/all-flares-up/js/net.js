@@ -1,0 +1,24 @@
+// Multiplayer transport. Everyone keeps one small "presence" object current; that object is the whole
+// protocol, so late joiners and dropped packets sort themselves out. Three carriers, same calls:
+//   room  – inside a Claude artifact      ws – the bundled server.mjs      local – tabs on one machine
+// A page can name its own relay address: <meta name="relay" content="/api/...">
+let be = null;
+export async function backend() { return be ||= (async () => {
+  if (window.claude?.use) { const r = await Promise.race([window.claude.use('room'), new Promise(ok => setTimeout(() => ok(null), 70000))]).catch(() => null); return r ? { kind: 'room', join: n => r.join(n) } : null; }
+  try { return await wsBackend(); } catch { return typeof BroadcastChannel === 'function' ? { kind: 'local', join: localJoin } : null; }
+})(); }
+export const retry = () => { be = null; };
+
+class Base { constructor(name, id) { this.name = name; this.id = id; this.mine = {}; this.map = new Map(); this.subs = new Set(); } presence(p) { for (const k in p) if (p[k] === null) delete this.mine[k]; else this.mine[k] = p[k]; this.dirty = true; if (!this.tm) this.tm = setTimeout(() => { this.tm = 0; if (this.dirty) { this.dirty = false; this.send(); } }, 33); return Promise.resolve(); } peers() { return [{ peer: this.id, sameTab: true, presence: this.mine }, ...[...this.map].map(([peer, presence]) => ({ peer, sameTab: false, presence }))]; } onPeers(f) { this.subs.add(f); queueMicrotask(() => f({ peers: this.peers() })); return () => this.subs.delete(f); } fire() { if (this.q) return; this.q = 1; setTimeout(() => { this.q = 0; for (const f of this.subs) f({ peers: this.peers() }); }, 8); } }
+class LocalRoom extends Base { constructor(n) { super(n, Math.random().toString(36).slice(2, 10)); this.ch = new BroadcastChannel('afu:' + n); this.seen = new Map(); this.ch.onmessage = e => { const m = e.data; if (m.bye) this.map.delete(m.id); else { if (!this.map.has(m.id)) this.dirty = true, this.presence({}); this.map.set(m.id, m.p); this.seen.set(m.id, Date.now()); } this.fire(); }; this.iv = setInterval(() => { this.send(); for (const [k, t] of this.seen) if (Date.now() - t > 5000) { this.map.delete(k); this.seen.delete(k); this.fire(); } }, 1000); this.send(); } send() { this.ch.postMessage({ id: this.id, p: this.mine }); } async leave() { clearInterval(this.iv); this.ch.postMessage({ id: this.id, bye: 1 }); this.ch.close(); this.subs.clear(); } }
+const localJoin = async n => new LocalRoom(n);
+function wsBackend() { return new Promise((ok, no) => { if (!/^https?:$/.test(location.protocol)) return no(); const s = new WebSocket(location.origin.replace(/^http/, 'ws') + (document.querySelector('meta[name=relay]')?.content || '/relay')), rooms = new Map(); let id = null, hb = 0; const t = setTimeout(() => { s.close(); no(); }, 2500); s.onerror = () => { clearTimeout(t); no(); };
+  s.onmessage = e => { const m = JSON.parse(e.data); if (m.you) { id = m.you; clearTimeout(t); hb = setInterval(() => s.readyState === 1 && s.send('{"hb":1}'), 25000); // a quiet lobby stays connected
+    ok({ kind: 'ws', join: async n => { if (rooms.has(n)) return rooms.get(n); const r = new Base(n, id); r.send = () => s.readyState === 1 && s.send(JSON.stringify({ r: n, p: r.mine })); r.leave = async () => { rooms.delete(n); r.subs.clear(); if (s.readyState === 1) s.send(JSON.stringify({ r: n, leave: 1 })); }; rooms.set(n, r); s.send(JSON.stringify({ r: n, join: 1 })); return r; } }); return; } const r = rooms.get(m.r); if (!r) return; if (m.left) r.map.delete(m.id); else r.map.set(m.id, m.p); r.fire(); }; s.onclose = () => { clearInterval(hb); be = null; for (const r of rooms.values()) { r.map.clear(); r.fire(); r.onlost?.(); } }; }); }
+
+export const newCode = () => { const A = 'abcdefghjkmnpqrstuvwxyz'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.random() * A.length | 0]; return s; };
+const q2 = v => Math.round(v * 100) / 100, q3 = v => Math.round(v * 1000) / 1000;
+const ACTS = ['', 'bolt', 'open', 'load1', 'close', 'mag', 'semi', 'bandage', 'radio', 'wait'];
+export function packActor(a) { return [q2(a.p.x), q2(a.p.y), q2(a.p.z), q3(a.yaw + a.sway.x * a.ads), q3(a.pitch + (a.sway.y + a.rc) * a.ads), q2(a.kc), q2(a.kp), q2(a.ads), q2(a.lean), (a.sprinting ? 1 : 0) | (a.holding ? 2 : 0) | (a.alive ? 4 : 0) | (a.bleed > 0 ? 8 : 0) | (a.flareUsed ? 16 : 0), Math.round(a.hp), q2(a.v.x), q2(a.v.z), q2(a.ex), a.act ? ACTS.indexOf(a.act.type) + Math.min(.99, q2(a.act.t)) : 0, q2(a.glint), a.zoom, a.act?.n || 0]; }
+export function unpackActor(a, s) { const n = a.net ||= {}; Object.assign(n, { x: s[0], y: s[1], z: s[2], yaw: s[3], pitch: s[4], kc: s[5], kp: s[6], ads: s[7], lean: s[8], f: s[9], hp: s[10], vx: s[11], vz: s[12], ex: s[13], act: s[14], glint: s[15], zoom: s[16], n: s[17], age: 0 }); if (!a.netInit) { a.netInit = true; a.p.set(n.x, n.y, n.z); a.yaw = n.yaw; } }
+export { ACTS };
