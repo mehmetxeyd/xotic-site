@@ -58,75 +58,92 @@
 <header class="page-header">
   <div class="container">
     <p class="eyebrow reveal">Contact</p>
-    <h1 class="page-title reveal">Tell me what<br>you're building.</h1>
+    <h1 class="page-title reveal">Drop me <em>a line.</em></h1>
+    <p class="page-lede reveal">About photos, a website, a job, or just to ask something. I read everything myself and usually reply within a couple of days.</p>
   </div>
 </header>
 
 <section class="contact-section">
-  <div class="container contact-grid">
-    <div class="contact-info reveal">
-      <p>Photography inquiries, web design projects, or just a question — all welcome. I read everything personally and usually reply within a couple of days.</p>
+  <div class="container">
+    <!-- An envelope from a photo lab: the form is printed on it, the direct contact details are on the slip you tear off -->
+    <div class="envelope reveal">
+      <div class="env-flap" aria-hidden="true"></div>
 
-      <dl class="contact-list">
-        <div>
-          <dt class="mono-caption">Email</dt>
-          <dd><a href="mailto:mehmet.xeyd@xotic.dev">mehmet.xeyd@xotic.dev</a></dd>
+      <!--
+        CONTACT FORM
+        Messages go to your inbox through https://web3forms.com (250 a month are free). The access_key below
+        belongs to your account there and is safe to be public. Without a key, the button opens the visitor's
+        email app with the message filled in.
+        A link like /contact?about=photos ticks the box with that data-about.
+      -->
+      <form id="contact-form" class="env-body" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="3b93c811-b983-4c28-b84f-00456bba920b">
+        <input type="hidden" name="subject" value="New message from xotic.dev">
+        <input type="hidden" name="from_name" value="xotic.dev contact form">
+        <!-- Spam trap: hidden from people, bots fill it in -->
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="env-head" aria-hidden="true">
+          <svg viewBox="8 6 84 88"><g mask="url(#xm)"><path d="M60 10h10L24 90H14zM76 10h10L40 90H30z"/></g><path fill-rule="evenodd" d="M14 10h26l46 80H60zM50 43.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13z"/></svg>
+          <p>Photos, websites<br>and questions</p>
+          <p class="env-no">Nº <b data-env-no>001</b></p>
         </div>
-        <div>
-          <dt class="mono-caption">Based in</dt>
-          <dd>Berlin, Germany</dd>
+
+        <fieldset class="env-about">
+          <legend>What's it about?</legend>
+          <label class="tick"><input type="radio" name="project_type" value="Photography" data-about="photos"><span>Photography</span></label>
+          <label class="tick"><input type="radio" name="project_type" value="Web design" data-about="website"><span>A website</span></label>
+          <label class="tick"><input type="radio" name="project_type" value="Job / collaboration" data-about="job"><span>A job or collaboration</span></label>
+          <label class="tick"><input type="radio" name="project_type" value="Other" data-about="other"><span>Something else</span></label>
+        </fieldset>
+
+        <div class="env-row">
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" autocomplete="name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required>
+          </div>
         </div>
-        <div>
-          <dt class="mono-caption">Elsewhere</dt>
-          <dd>
-            <a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a> · <a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a>
-          </dd>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" maxlength="5000" required></textarea>
         </div>
-      </dl>
+
+        <label class="tick consent">
+          <input type="checkbox" name="consent" value="yes" required>
+          <span>I agree that my details will be used to answer my enquiry and sent through Web3Forms, as described in the <a href="/privacy">privacy policy</a>. I can withdraw this at any time.</span>
+        </label>
+        <div class="env-foot">
+          <button type="submit" class="btn btn-solid">Send message</button>
+          <p class="form-hint" hidden>Opens your email app with this message filled in. Nothing is sent until you press send there.</p>
+          <p id="form-status" class="form-status" role="status"></p>
+        </div>
+
+        <p class="env-stamp" aria-hidden="true"><b>Sent</b><span data-env-date></span></p>
+      </form>
+
+      <div class="env-slip">
+        <p class="env-slip-title">Or write to me directly</p>
+        <dl class="contact-list">
+          <div>
+            <dt>Email</dt>
+            <dd><a href="mailto:mehmet.xeyd@xotic.dev">mehmet.xeyd@xotic.dev</a></dd>
+          </div>
+          <div>
+            <dt>Based in</dt>
+            <dd>Berlin, Germany</dd>
+          </div>
+          <div>
+            <dt>Elsewhere</dt>
+            <dd><a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a> · <a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a></dd>
+          </div>
+        </dl>
+        <p class="env-no" aria-hidden="true">Nº <b data-env-no>001</b></p>
+      </div>
     </div>
-
-    <!--
-      CONTACT FORM
-      Right now (no key) the button opens the visitor's email app with the message filled in.
-      To have messages sent straight to your inbox instead: get a free key at https://web3forms.com
-      (250 messages a month) and paste it into the access_key value below. The key is safe to be public.
-    -->
-    <form id="contact-form" class="contact-form reveal" action="https://api.web3forms.com/submit" method="POST">
-      <input type="hidden" name="access_key" value="3b93c811-b983-4c28-b84f-00456bba920b">
-      <input type="hidden" name="subject" value="New message from xotic.dev">
-      <input type="hidden" name="from_name" value="xotic.dev contact form">
-      <!-- Spam trap: hidden from people, bots fill it in -->
-      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-      <div class="field">
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" autocomplete="name" maxlength="80" required>
-      </div>
-      <div class="field">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required>
-      </div>
-      <div class="field">
-        <label for="project-type">What's it about?</label>
-        <select id="project-type" name="project_type">
-          <option value="Web design">Web design</option>
-          <option value="Photography">Photography</option>
-          <option value="Job / collaboration">Job or collaboration</option>
-          <option value="Other">Something else</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="message">Message</label>
-        <textarea id="message" name="message" rows="5" maxlength="5000" required></textarea>
-      </div>
-      <label class="consent">
-        <input type="checkbox" name="consent" value="yes" required>
-        <span>I agree that my details will be used to answer my enquiry and sent through Web3Forms, as described in the <a href="/privacy">privacy policy</a>. I can withdraw this at any time.</span>
-      </label>
-      <button type="submit" class="btn btn-solid">Send message</button>
-      <p class="form-hint mono-caption" hidden>Opens your email app with this message filled in. Nothing is sent until you press send there.</p>
-      <p id="form-status" class="form-status mono-caption" role="status"></p>
-    </form>
   </div>
 </section>
 </main>

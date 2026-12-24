@@ -73,8 +73,18 @@ if (contactForm) {
   const label = viaEmail ? 'Write the email' : 'Send message';
   const show = (msg, type) => {
     status.textContent = msg;
-    status.className = 'form-status mono-caption is-visible is-' + type;
+    status.className = 'form-status is-' + type;
   };
+
+  // The envelope: today's date is its number, and it is closed and stamped once a message was sent
+  const envelope = contactForm.closest('.envelope');
+  const today = new Date();
+  envelope.querySelectorAll('[data-env-no]').forEach(el => { el.textContent = [today.getFullYear() % 100, today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, '0')).join(''); });
+  envelope.querySelector('[data-env-date]').textContent = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  contactForm.addEventListener('input', () => envelope.classList.remove('is-sent'));
+  // /contact?about=photos ticks that box
+  const about = [...contactForm.querySelectorAll('[data-about]')].find(el => el.dataset.about === new URLSearchParams(location.search).get('about'));
+  if (about) about.checked = true;
 
   if (viaEmail) {
     // Nothing goes through Web3Forms, so its consent box doesn't apply
@@ -117,6 +127,7 @@ if (contactForm) {
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.message || 'Send failed');
       contactForm.reset();
+      envelope.classList.add('is-sent');
       show('Thanks, your message was sent. I’ll reply soon.', 'success');
     } catch (err) {
       show('Something went wrong. Please email ' + EMAIL + ' instead.', 'error');
