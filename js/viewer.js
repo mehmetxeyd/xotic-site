@@ -105,12 +105,17 @@
     frames.forEach((g, k) => { if (Math.abs(k - i) > 2) unload(g); });
   }
 
+  // the arrows count from the photo we are heading for; once the row rests, that is the one on screen
+  let rest = 0;
+  const settle = ms => { clearTimeout(rest); rest = setTimeout(() => { aim = cur; }, ms); };
+
   const at = i => track.children[i].offsetLeft - track.offsetLeft;
   function go(i) {
     aim = (i + frames.length) % frames.length;
     const far = Math.abs(aim - cur) > 1;
     load(frames[aim]);
     track.scrollTo({ left: at(aim), behavior: reduce || far ? 'instant' : 'smooth' });
+    settle(600);
   }
 
   let queued = false;
@@ -120,9 +125,8 @@
     requestAnimationFrame(() => {
       queued = false;
       if (!box.open) return;
-      const i = Math.max(0, Math.min(frames.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
-      current(i);
-      if (Math.abs(track.scrollLeft - at(i)) < 2) aim = i;
+      current(Math.max(0, Math.min(frames.length - 1, Math.round(track.scrollLeft / track.clientWidth))));
+      settle(150);
     });
   }, { passive: true });
   window.addEventListener('resize', () => { if (box.open) track.scrollTo({ left: at(cur), behavior: 'instant' }); });

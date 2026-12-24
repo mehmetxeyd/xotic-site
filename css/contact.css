@@ -82,6 +82,7 @@
   color: var(--print);
 }
 .env-no { white-space: nowrap; }
+.env-head p { white-space: nowrap; }                       /* Safari would break it once more */
 .env-head .env-no { margin-left: auto; }
 .env-no b { font-family: var(--font-display); font-stretch: 100%; font-weight: 800; font-size: 2.3rem; line-height: 1; letter-spacing: 0.03em; vertical-align: -0.28rem; margin-left: 0.25rem; }
 
