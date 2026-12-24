@@ -3,50 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>About — XOTIC</title>
-<meta name="description" content="About Mehmet X: car photography from Berlin, a day job in cybersecurity, and a few side projects.">
+<title>About Mehmet X — XOTIC</title>
+<meta name="description" content="Mehmet X takes car photos in Berlin, works in cybersecurity by day and builds websites and games. What you can ask for, and how this site is made.">
 <link rel="canonical" href="https://xotic.dev/about">
 <meta name="theme-color" content="#E9E3D5">
-<script src="js/theme.js"></script>
+<script src="/js/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XOTIC">
-<meta property="og:title" content="About — XOTIC">
-<meta property="og:description" content="About Mehmet X: car photography from Berlin, a day job in cybersecurity, and a few side projects.">
+<meta property="og:title" content="About Mehmet X">
+<meta property="og:description" content="Car photos from Berlin, a day job in cybersecurity, and websites and games on the side.">
 <meta property="og:url" content="https://xotic.dev/about">
 <meta property="og:image" content="https://xotic.dev/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The XOTIC logo over a race car in grey camouflage with green details.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/about.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/big-shoulders-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/about.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://xotic.dev/about","mainEntity":{"@type":"Person","@id":"https://xotic.dev/#mehmet","name":"Mehmet X","url":"https://xotic.dev/about","homeLocation":{"@type":"City","name":"Berlin"},"knowsAbout":["Car photography","Web design","Game development","Cybersecurity"],"sameAs":["https://www.instagram.com/xotic_studios/","https://github.com/mehmetxeyd","https://mehmetxeyd.itch.io/"]}}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"></div>
 
-<nav class="site-nav">
-  <a href="index.html" class="logo" aria-label="XOTIC home">
+<nav class="site-nav" aria-label="Main">
+  <a href="/" class="logo">
     <svg class="mark" viewBox="8 6 84 88" aria-hidden="true">
     <defs><mask id="xm"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><polygon points="14,10 40,10 86,90 60,90" fill="#000" stroke="#000" stroke-width="9"/></mask></defs>
     <g mask="url(#xm)"><polygon class="mk-b mk-b1" points="60,10 70,10 24,90 14,90"/><polygon class="mk-b mk-b2" points="76,10 86,10 40,90 30,90"/></g>
     <polygon class="mk-a" points="14,10 40,10 86,90 60,90"/>
     <circle class="mk-dot" cx="50" cy="50" r="6.5"/>
-    </svg><span>OTIC</span>
+    </svg><span aria-hidden="true">OTIC</span><span class="sr-only">XOTIC home</span>
   </a>
-  <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
-  <ul class="nav-links">
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+  <ul class="nav-links" id="menu">
     <li class="nav-theme"><button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4a8.6 8.6 0 1 0 11.3 11.3z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></svg><span class="theme-label">Dark mode</span><span class="theme-switch" aria-hidden="true"></span></button></li>
-    <li><a href="index.html">Home</a></li>
-    <li><a href="work.html">Work</a></li>
-    <li><a href="games.html">Games</a></li>
-    <li><a href="music.html">Music</a></li>
-    <li><a href="cv.html">CV</a></li>
-    <li><a href="about.html">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
+    <li><a href="/">Home</a></li>
+    <li><a href="/photos">Photos</a></li>
+    <li><a href="/work">Work</a></li>
+    <li><a href="/games">Games</a></li>
+    <li><a href="/music">Music</a></li>
+    <li><a href="/cv">CV</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
   </ul>
 </nav>
 
@@ -55,21 +62,21 @@
 <header class="page-header">
   <div class="container">
     <p class="eyebrow reveal">About</p>
-    <h1 class="page-title reveal">Two crafts,<br>one way of seeing.</h1>
+    <h1 class="page-title reveal">I take photos<br>and <em>build things.</em></h1>
   </div>
 </header>
 
 <section class="bio">
   <div class="container bio-grid">
     <figure class="bio-portrait reveal">
-      <img class="portrait-photo" src="images/photo1-sm.jpg" width="600" height="900" loading="lazy" alt="A white race car in red and blue sponsor livery on a transport trailer at a Berlin street event">
-      <figcaption class="mono-caption">Frame 001 · Endurance livery · Berlin</figcaption>
+      <a href="/photos/endurance-livery"><picture><source type="image/avif" srcset="/images/photo1-480.avif 480w, /images/photo1-900.avif 900w" sizes="(max-width: 880px) 92vw, 38vw"><img class="portrait-photo" src="/images/photo1-sm.jpg" width="600" height="900" decoding="async" alt="A white race car in red and blue sponsor livery on a transport trailer at a Berlin street event"></picture></a>
+      <figcaption class="mono-caption">Frame 01 · Endurance livery · Berlin</figcaption>
     </figure>
     <div class="bio-text reveal">
-      <p>I'm Mehmet X, and XOTIC is the name I put on my photos. Photography is my passion project. I started with a camera at car meets and classic car days around Berlin, learning to find the frame inside a busy scene: what to include, what to cut, where the eye should land first.</p>
-      <p>By day I work in cybersecurity, as a junior PKI consultant. It's a different kind of detail work: certificates, keys, and making sure the right things are trusted. That curiosity led to side projects like an <a class="inline-link" href="work.html#solana">on-chain credential revocation prototype on Solana</a>.</p>
-      <p>Building websites turned out to be the same exercise as photography, with type and grids instead of light and glass. Every layout is a composition, and every page has a frame. I build them for myself and, now and then, for others. Lately that habit has also turned into <a class="inline-link" href="music.html">a room where friends listen to music together</a> and <a class="inline-link" href="games.html">a few small games</a>.</p>
-      <p>The full list is on my <a class="inline-link" href="cv.html">CV</a>, and more photos are on <a class="inline-link" href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a>.</p>
+      <p>I'm Mehmet X, and XOTIC is the name I put on my photos. I started at car meets and classic car days around Berlin. They're crowded and busy, so a lot of it is deciding what to leave out. Lately I also photograph the city after dark, on my phone. It's all on the <a class="inline-link" href="/photos">photos page</a>, and there's more on <a class="inline-link" href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a>.</p>
+      <p>By day I work in cybersecurity, as a junior PKI consultant. That means certificates, keys, and making sure the right things are trusted. Some of it follows me home, like a <a class="inline-link" href="/work#solana">prototype that keeps certificate revocations on Solana</a>.</p>
+      <p>I also build websites, mostly for myself and now and then for other people. This one is where I try things out: <a class="inline-link" href="/music">a room where friends listen to music together</a>, <a class="inline-link" href="/games">a few small games</a>, and whatever comes next.</p>
+      <p>If you'd rather have it as a list, there's a <a class="inline-link" href="/cv">CV</a>.</p>
     </div>
   </div>
 </section>
@@ -77,21 +84,23 @@
 <section class="approach">
   <div class="container">
     <div class="section-head reveal">
-      <p class="eyebrow">How I Work</p>
-      <h2>The Practice</h2>
+      <p class="eyebrow">For other people</p>
+      <h2><span>What you can</span> <em>ask me for</em></h2>
     </div>
     <div class="approach-grid">
       <div class="approach-item reveal">
         <h3>Photography</h3>
-        <p>Available for shoots: cars, events and personal projects. Natural light preferred, but not required.</p>
+        <p>I'm available for shoots: cars, events and personal projects. I like natural light best, but it isn't a must.</p>
+        <a class="text-link" href="/contact?about=photos">Ask about photos →</a>
       </div>
       <div class="approach-item reveal">
-        <h3>Web Design</h3>
-        <p>Custom static sites: fast, secure by default, hosted free on modern infrastructure. No bloated CMS unless you actually need one.</p>
+        <h3>Websites</h3>
+        <p>Small, fast websites written by hand. Hosting is free on Cloudflare, and you only get a CMS if you need one.</p>
+        <a class="text-link" href="/contact?about=website">Ask about a website →</a>
       </div>
       <div class="approach-item reveal">
-        <h3>Process</h3>
-        <p>Short discovery call, a draft direction within days, then iteration until it's right. No long agency timelines.</p>
+        <h3>How it goes</h3>
+        <p>We talk once about what you need, you get a first draft within days, and we change it until it fits.</p>
       </div>
     </div>
   </div>
@@ -102,41 +111,47 @@
     <div>
       <div class="section-head reveal">
         <p class="eyebrow">Colophon</p>
-        <h2>How this site <em>is made</em></h2>
+        <h2><span>How this site</span> <em>is made</em></h2>
       </div>
       <dl class="colophon-list reveal">
         <div><dt class="mono-caption">Type</dt><dd>Big Shoulders Display for headlines, Newsreader for reading, Archivo for the small labels. All three are served from this domain.</dd></div>
         <div><dt class="mono-caption">Code</dt><dd>Hand-written HTML, CSS and JavaScript. No framework and no build step, so every page is the file you'd see in the repo.</dd></div>
-        <div><dt class="mono-caption">Hosting</dt><dd>Cloudflare Workers. The pages come straight from the edge, and one Durable Object runs the listening room.</dd></div>
-        <div><dt class="mono-caption">Privacy</dt><dd>No cookies, no analytics, no trackers. Other services only load when you ask for them, like YouTube once you join the room. <a class="inline-link" href="privacy.html">Details</a></dd></div>
-        <div><dt class="mono-caption">Photos</dt><dd>Canon EOS 4000D with the EF-S 18–55mm kit lens, the same lens drawn in the footer.</dd></div>
+        <div><dt class="mono-caption">Hosting</dt><dd>Cloudflare Workers. The pages come from the data centre closest to you, and a small Worker runs the listening room.</dd></div>
+        <div><dt class="mono-caption">Privacy</dt><dd>No cookies, no analytics, no trackers. Other services only load when you ask for them, like YouTube once you join the room. <a class="inline-link" href="/privacy">Details</a></dd></div>
+        <div><dt class="mono-caption">Photos</dt><dd>The cars with a Canon EOS 4000D and its 18–&#8288;55mm kit lens, which is also the lens in the footer. The city on my phone.</dd></div>
         <div><dt class="mono-caption">Source</dt><dd><a class="inline-link" href="https://github.com/mehmetxeyd/xotic-site" target="_blank" rel="noopener">Open on GitHub</a>. Every push deploys.</dd></div>
       </dl>
     </div>
     <div class="site-log reveal">
       <p class="eyebrow">Site log</p>
       <ol>
+        <li><time class="mono-caption" datetime="2026-12-24">24 Dec 2026</time><p>A Photos page with two rolls of film and a link for every photo. Work has pictures now, and the contact form is an envelope.</p></li>
         <li><time class="mono-caption" datetime="2026-12-19">19 Dec 2026</time><p>A fourth game: Canal Escape, where you steer a whale out of a city canal. Plays on phones and laptops.</p></li>
         <li><time class="mono-caption" datetime="2026-12-19">19 Dec 2026</time><p>Seven city frames in the proof sheet on the home page, shot at night and in the blue hour.</p></li>
         <li><time class="mono-caption" datetime="2026-12-17">17 Dec 2026</time><p>Email moves to its own address on this domain.</p></li>
         <li><time class="mono-caption" datetime="2026-12-12">12 Dec 2026</time><p>Hayu gets a main menu and an Endless mode. On the phone controls, B now pauses.</p></li>
         <li><time class="mono-caption" datetime="2026-12-12">12 Dec 2026</time><p>A Games page, with Cosmic Hide &amp; Seek and Silver lining next to Hayu. Work, CV and this page brought up to date.</p></li>
-        <li><time class="mono-caption" datetime="2026-12-08">8 Dec 2026</time><p>A camera lens in the footer water that follows your cursor or finger.</p></li>
-        <li><time class="mono-caption" datetime="2026-12-07">7 Dec 2026</time><p>Chat in the listening room. Water in the footer, and an iPod on the home page that takes you to the room.</p></li>
-        <li><time class="mono-caption" datetime="2026-12-06">6 Dec 2026</time><p>The listening room opens, with playlists and a diary layout. Dark mode for the whole site.</p></li>
-        <li><time class="mono-caption" datetime="2026-11-27">27 Nov 2026</time><p>Hayu gets touch controls, so it plays on phones too.</p></li>
-        <li><time class="mono-caption" datetime="2026-11-21">21 Nov 2026</time><p>Hayu becomes playable here.</p></li>
-        <li><time class="mono-caption" datetime="2026-11-20">20 Nov 2026</time><p>XOTIC as it looks now: the contact-sheet design, the X logo, Work and CV pages.</p></li>
-        <li><time class="mono-caption" datetime="2026-06">Jun 2026</time><p>The first version goes up.</p></li>
       </ol>
+      <details>
+        <summary>Earlier</summary>
+        <ol>
+          <li><time class="mono-caption" datetime="2026-12-08">8 Dec 2026</time><p>A camera lens in the footer water that follows your cursor or finger.</p></li>
+          <li><time class="mono-caption" datetime="2026-12-07">7 Dec 2026</time><p>Chat in the listening room. Water in the footer, and an iPod on the home page that takes you to the room.</p></li>
+          <li><time class="mono-caption" datetime="2026-12-06">6 Dec 2026</time><p>The listening room opens, with playlists and a diary layout. Dark mode for the whole site.</p></li>
+          <li><time class="mono-caption" datetime="2026-11-27">27 Nov 2026</time><p>Hayu gets touch controls, so it plays on phones too.</p></li>
+          <li><time class="mono-caption" datetime="2026-11-21">21 Nov 2026</time><p>Hayu becomes playable here.</p></li>
+          <li><time class="mono-caption" datetime="2026-11-20">20 Nov 2026</time><p>XOTIC as it looks now: the contact-sheet design, the X logo, Work and CV pages.</p></li>
+          <li><time class="mono-caption" datetime="2026-06">Jun 2026</time><p>The first version goes up.</p></li>
+        </ol>
+      </details>
     </div>
   </div>
 </section>
 
 <section class="cta-band reveal">
   <div class="container cta-inner">
-    <h2>Want to work<br>together?</h2>
-    <a href="contact.html" class="btn btn-solid">Get in touch</a>
+    <h2>Say <em>hello.</em></h2>
+    <a href="/contact" class="btn btn-solid">Get in touch</a>
   </div>
 </section>
 </main>
@@ -148,13 +163,13 @@
       <li><a href="mailto:mehmet.xeyd@xotic.dev">Email</a></li>
       <li><a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a></li>
       <li><a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="imprint.html">Legal notice</a></li>
-      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="/imprint">Legal notice</a></li>
+      <li><a href="/privacy">Privacy</a></li>
     </ul>
   </div>
 </footer>
 
-<script src="js/main.js"></script>
-<script src="js/water.js"></script>
+<script src="/js/main.js" defer></script>
+<script src="/js/water.js" defer></script>
 </body>
 </html>

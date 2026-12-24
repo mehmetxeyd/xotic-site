@@ -7,45 +7,51 @@
 <meta name="description" content="How this website handles your data: no cookies, no tracking.">
 <link rel="canonical" href="https://xotic.dev/privacy">
 <meta name="theme-color" content="#E9E3D5">
-<script src="js/theme.js"></script>
+<script src="/js/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XOTIC">
 <meta property="og:title" content="Privacy — XOTIC">
 <meta property="og:description" content="How this website handles your data: no cookies, no tracking.">
 <meta property="og:url" content="https://xotic.dev/privacy">
 <meta property="og:image" content="https://xotic.dev/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The XOTIC logo over a race car in grey camouflage with green details.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-<link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/big-shoulders-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"></div>
 
-<nav class="site-nav">
-  <a href="index.html" class="logo" aria-label="XOTIC home">
+<nav class="site-nav" aria-label="Main">
+  <a href="/" class="logo">
     <svg class="mark" viewBox="8 6 84 88" aria-hidden="true">
     <defs><mask id="xm"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><polygon points="14,10 40,10 86,90 60,90" fill="#000" stroke="#000" stroke-width="9"/></mask></defs>
     <g mask="url(#xm)"><polygon class="mk-b mk-b1" points="60,10 70,10 24,90 14,90"/><polygon class="mk-b mk-b2" points="76,10 86,10 40,90 30,90"/></g>
     <polygon class="mk-a" points="14,10 40,10 86,90 60,90"/>
     <circle class="mk-dot" cx="50" cy="50" r="6.5"/>
-    </svg><span>OTIC</span>
+    </svg><span aria-hidden="true">OTIC</span><span class="sr-only">XOTIC home</span>
   </a>
-  <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
-  <ul class="nav-links">
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+  <ul class="nav-links" id="menu">
     <li class="nav-theme"><button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4a8.6 8.6 0 1 0 11.3 11.3z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></svg><span class="theme-label">Dark mode</span><span class="theme-switch" aria-hidden="true"></span></button></li>
-    <li><a href="index.html">Home</a></li>
-    <li><a href="work.html">Work</a></li>
-    <li><a href="games.html">Games</a></li>
-    <li><a href="music.html">Music</a></li>
-    <li><a href="cv.html">CV</a></li>
-    <li><a href="about.html">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
+    <li><a href="/">Home</a></li>
+    <li><a href="/photos">Photos</a></li>
+    <li><a href="/work">Work</a></li>
+    <li><a href="/games">Games</a></li>
+    <li><a href="/music">Music</a></li>
+    <li><a href="/cv">CV</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
   </ul>
 </nav>
 
@@ -103,8 +109,9 @@ Wilhelminenhofstraße 75A<br>
 <h3>Playing online with a friend</h3>
 <p>Nothing connects to another server until you choose <strong>Play with a friend</strong> and then create or join a match. To pair the two players, your browser connects to the free public PeerJS server (0.peerjs.com), run by the open-source PeerJS project, which receives your IP address, browser details and the match code. To find a route between the two browsers, your browser also contacts a STUN server run by Google (stun.l.google.com), which receives your IP address, and, if no direct route works, a relay (TURN) server run by PeerJS, which passes the game data through. After that, the two browsers talk directly: your friend's browser receives your IP address, and the game sends it your position, the blocks you dig or place, and the match events. Nothing from a match is stored, by us or in your browser, and the connection ends when either of you leaves. These services may process data outside the EU; Google is certified under the EU–US Data Privacy Framework. The legal basis is your consent, given by creating or joining a match (Art. 6(1)(a) GDPR, § 25(1) TDDDG). See <a href="https://peerjs.com/" target="_blank" rel="noopener">peerjs.com</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's privacy policy</a>.</p>
 
-<h2 id="canal-escape">9. Canal Escape</h2>
+<h2 id="canal-escape">9. Canal Escape and Silver lining</h2>
 <p>Canal Escape loads entirely from this website and makes no connections to anyone else, so nothing about your play is sent to us or anyone else. The game keeps your best run, how many runs you've played and won, the whale you picked and your sound setting in your browser's local storage on your device. That is how it knows which whales you've unlocked. You can delete it at any time by clearing this site's data in your browser settings. Storing it is necessary for the game you chose to play (§ 25(2) no. 2 TDDDG).</p>
+<p>Silver lining also loads entirely from this website and connects to nobody else. The only thing it keeps is your sound setting, in your browser's local storage, on the same legal basis.</p>
 
 <h2 id="music">10. Listening party (Music page)</h2>
 <p>The Music page is a shared listening room. Nothing on it loads from third parties until you join.</p>
@@ -149,13 +156,13 @@ Wilhelminenhofstraße 75A<br>
       <li><a href="mailto:mehmet.xeyd@xotic.dev">Email</a></li>
       <li><a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a></li>
       <li><a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="imprint.html">Legal notice</a></li>
-      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="/imprint">Legal notice</a></li>
+      <li><a href="/privacy">Privacy</a></li>
     </ul>
   </div>
 </footer>
 
-<script src="js/main.js"></script>
-<script src="js/water.js"></script>
+<script src="/js/main.js" defer></script>
+<script src="/js/water.js" defer></script>
 </body>
 </html>

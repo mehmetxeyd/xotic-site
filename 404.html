@@ -20,33 +20,37 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/big-shoulders-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/notfound.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"></div>
 
-<nav class="site-nav">
-  <a href="/" class="logo" aria-label="XOTIC home">
+<nav class="site-nav" aria-label="Main">
+  <a href="/" class="logo">
     <svg class="mark" viewBox="8 6 84 88" aria-hidden="true">
     <defs><mask id="xm"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><polygon points="14,10 40,10 86,90 60,90" fill="#000" stroke="#000" stroke-width="9"/></mask></defs>
     <g mask="url(#xm)"><polygon class="mk-b mk-b1" points="60,10 70,10 24,90 14,90"/><polygon class="mk-b mk-b2" points="76,10 86,10 40,90 30,90"/></g>
     <polygon class="mk-a" points="14,10 40,10 86,90 60,90"/>
     <circle class="mk-dot" cx="50" cy="50" r="6.5"/>
-    </svg><span>OTIC</span>
+    </svg><span aria-hidden="true">OTIC</span><span class="sr-only">XOTIC home</span>
   </a>
-  <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
-  <ul class="nav-links">
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+  <ul class="nav-links" id="menu">
     <li class="nav-theme"><button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4a8.6 8.6 0 1 0 11.3 11.3z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></svg><span class="theme-label">Dark mode</span><span class="theme-switch" aria-hidden="true"></span></button></li>
-    <li><a href="/index.html">Home</a></li>
-    <li><a href="/work.html">Work</a></li>
-    <li><a href="/games.html">Games</a></li>
-    <li><a href="/music.html">Music</a></li>
-    <li><a href="/cv.html">CV</a></li>
-    <li><a href="/about.html">About</a></li>
-    <li><a href="/contact.html">Contact</a></li>
+    <li><a href="/">Home</a></li>
+    <li><a href="/photos">Photos</a></li>
+    <li><a href="/work">Work</a></li>
+    <li><a href="/games">Games</a></li>
+    <li><a href="/music">Music</a></li>
+    <li><a href="/cv">CV</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
   </ul>
 </nav>
 
@@ -55,14 +59,26 @@
   <div class="container">
     <p class="eyebrow">Error 404</p>
     <h1 class="page-title">This frame<br>is <em>overexposed.</em></h1>
-    <p class="page-lede">The page you're looking for doesn't exist or has moved.</p>
+    <p class="page-lede">There's nothing at this address. The page may have moved, or the link has a typo in it.</p>
     <div class="notfound-actions">
       <a href="/" class="btn btn-solid">Back home</a>
-      <a href="/work" class="btn">See the work</a>
+      <a href="/photos" class="btn">See the photos</a>
       <a href="/games" class="btn">Play a game</a>
     </div>
   </div>
 </header>
+
+<!-- A strip of film where the frame in the middle, number 404, got too much light -->
+<div class="burnt" aria-hidden="true">
+  <div class="burnt-film">
+    <p><span>403</span><span>XOTIC 400</span></p>
+    <p><span>404</span><span>SAFETY FILM ▸</span></p>
+    <p><span>405</span><span>XOTIC 400</span></p>
+      <span class="burnt-frame"><picture><source type="image/avif" srcset="/images/photo3-480.avif 480w, /images/photo3-900.avif 900w" sizes="(max-width: 720px) 74vw, 34vw"><img src="/images/photo3-sm.jpg" width="900" height="600" decoding="async" alt=""></picture></span>
+      <span class="burnt-frame is-gone"><picture><source type="image/avif" srcset="/images/photo6-480.avif 480w, /images/photo6-900.avif 900w" sizes="(max-width: 720px) 74vw, 34vw"><img src="/images/photo6-sm.jpg" width="900" height="600" decoding="async" alt=""></picture></span>
+      <span class="burnt-frame"><picture><source type="image/avif" srcset="/images/photo5-480.avif 480w, /images/photo5-900.avif 900w" sizes="(max-width: 720px) 74vw, 34vw"><img src="/images/photo5-sm.jpg" width="900" height="600" decoding="async" alt=""></picture></span>
+  </div>
+</div>
 </main>
 
 <footer class="site-footer">
@@ -72,13 +88,13 @@
       <li><a href="mailto:mehmet.xeyd@xotic.dev">Email</a></li>
       <li><a href="https://www.instagram.com/xotic_studios/" target="_blank" rel="noopener">Instagram</a></li>
       <li><a href="https://github.com/mehmetxeyd" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="/imprint.html">Legal notice</a></li>
-      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/imprint">Legal notice</a></li>
+      <li><a href="/privacy">Privacy</a></li>
     </ul>
   </div>
 </footer>
 
-<script src="/js/main.js"></script>
-<script src="/js/water.js"></script>
+<script src="/js/main.js" defer></script>
+<script src="/js/water.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,15 @@
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/api/*" } },
+          { "not": { "href_matches": "/photos/*" } },
+          { "not": { "selector_matches": "[target=_blank], [download]" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}

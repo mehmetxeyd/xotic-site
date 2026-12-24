@@ -275,3 +275,12 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) releaseAll(); });
   cabinet.addEventListener('contextmenu', function (e) { if (touch) e.preventDefault(); });
 })();
+
+// The frames slide sideways on small screens: let the arrow keys reach them there
+(function () {
+  var strip = document.querySelector('.hayu-strip');
+  if (!strip || !('ResizeObserver' in window)) return;
+  new ResizeObserver(function () {
+    if (strip.scrollWidth > strip.clientWidth + 1) strip.tabIndex = 0; else strip.removeAttribute('tabindex');
+  }).observe(strip);
+})();
