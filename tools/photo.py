@@ -4,7 +4,7 @@
     pip install pillow
     python3 tools/photo.py ~/Pictures/IMG_1234.jpg 14
     python3 tools/photo.py original.jpg 14 --blur 772,1652,940,1702     (hide a licence plate)
-    python3 tools/photo.py cover.png canal-escape/cover                 (any other picture)
+    python3 tools/photo.py cover.png canal-escape/art --share           (any other picture)
 
 A number makes the files for a photo, in /images:
     photo14.jpg         full size, 1600 px on the long side (browsers without AVIF)
@@ -14,6 +14,7 @@ A number makes the files for a photo, in /images:
     photo14-1600.avif   in the full-screen viewer
 
 A name makes the same set for a game cover or a project picture, without the -sm.jpg.
+--share also makes og.jpg next to it, 1200 x 630: the picture people see when a link is shared.
 
 The colours are converted to sRGB and the picture is copied into a fresh file, so the place,
 the date and the camera data of the original never reach the site.
@@ -77,6 +78,7 @@ def main():
     a.add_argument('name', help='a number for a photo, or a path inside /images')
     a.add_argument('--blur', action='append', default=[], metavar='L,T,R,B or X,Y,X,Y,...')
     a.add_argument('--avif-only', action='store_true')
+    a.add_argument('--share', action='store_true')
     o = a.parse_args()
     im = load(o.picture, [tuple(int(v) for v in b.split(',')) for b in o.blur])
     photo = o.name.isdigit()
@@ -100,6 +102,13 @@ def main():
     save(full, '-1600.avif', quality=60, speed=3)
     for ending in made:
         print(f'images/{short}{ending}: {os.path.getsize(name + ending) // 1024} KB')
+    if o.share:
+        cut = round(im.width * 630 / 1200)
+        top = max(0, (im.height - cut) // 2)
+        og = os.path.join(os.path.dirname(name), 'og.jpg')
+        im.crop((0, top, im.width, top + cut)).resize((1200, 630), Image.LANCZOS).save(
+            og, quality=84, progressive=True, optimize=True)
+        print(f'{os.path.relpath(og, os.path.join(OUT, ".."))}: {os.path.getsize(og) // 1024} KB')
     if photo:
         print(f'\nIn the page:  width="{small.width}" height="{small.height}"  and for the viewer  '
               f'data-w="{full.width}" data-h="{full.height}"')

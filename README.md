@@ -23,7 +23,7 @@ Every push to `main` deploys.
 | All Flares Up with others (server: one Durable Object) | `worker/flares.js` |
 | Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Puddle) |
 | Photos and share images | `images/` |
-| Scripts for adding photos | `tools/` (not published) |
+| Scripts for adding photos, and the Blender scenes behind the game covers (`tools/covers/`) | `tools/` (not published) |
 | Security headers and caching | `_headers` |
 | Which pages the browser may fetch early | `speculation-rules.json` |
 | Cloudflare settings | `wrangler.jsonc` |
