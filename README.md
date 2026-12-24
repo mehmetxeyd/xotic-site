@@ -58,10 +58,9 @@ Every push to `main` deploys.
   (`mehmetxeyd/all-flares-up`). Copy its `css/`, `js/`, `lib/` and `fonts/` folders
   into `games/all-flares-up/`. Keep the `index.html` that is here: it has the page
   title, the share picture, the address of the relay and the link back to Games.
-- **Einseifen, bitte!:** the source lives here, in `games/einseifen-bitte/`, with no
-  build step. The shifts and what they pay are in `JOBS` in `js/game.js`, the shop
-  in `js/ui.js`, the announcements in `sounds/` (`k_` and `t_` files), and the words
-  on the graffiti in `WORDS` in `js/print.js`. Who made the sounds is in `LICENSES.txt`.
+- **New Einseifen, bitte! build:** the game's source lives in its own repo
+  (`mehmetxeyd/einseifen-bitte`). There is no build step: replace everything in
+  `games/einseifen-bitte/` with what is there, except its `README.md`.
 - **Canal Escape leaderboard, a rude name:** see the board with
   `curl https://xotic.dev/api/canal/board` (each entry has an `id`), then reset
   that name to "Player 123456" (`"action":"rename"`) or delete the entry
