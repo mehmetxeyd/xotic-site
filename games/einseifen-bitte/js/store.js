@@ -1,5 +1,5 @@
 // Settings and career in localStorage, painted trains in IndexedDB. Everything stays in this browser.
-const KEY = 'einseifen', DEF = { quality: 'auto', all: .9, voice: 1, amb: .8, sens: 1, fov: 74, invert: false, train: true, hints: true, lang: 0, career: null, ducks: 0, best: {} };
+const KEY = 'einseifen', DEF = { quality: 'auto', all: .9, voice: 1, amb: .8, sens: 1, fov: 74, invert: false, train: true, hints: true, bend: true, lang: 0, career: null, ducks: 0, best: {} };
 let mem = null; export const S = { ...DEF }; try { mem = JSON.parse(localStorage.getItem(KEY)); } catch { } Object.assign(S, mem || {});
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
 export const fresh = () => ({ money: 0, level: 0, own: {}, washed: 0, pfand: 0, litres: 0, time: 0 }); S.career ||= fresh();

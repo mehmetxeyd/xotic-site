@@ -9,7 +9,7 @@ export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<':
 export const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
 export const Q = new URLSearchParams(location.search);
 
-function data(a, n, mips = true) { const t = new THREE.DataTexture(a, n, n, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = mips; t.anisotropy = 4; t.needsUpdate = true; return t; }
+function data(a, n, mips = true) { const t = new THREE.DataTexture(a, n, n, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = mips;  t.needsUpdate = true; return t; }
 
 // Tileable value noise. R: soft clouds, G: fine grain, B: white noise, A: smears stretched along v.
 export function noiseTex(n = 256) {

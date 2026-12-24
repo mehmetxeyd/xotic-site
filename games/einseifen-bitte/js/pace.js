@@ -3,8 +3,8 @@
 
 // Steps from best to fastest: share of full resolution, edge smoothing, shadow redraw interval, detail distance.
 export const LADDER = [
-  { s: 1, aa: 4, every: 1, lod: 1 }, { s: 1, aa: 2, every: 2, lod: .92 }, { s: .9, aa: 2, every: 2, lod: .84 }, { s: .8, aa: 2, every: 2, lod: .76 },
-  { s: .7, aa: 2, every: 3, lod: .68 }, { s: .62, aa: 2, every: 3, lod: .6 }, { s: .54, aa: 0, every: 3, lod: .52 }, { s: .46, aa: 0, every: 3, lod: .45 },
+  { s: 1, aa: 4, every: 1, lod: 1 }, { s: 1, aa: 2, every: 1, lod: .92 }, { s: .9, aa: 2, every: 1, lod: .86 }, { s: .8, aa: 2, every: 2, lod: .76 },
+  { s: .72, aa: 2, every: 2, lod: .68 }, { s: .68, aa: 0, every: 2, lod: .6 }, { s: .58, aa: 0, every: 3, lod: .52 }, { s: .48, aa: 0, every: 3, lod: .45 },
 ];
 // A fixed quality only gives up resolution.
 export const fixed = q => [1, .93, .86, .8, .74, .68, .62, .56, .5].filter(s => s >= q.min - .001).map(s => ({ s, aa: q.msaa, every: q.every, lod: 1 }));
@@ -13,7 +13,7 @@ const pct = (a, f) => { const s = [...a].sort((x, y) => x - y); return s[Math.mi
 
 export class Pace {
   constructor(levels = LADDER, level = 0, o = {}) { this.late = o.late ?? .10; this.refresh = 1000 / 60; this.beats = []; this.n = this.n0 = 1; this.set(levels, level); this.last = -1e9; this.prev = 0; this.fps = 0; this.stall = 0; }
-  set(levels, level) { this.levels = levels; this.level = Math.max(0, Math.min(levels.length - 1, level)); this.hold = levels.map(() => 0); this.until = levels.map(() => 0); this.fastUntil = 0; this.fastHold = 30000; this.slowHold = 60000; this.rest(); }
+  set(levels, level) { this.levels = levels; this.level = Math.max(0, Math.min(levels.length - 1, level)); this.hold = levels.map(() => 0); this.until = levels.map(() => 0); this.up = 0; this.fastUntil = 0; this.fastHold = 30000; this.slowHold = 60000; this.rest(); }
   get T() { return this.n * this.refresh; }
   get now() { return this.levels[this.level]; }
   rest(ms = 900) { this.wait = ms; this.d = []; this.c = []; this.g = []; this.calm = 0; this.odd = 0; }   // loading, a hidden tab, a new match: don't judge these frames
@@ -41,12 +41,13 @@ export class Pace {
       if (this.n < this.n0) { this.n++; this.fastUntil = t + this.fastHold; this.fastHold *= 3; return true; }              // the faster beat was too much
       if (this.level === last) { if (T < 26) { this.n++; this.fastUntil = t + this.slowHold; this.slowHold = Math.min(600000, this.slowHold * 3); this.until.fill(0); return true; } return false; }                                       // an even slower beat looks better than an uneven one
       const k = g !== null ? Math.max(1, Math.min(4, Math.ceil(Math.log(busy / .78) / Math.log(1.22)))) : late > .6 ? 2 : 1, to = Math.min(last, this.level + k);
-      for (let i = this.level; i < to; i++) { this.hold[i] = Math.min(300000, Math.max(20000, this.hold[i] * 2)); this.until[i] = t + this.hold[i]; } this.level = to; return true;
+      for (let i = this.level; i < to; i++) { this.hold[i] = Math.min(900000, Math.max(60000, this.hold[i] * 3)); this.until[i] = t + this.hold[i]; } this.level = to; return true;
     }
     this.odd = 0; if (late > .04) { this.calm = 0; return false; }
     if (++this.calm < 5) return false;
     if (this.n > this.n0 && busy * T < .6 * (this.n - 1) * this.refresh && (g !== null || this.calm > 14) && t > this.fastUntil) { this.n--; this.calm = 0; return true; }
-    if (this.level > 0) { const up = this.level - 1; if (t < this.until[up] || (g !== null && g * cost(this.levels[up]) / cost(this.now) > T * .8)) return false; this.level = up; this.calm = 0; return true; }
+    // More detail only when there is plenty of room for it: every change is a tiny hitch, and going back is another one.
+    if (this.level > 0) { const up = this.level - 1; if (t < this.until[up] || (g !== null ? Math.max(g * cost(this.levels[up]) / cost(this.now), c) > T * .62 : this.calm < 30 || this.up > 2)) return false; this.up++; this.level = up; this.calm = 0; return true; }
     if (this.n > 1 && this.n <= this.n0 && t > this.fastUntil && (g !== null ? Math.max(g, c) < .62 * (this.n - 1) * this.refresh : this.calm > 16)) { this.n--; this.calm = 0; return true; }
     return false;
   }
@@ -64,4 +65,4 @@ export class GpuClock {
 
 // What draws the picture, and a sensible first step for it.
 export function chip(gl) { const x = gl.getExtension('WEBGL_debug_renderer_info'); let n = ''; try { n = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''); } catch { } const m = n.match(/^ANGLE \([^,]*, ?(.*?)(?:, ?[^,]*)?\)$/); return { raw: n, name: (m ? m[1] : n).replace(/^ANGLE Metal Renderer: /, '').replace(/ (Direct3D|OpenGL|vs_|\(0x).*$/, '').replace(/\((R|TM)\)/g, '').trim(), soft: /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n) }; }
-export function guess(c) { const n = c.name; if (c.soft) return 7; if (/RTX|GTX 1[06]\d\d|RX (5[5-9]|[6-9]\d)\d\d|Arc [AB]\d|M\d+ (Pro|Max|Ultra)/i.test(n)) return 0; if (/Apple M\d/i.test(n)) return 1; if (/UHD|HD Graphics/i.test(n)) return 5; if (/Intel|Iris|Radeon.*Graphics/i.test(n)) return 3; return 2; }
+export function guess(c) { const n = c.name; if (c.soft) return 7; if (/RTX|GTX (9|1[06])\d\d|RX (5[5-9]|[6-9]\d)\d\d|Arc [AB]\d|M\d+ (Pro|Max|Ultra)/i.test(n)) return 0; if (/Apple M\d/i.test(n)) return 2; if (/Apple/i.test(n)) return 3; if (/UHD|HD Graphics/i.test(n)) return 6; if (/Intel|Iris|Radeon.*Graphics|Radeon Vega|Mali|Adreno/i.test(n)) return 5; return 4; }
