@@ -17,17 +17,39 @@ A name makes the same set for a game cover or a project picture, without the -sm
 
 The colours are converted to sRGB and the picture is copied into a fresh file, so the place,
 the date and the camera data of the original never reach the site.
---blur takes left,top,right,bottom in pixels of the original (after rotation) and can be repeated.
+--blur takes left,top,right,bottom in pixels of the original (after rotation). For a plate at an
+angle, give the x,y of every corner instead: --blur 168,812,352,836,333,918,157,884. It can be
+repeated.
 --avif-only leaves the JPEGs alone.
 """
 import argparse
 import io
 import os
 
-from PIL import Image, ImageCms, ImageFilter, ImageOps
+from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageOps, ImageStat
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'images')
 LONG = 1600
+
+
+def hide(im, points):
+    """Makes a licence plate look empty: nothing on it can be read, and it stays as bright as it was."""
+    if len(points) == 4:
+        left, top, right, bottom = points
+        points = (left, top, right, top, right, bottom, left, bottom)
+    xs, ys = points[::2], points[1::2]
+    long_side = max(max(xs) - min(xs), max(ys) - min(ys))
+    box = (max(0, min(xs) - 20), max(0, min(ys) - 20), min(im.width, max(xs) + 20), min(im.height, max(ys) + 20))
+    part = im.crop(box)
+    mask = Image.new('L', (part.width * 4, part.height * 4))      # four times the size: smooth edges
+    ImageDraw.Draw(mask).polygon([((x - box[0]) * 4, (y - box[1]) * 4) for x, y in zip(xs, ys)], fill=255)
+    mask = mask.resize(part.size, Image.LANCZOS)
+    plate = Image.composite(part, Image.new('RGB', part.size), mask)
+    k = long_side // 8 | 1      # wider than a letter, so the light around the dark letters fills them
+    plate = plate.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k))
+    flat = Image.new('RGB', part.size, tuple(round(v) for v in ImageStat.Stat(plate, mask).mean))
+    flat.paste(plate, (0, 0), mask)
+    im.paste(flat.filter(ImageFilter.GaussianBlur(long_side / 8)), box[:2], mask.filter(ImageFilter.GaussianBlur(1.2)))
 
 
 def load(path, blurs):
@@ -37,9 +59,8 @@ def load(path, blurs):
     if icc:
         im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)),
                                        ImageCms.createProfile('sRGB'), outputMode='RGB')
-    for box in blurs:
-        part = im.crop(box)
-        im.paste(part.filter(ImageFilter.GaussianBlur(max(part.size) / 6)), box)
+    for points in blurs:
+        hide(im, points)
     clean = Image.new('RGB', im.size)      # a fresh picture: no EXIF, no GPS, no thumbnail
     clean.paste(im)
     return clean
@@ -54,7 +75,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('picture')
     a.add_argument('name', help='a number for a photo, or a path inside /images')
-    a.add_argument('--blur', action='append', default=[], metavar='L,T,R,B')
+    a.add_argument('--blur', action='append', default=[], metavar='L,T,R,B or X,Y,X,Y,...')
     a.add_argument('--avif-only', action='store_true')
     o = a.parse_args()
     im = load(o.picture, [tuple(int(v) for v in b.split(',')) for b in o.blur])

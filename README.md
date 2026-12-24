@@ -31,7 +31,8 @@ Every push to `main` deploys.
 - **New photo:** three steps.
   1. `python3 tools/photo.py original.jpg 14` makes all five files in `images/`
      and removes the metadata (place, date, camera). Add
-     `--blur left,top,right,bottom` to hide a licence plate.
+     `--blur left,top,right,bottom` to hide a licence plate, or the `x,y` of
+     every corner if the plate is at an angle.
   2. In `photos.html`, copy a `<figure class="shot">` into the right roll and
      change its `id`, link, picture, `alt` and caption. The `id` is the photo's
      address: `id="sandstone"` opens at `xotic.dev/photos/sandstone`.
