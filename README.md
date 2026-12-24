@@ -15,12 +15,12 @@ Every push to `main` deploys.
 | Photo viewer | `js/viewer.js` |
 | Menu, scroll reveal, contact form | `js/main.js` |
 | Light/dark switch | `js/theme.js` |
-| Water and lens in the footer | `js/water.js` |
+| Glittering water and camera lens (footer of every page, and Puddle) | `js/water.js` |
 | Listening room (browser side) | `js/music.js` |
 | Listening room (server: one Durable Object) | `worker/index.js` |
 | Links to a single photo, `/photos/<name>` | `worker/index.js` (`photoPage`) |
 | Canal Escape leaderboard (server: one Durable Object) | `worker/canal.js` |
-| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape) |
+| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, Puddle) |
 | Photos and share images | `images/` |
 | Scripts for adding photos | `tools/` (not published) |
 | Security headers and caching | `_headers` |
@@ -45,6 +45,10 @@ Every push to `main` deploys.
   `/contact?about=photos`, `website`, `job` or `other`.
 - **CV:** Education, Achievements and Languages are written but commented out
   in `cv.html`. Fill them in and remove the comment markers.
+- **Colours of the footer water:** `LOOK` near the end of `js/water.js`, one set
+  for dark and one for light mode. Puddle works its colours out by itself, from
+  the two you pick (`look` in `games/puddle/puddle.js`); the ready-made ones are
+  in `games/puddle/index.html`.
 - **New Hayu build:** see the comment at the top of `games/hayu/index.html`.
 - **New Canal Escape build:** the game's source lives in its own repo
   (`mehmetxeyd/canal-escape`). Run `npm run build` there and copy everything in

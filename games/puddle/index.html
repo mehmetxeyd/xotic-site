@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- Puddle. Copyright (c) 2026 Mehmet X. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Puddle, glittering water to play with — XOTIC</title>
+<meta name="description" content="Put a word on the bottom of a glittering puddle, pick the colours and stir the water with your mouse or a finger. Fill the whole screen with it and leave it running.">
+<link rel="canonical" href="https://xotic.dev/games/puddle/">
+<meta name="theme-color" content="#1A1714">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XOTIC">
+<meta property="og:title" content="Puddle, glittering water to play with">
+<meta property="og:description" content="Put a word under water, pick the colours and stir. Free, in your browser, on phone or laptop.">
+<meta property="og:url" content="https://xotic.dev/games/puddle/">
+<meta property="og:image" content="https://xotic.dev/images/puddle/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The word XOTIC under dark water, with gold glitter on the waves.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puddle">
+<link rel="preload" href="/fonts/big-shoulders-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-v2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="puddle.css">
+</head>
+<body>
+<header><a class="back" href="/games">← Games</a></header>
+
+<main>
+<canvas id="water" role="img" aria-label="Glittering water"></canvas>
+
+<section id="panel" class="panel" aria-label="Panel">
+  <button type="button" id="handle" class="handle" aria-expanded="true" aria-controls="inside"><span class="handle-text">Panel</span><span class="handle-arrow" aria-hidden="true">▸</span></button>
+  <div id="inside" class="inside">
+    <h1>Puddle</h1>
+    <p class="intro">Stir the water with <span class="for-mouse">your mouse. Click for a splash.</span><span class="for-touch">a finger. Tap for a splash.</span></p>
+
+    <div class="part">
+      <div class="part-head"><label for="word">Your word</label><span id="count" class="note" aria-live="polite" aria-atomic="true"></span></div>
+      <input id="word" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="240" aria-describedby="count">
+    </div>
+
+    <div class="part" role="radiogroup" aria-labelledby="water-label">
+      <div class="part-head"><span id="water-label">Water</span><span id="water-name" class="note"></span></div>
+      <div class="slides">
+        <label class="slide"><input type="radio" name="water" value="#1A1714" data-name="Darkroom" aria-label="Darkroom"><span class="mount" style="--c:#1A1714"></span></label>
+        <label class="slide"><input type="radio" name="water" value="#5E0F0B" data-name="Safelight" aria-label="Safelight red"><span class="mount" style="--c:#5E0F0B"></span></label>
+        <label class="slide"><input type="radio" name="water" value="#7A3414" data-name="Rust" aria-label="Rust"><span class="mount" style="--c:#7A3414"></span></label>
+        <label class="slide"><input type="radio" name="water" value="#2F3B22" data-name="Moss" aria-label="Moss green"><span class="mount" style="--c:#2F3B22"></span></label>
+        <label class="slide"><input type="radio" name="water" value="#0F4650" data-name="Canal" aria-label="Canal, blue-green"><span class="mount" style="--c:#0F4650"></span></label>
+        <label class="slide"><input type="radio" name="water" value="#14213F" data-name="Blue hour" aria-label="Blue hour, dark blue"><span class="mount" style="--c:#14213F"></span></label>
+        <label class="slide"><input type="radio" name="water" value="#3A1B3B" data-name="Plum" aria-label="Plum"><span class="mount" style="--c:#3A1B3B"></span></label>
+        <label class="slide"><input type="radio" name="water" value="#E9E3D5" data-name="Paper" aria-label="Paper, off-white"><span class="mount" style="--c:#E9E3D5"></span></label>
+        <label class="slide"><input type="radio" name="water" value="#F0CB6A" data-name="Butter" aria-label="Butter yellow"><span class="mount" style="--c:#F0CB6A"></span></label>
+        <label class="slide"><input type="radio" name="water" value="#E9A9A6" data-name="Rose" aria-label="Rose"><span class="mount" style="--c:#E9A9A6"></span></label>
+        <label class="slide"><input type="radio" name="water" value="#A9CFE0" data-name="Sky" aria-label="Sky blue"><span class="mount" style="--c:#A9CFE0"></span></label>
+        <div class="slide own"><input type="radio" name="water" value="own" data-name="Your own" aria-label="Your own colour" tabindex="-1"><span class="mount"></span><input type="color" id="water-own" value="#4B6A3A" aria-label="Pick your own water colour"></div>
+      </div>
+    </div>
+
+    <div class="part" role="radiogroup" aria-labelledby="glitter-label">
+      <div class="part-head"><span id="glitter-label">Glitter</span><span id="glitter-name" class="note"></span></div>
+      <div class="slides">
+        <label class="slide"><input type="radio" name="glitter" value="#F7C77A" data-name="Gold" aria-label="Gold"><span class="mount shiny" style="--c:#F7C77A"></span></label>
+        <label class="slide"><input type="radio" name="glitter" value="#E6EDF5" data-name="Silver" aria-label="Silver"><span class="mount shiny" style="--c:#E6EDF5"></span></label>
+        <label class="slide"><input type="radio" name="glitter" value="#EE8A4E" data-name="Copper" aria-label="Copper"><span class="mount shiny" style="--c:#EE8A4E"></span></label>
+        <label class="slide"><input type="radio" name="glitter" value="#FF9FB2" data-name="Pink" aria-label="Pink"><span class="mount shiny" style="--c:#FF9FB2"></span></label>
+        <label class="slide"><input type="radio" name="glitter" value="petrol" data-name="Petrol" aria-label="Petrol, all colours"><span class="mount shiny petrol"></span></label>
+        <div class="slide own"><input type="radio" name="glitter" value="own" data-name="Your own" aria-label="Your own colour" tabindex="-1"><span class="mount shiny"></span><input type="color" id="glitter-own" value="#6FE0B8" aria-label="Pick your own glitter colour"></div>
+      </div>
+    </div>
+
+    <div class="part keys">
+      <button type="button" id="lens" class="key" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.6"/><path d="M9.2 10.4a3.4 3.4 0 0 1 2.2-1.9"/></svg><span>Camera lens</span><i class="lamp" aria-hidden="true"></i></button>
+      <button type="button" id="rain" class="key" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4c3 3.9 5 6.6 5 9.3a5 5 0 0 1-10 0c0-2.7 2-5.4 5-9.3z"/><path d="M4.5 19.6c2 1.3 13 1.3 15 0"/></svg><span>Raindrops</span><i class="lamp" aria-hidden="true"></i></button>
+      <button type="button" id="fill" class="fill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
+    </div>
+
+    <p class="shortcuts"><kbd>F</kbd> full screen <kbd>L</kbd> lens <kbd>R</kbd> rain <kbd>P</kbd> panel</p>
+    <p class="shortcuts home">For the whole screen on an iPhone, tap Share, then “Add to Home Screen”.</p>
+  </div>
+</section>
+
+<p class="sorry">This needs WebGL, which is switched off or missing in this browser. <a href="/games">Back to the games</a></p>
+<noscript><p class="sorry shown">The water needs JavaScript. <a href="/games">Back to the games</a></p><style>.panel{display:none}</style></noscript>
+</main>
+
+<script src="/js/water.js" defer></script>
+<script src="puddle.js" defer></script>
+</body>
+</html>
