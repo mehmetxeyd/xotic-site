@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- All Flares Up. Copyright (c) 2026 Mehmet X. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>All Flares Up, play it in your browser — XOTIC</title>
+<meta name="description" content="A free winter sniper game in your browser, by Mehmet X. The sun goes down over a snowy valley, you have one flare, and up to three other snipers are out there. Play against the PC or up to four people.">
+<link rel="canonical" href="https://xotic.dev/games/all-flares-up/">
+<meta name="theme-color" content="#120709">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XOTIC">
+<meta property="og:title" content="All Flares Up, play it in your browser">
+<meta property="og:description" content="Snow, twilight, one flare each. Find the other snipers before they find you. Free, alone or with up to three friends.">
+<meta property="og:url" content="https://xotic.dev/games/all-flares-up/">
+<meta property="og:image" content="https://xotic.dev/images/all-flares-up/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sniper in a shaggy white camouflage suit aims across a snowy valley under a blood-red sunset.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- Read by the game: where players meet, and the way back to the site -->
+<meta name="relay" content="/api/flares/ws">
+<meta name="back" content="/games" data-label="← All games">
+<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/game.css">
+<link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/core.js">
+<link rel="modulepreload" href="js/game.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/net.js">
+<link rel="modulepreload" href="js/terrain.js">
+<link rel="modulepreload" href="js/sky.js">
+<link rel="modulepreload" href="js/render.js">
+<link rel="modulepreload" href="js/forest.js">
+<link rel="modulepreload" href="js/fx.js">
+<link rel="modulepreload" href="js/flare.js">
+<link rel="modulepreload" href="js/mesher.js">
+<link rel="modulepreload" href="js/rifle.js">
+<link rel="modulepreload" href="js/soldier.js">
+<link rel="modulepreload" href="js/actor.js">
+<link rel="modulepreload" href="js/ballistics.js">
+<link rel="modulepreload" href="js/bullets.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/wolf.js">
+<link rel="modulepreload" href="js/animals.js">
+<link rel="modulepreload" href="js/ai.js">
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+<div id="hud" hidden></div>
+<div id="touch" hidden></div>
+<main id="menu"></main>
+<div id="caption" role="status"></div>
+<div id="load"><div class="lt">All Flares Up</div><div class="bar"><i id="bar"></i></div><p id="loadmsg">Building the valley</p><noscript><p>All Flares Up needs JavaScript. <a href="/games">Back to the games</a></p></noscript></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

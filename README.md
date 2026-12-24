@@ -20,7 +20,8 @@ Every push to `main` deploys.
 | Listening room (server: one Durable Object) | `worker/index.js` |
 | Links to a single photo, `/photos/<name>` | `worker/index.js` (`photoPage`) |
 | Canal Escape leaderboard (server: one Durable Object) | `worker/canal.js` |
-| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, Puddle) |
+| All Flares Up with others (server: one Durable Object) | `worker/flares.js` |
+| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Puddle) |
 | Photos and share images | `images/` |
 | Scripts for adding photos | `tools/` (not published) |
 | Security headers and caching | `_headers` |
@@ -53,6 +54,10 @@ Every push to `main` deploys.
 - **New Canal Escape build:** the game's source lives in its own repo
   (`mehmetxeyd/canal-escape`). Run `npm run build` there and copy everything in
   its `dist/` folder into `games/canal-escape/`.
+- **New All Flares Up build:** the game's source lives in its own repo
+  (`mehmetxeyd/all-flares-up`). Copy its `css/`, `js/`, `lib/` and `fonts/` folders
+  into `games/all-flares-up/`. Keep the `index.html` that is here: it has the page
+  title, the share picture, the address of the relay and the link back to Games.
 - **Canal Escape leaderboard, a rude name:** see the board with
   `curl https://xotic.dev/api/canal/board` (each entry has an `id`), then reset
   that name to "Player 123456" (`"action":"rename"`) or delete the entry
