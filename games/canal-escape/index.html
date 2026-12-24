@@ -58,6 +58,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .stats{margin:9px 0 0;font-size:13px;color:var(--dim)}
 .keys{margin:6px 0 0;font-size:12px;color:var(--dim);display:none}
 .kb .keys{display:block}
+.panel{margin-top:auto}
+.stw{display:flex;align-items:center;gap:12px;width:min(360px,100%);min-height:52px;margin:14px 0 0;padding:5px 14px;border:3px solid var(--navy);border-radius:16px;background:var(--sky);box-shadow:0 4px 0 var(--navy);color:var(--navy);font-size:13px;line-height:1.25;text-decoration:none}
+.stw:active{transform:translateY(2px);box-shadow:0 2px 0 var(--navy)}
+.stw .t{flex:1;min-width:0}
+.stw b{display:block;font:400 20px/1.1 var(--d)}
+.stw svg{flex:none;fill:currentColor}
 
 .icon{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:48px;height:48px;border-radius:14px;border:3px solid var(--navy);background:#fff;box-shadow:0 3px 0 var(--navy);display:grid;place-items:center;color:var(--navy);padding:0}
 .icon svg{width:24px;height:24px;fill:currentColor}
@@ -144,6 +150,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
  .card h2{font-size:40px}
  .big b{font-size:48px}
 }
+@media (max-height:760px) and (orientation:landscape){
+ .stw{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:auto;gap:9px;margin:0;padding:5px 10px}
+}
 @media (max-height:560px) and (orientation:landscape){
  #menu{flex-direction:row;align-items:flex-end}
  .head{align-self:flex-start;align-items:flex-start;margin:44px 0 0 4px}
@@ -175,6 +184,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <p id="stats" class="stats"></p>
   <p class="keys">← → dodge · Space jump · P pause</p>
  </div>
+ <a class="stw" href="https://savethewhales.org/" target="_blank" rel="noopener">
+  <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><path d="M17 25c-1-5.2-2-9.4-6-12C7.5 10.7 3.600 10.2 1 6c5-1.900 11.400-1 14.600 2.700.6.700 1.100 1.600 1.400 2.600.3-1 .8-1.900 1.400-2.600C21.600 5 28 4.100 33 6c-2.600 4.200-6.500 4.700-10 7-4 2.600-5 6.800-6 12z"/></svg>
+  <span class="t">Real whales need help too<b>Save The Whales</b></span>
+  <svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="opens in a new tab"><path d="M5 2h9v9h-2.4V6.1l-7.900 7.900L2 12.300l7.900-7.900H5z"/></svg>
+ </a>
 </div>
 
 <div id="hud" class="screen" hidden>
