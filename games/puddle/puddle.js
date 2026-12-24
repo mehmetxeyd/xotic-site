@@ -372,7 +372,10 @@
   }
   function listen() {
     canvas.addEventListener('pointermove', e => { const all = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (all.length ? all : [e]).forEach(stir); });
-    canvas.addEventListener('pointerdown', e => { fingers.delete(e.pointerId); stir(e); waves.drop(e.clientX, e.clientY, 1.35); });
+    canvas.addEventListener('pointerdown', e => {
+      field.blur();                                  // an iPhone would keep its keyboard open
+      fingers.delete(e.pointerId); stir(e); waves.drop(e.clientX, e.clientY, 1.35);
+    });
     for (const t of ['pointerleave', 'pointercancel']) canvas.addEventListener(t, e => fingers.delete(e.pointerId));
     canvas.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') fingers.delete(e.pointerId); });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
