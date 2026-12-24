@@ -1,6 +1,7 @@
 // Cloudflare Workers config for xotic.dev.
 // Static files are served straight from the assets store (free, no Worker run).
-// Only /api/* runs worker/index.js: the listening-party room on the Music page.
+// Only /api/* runs worker/index.js: the listening-party room on the Music page
+// and the Canal Escape leaderboard.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "xotic-site",
@@ -16,10 +17,17 @@
     // Only API requests reach the Worker code
     "run_worker_first": ["/api/*"]
   },
-  // The listening room: one Durable Object (SQLite-backed, available on the free plan)
+  // The listening room and the Canal Escape leaderboard: one Durable Object each
+  // (SQLite-backed, available on the free plan)
   "durable_objects": {
-    "bindings": [{ "name": "PARTY", "class_name": "PartyRoom" }]
+    "bindings": [
+      { "name": "PARTY", "class_name": "PartyRoom" },
+      { "name": "CANAL", "class_name": "CanalBoard" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PartyRoom"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["PartyRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["CanalBoard"] }
+  ],
   "observability": { "enabled": true }
 }

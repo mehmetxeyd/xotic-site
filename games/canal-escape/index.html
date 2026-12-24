@@ -53,12 +53,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--navy)}
 .btn:disabled{background:#dfe6eb;color:#8a9aa6;cursor:default}
 .btn.alt{background:#fff;font-size:21px;min-height:50px}
+.go{display:grid;grid-template-columns:3fr 2fr;gap:10px}
+.go .btn.alt{min-height:58px}
 .stats{margin:9px 0 0;font-size:13px;color:var(--dim)}
 .keys{margin:6px 0 0;font-size:12px;color:var(--dim);display:none}
 .kb .keys{display:block}
 
 .icon{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:48px;height:48px;border-radius:14px;border:3px solid var(--navy);background:#fff;box-shadow:0 3px 0 var(--navy);display:grid;place-items:center;color:var(--navy);padding:0}
 .icon svg{width:24px;height:24px;fill:currentColor}
+.icon.trophy{right:calc(max(12px,env(safe-area-inset-right)) + 58px)}
 .icon .x{display:none}
 .icon.off .x{display:block}
 .icon.off .w{display:none}
@@ -70,6 +73,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #progFill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#6cc8f0,var(--blue));transition:width .25s}
 .track::after{content:'';position:absolute;right:-3px;top:-4px;width:9px;height:22px;border-radius:3px;background:var(--navy)}
 #progText{font:400 19px/1 var(--d);min-width:48px;text-align:right}
+#progBest{display:none}
+#prog.endless .track{display:none}
+#prog.endless #progBest{display:block;flex:1;min-width:0;padding-left:8px;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pauseBtn{pointer-events:auto}
 #jumpBtn{--p:0;position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));width:96px;height:96px;border-radius:50%;border:3px solid var(--navy);padding:7px;background:conic-gradient(var(--blue) calc(var(--p)*1turn),#d6ecf8 0);box-shadow:0 5px 0 var(--navy);pointer-events:auto;touch-action:none}
 #jumpBtn .in{width:100%;height:100%;border-radius:50%;background:#e8eef2;border:3px solid var(--navy);display:grid;place-content:center;gap:4px;color:#8a9aa6;transition:background .2s}
@@ -102,7 +108,37 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .unlock{margin:12px 0 0;padding:9px 12px;border-radius:12px;background:var(--sky);font-size:14px}
 .unlock.new{background:var(--yel);font:400 19px/1.2 var(--d)}
 .col{display:grid;gap:12px;margin-top:16px}
+.lb{display:block;width:100%;margin:12px 0 0;padding:9px 12px;border-radius:12px;border:2px solid var(--navy);background:#fff3c4;font:400 18px/1.2 var(--d);color:var(--navy)}
+
+#board{z-index:5}
+.bcard{position:relative;max-height:100%;overflow:auto;touch-action:pan-y}
+.bcard h2{font-size:40px}
+.x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;padding:0;font:400 32px/1 var(--d);color:var(--navy)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px;padding:4px;border-radius:14px;background:var(--sky)}
+.tabs button{border:0;border-radius:10px;background:none;min-height:38px;font:400 18px/1 var(--d);color:var(--dim)}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 2px 0 var(--navy)}
+.blist{list-style:none;margin:0;padding:0;overflow:auto;touch-action:pan-y;max-height:min(40vh,330px);text-align:left}
+.blist li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px}
+.blist li:nth-child(odd){background:#f3f8fb}
+.blist .rk{flex:none;width:2.4em;text-align:right;font:400 17px/1 var(--d);color:var(--dim)}
+.blist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blist b{font:400 20px/1 var(--d)}
+.blist li.me,.blist li.me:nth-child(odd){background:var(--yel)}
+.blist li.gap{margin-top:8px}
+.blist li.empty{justify-content:center;color:var(--dim);background:none;padding:18px 10px}
+.bmsg{margin:10px 0 0;font-size:14px;color:#b3261e}
+.bmsg.good{color:#1d7a3a}
+.brow{display:flex;gap:8px;margin-top:12px;align-items:center;justify-content:center}
+.brow input{flex:1;min-width:0;font:600 16px/1.2 system-ui,-apple-system,sans-serif;padding:0 12px;min-height:48px;border:3px solid var(--navy);border-radius:12px;color:var(--navy);background:#fff;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+.btn.small{width:auto;min-height:48px;font-size:21px;padding:0 18px;box-shadow:0 3px 0 var(--navy)}
+.bme-name{margin:12px 0 0}
+.link{border:0;background:none;padding:8px 6px;font-size:14px;color:var(--blue);text-decoration:underline}
+.link.sure{color:#b3261e}
+.fine{margin:8px 0 0;font-size:12px;color:var(--dim)}
+.fine a{color:var(--dim)}
 @media (max-height:560px){
+ .bcard h2{font-size:30px}
+ .blist{max-height:34vh}
  .logo{font-size:52px;margin-top:10px}
  .tag{display:none}
  .card h2{font-size:40px}
@@ -122,6 +158,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 <div id="menu" class="screen">
  <a id="back" class="back" href="/games" hidden>← All games</a>
+ <button id="boardBtn" class="icon trophy" aria-label="Leaderboard" hidden><svg viewBox="0 0 24 24"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></svg></button>
  <button id="soundBtn" class="icon" aria-label="Sound on"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.5 6a8.5 8.5 0 0 1 0 12l-1.4-1.4a6.5 6.5 0 0 0 0-9.2z"/><path class="x" d="M15.5 9.9l1.4-1.4 1.6 1.6 1.6-1.6 1.4 1.4-1.6 1.6 1.6 1.6-1.4 1.4-1.6-1.6-1.6 1.6-1.4-1.4 1.6-1.6z"/></svg></button>
  <div class="head">
   <h1 class="logo"><span>Canal</span><span>Escape</span></h1>
@@ -134,14 +171,14 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
    <button id="nextW" class="arrow" aria-label="Next whale">›</button>
   </div>
   <div id="dots" class="dots" aria-hidden="true"></div>
-  <button id="playBtn" class="btn">Play</button>
+  <div class="go"><button id="playBtn" class="btn">Play</button><button id="endlessBtn" class="btn alt">Endless</button></div>
   <p id="stats" class="stats"></p>
   <p class="keys">← → dodge · Space jump · P pause</p>
  </div>
 </div>
 
 <div id="hud" class="screen" hidden>
- <div id="prog" role="progressbar" aria-label="Rubbish dodged"><div class="track"><i id="progFill"></i></div><b id="progText">0/60</b></div>
+ <div id="prog" role="progressbar" aria-label="Rubbish dodged"><div class="track"><i id="progFill"></i></div><span id="progBest"></span><b id="progText">0/60</b></div>
  <button id="pauseBtn" class="icon" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
  <button id="jumpBtn" aria-label="Jump"><span class="in"><span class="jl">JUMP</span><span class="pips"><i></i><i></i><i></i></span></span><span class="key">Space</span></button>
  <div id="hint"></div>
@@ -150,9 +187,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 <div id="over" class="screen modal" hidden><div class="card">
  <h2 id="overTitle">Bonk!</h2>
- <p class="big"><b id="overScore">0</b><span>of 60 dodged</span></p>
+ <p class="big"><b id="overScore">0</b><span id="overOf">of 60 dodged</span></p>
  <p id="overBest" class="sub"></p>
  <p id="overUnlock" class="unlock"></p>
+ <button id="overLb" class="lb" hidden></button>
  <div class="col"><button id="retryBtn" class="btn">Try again</button><button id="menuBtn" class="btn alt">Whales</button></div>
 </div></div>
 
@@ -161,12 +199,31 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <p id="winText" class="sub"></p>
  <p id="winSaved" class="sub"></p>
  <p id="winUnlock" class="unlock"></p>
+ <button id="winLb" class="lb" hidden></button>
  <div class="col"><button id="againBtn" class="btn">Play again</button><button id="menuBtn2" class="btn alt">Whales</button></div>
 </div></div>
 
 <div id="pause" class="screen modal" hidden><div class="card">
  <h2>Paused</h2>
  <div class="col"><button id="resumeBtn" class="btn">Resume</button><button id="pSoundBtn" class="btn alt">Sound: on</button><button id="quitBtn" class="btn alt">Quit</button></div>
+</div></div>
+
+<div id="board" class="screen modal" hidden><div class="card bcard" role="dialog" aria-modal="true" aria-labelledby="bTitle">
+ <button id="bClose" class="x" aria-label="Close">×</button>
+ <h2 id="bTitle">Leaderboard</h2>
+ <div class="tabs" role="tablist"><button id="tabEndless" role="tab" class="on">Endless</button><button id="tabSaved" role="tab">Whales saved</button></div>
+ <ol id="bList" class="blist"></ol>
+ <p id="bMsg" class="bmsg" role="status" hidden></p>
+ <div id="bJoin">
+  <form id="bForm" class="brow"><input id="bName" maxlength="16" placeholder="Your name (optional)" autocomplete="nickname" enterkeyhint="go" aria-label="Your name (optional)"><button id="bJoinBtn" class="btn small">Join</button></form>
+  <p class="fine">Your name and best scores show here for everyone. Skip the name and you'll be Player and a number.</p>
+ </div>
+ <div id="bMe" hidden>
+  <p class="bme-name">You're <b id="bMeName"></b></p>
+  <div class="brow"><button id="bRename" class="link" type="button">Change name</button><button id="bLeave" class="link" type="button">Leave the board</button></div>
+  <form id="bRenameForm" class="brow" hidden><input id="bNewName" maxlength="16" placeholder="New name (empty: Player)" aria-label="New name"><button id="bSave" class="btn small">Save</button></form>
+ </div>
+ <p class="fine"><a href="/privacy#canal-escape" target="_blank" rel="noopener">Privacy</a> · <a href="/imprint" target="_blank" rel="noopener">Legal notice</a></p>
 </div></div>
 
 <script src="game.js"></script>

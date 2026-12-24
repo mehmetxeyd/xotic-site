@@ -2,12 +2,14 @@
 // only /api/* reaches this code (see run_worker_first in wrangler.jsonc).
 //
 // /api/music/*  -> the listening-party room, a single Durable Object ("PartyRoom")
+// /api/canal/*  -> the Canal Escape leaderboard, a single Durable Object ("CanalBoard", worker/canal.js)
 //
 // Secrets (Cloudflare dashboard -> xotic-site -> Settings -> Variables and Secrets):
 //   PARTY_HOST_KEY   required. The host's passphrase; also seeds the room codes.
 //   YOUTUBE_API_KEY  optional. Enables search (YouTube Data API v3).
 
 import { DurableObject } from 'cloudflare:workers';
+export { CanalBoard } from './canal.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -42,6 +44,9 @@ export default {
       }
       const room = env.PARTY.get(env.PARTY.idFromName('main'));
       return room.fetch(request);
+    }
+    if (url.pathname.startsWith('/api/canal/')) {
+      return env.CANAL.get(env.CANAL.idFromName('board')).fetch(request);
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'not-found' }, 404);
     return env.ASSETS.fetch(request);
