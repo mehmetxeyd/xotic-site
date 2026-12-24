@@ -3,7 +3,7 @@
 import { THREE, U, G, patch, clamp, lerp, smooth, rng, makeNoise, V3, canvasTex, WORLD, HALF } from './core.js';
 import { T, flatten, rimeAt } from './terrain.js';
 
-export const W = { trees: [], rocks: [], cabins: [], grid: new Map(), group: null };
+export const W = { trees: [], rocks: [], cabins: [], grid: new Map(), group: null, ice: [] };
 const GC = 16, key = (x, z) => Math.floor((x + 1024) / GC) * 256 + Math.floor((z + 1024) / GC);
 
 // ---------- painted foliage atlas ----------
@@ -66,9 +66,9 @@ function bough(g, y, a, len, wid, droop, lift, segs, uv, ao, r) {
 }
 function spruce(seed, lod, wide) {
   const r = rng(seed), g = new Geo(); trunk(g, 1, .013, .002, lod ? 4 : 7, lod ? 2 : 5, [.5, .75, .25, .25]);
-  const N = lod === 0 ? 22 : lod === 1 ? 11 : 6;
-  for (let i = 0; i < N; i++) { const t = (i + .3) / N, y = .055 + .93 * Math.pow(t, .92), R = (wide * Math.pow(1 - t, .70) + .014) * r.range(.82, 1.12), nb = lod === 0 ? (t > .85 ? 4 : 6) : lod === 1 ? 5 : 4, o = r() * 6.28;
-    for (let k = 0; k < nb; k++) { const v = r() < .55 ? 0 : 1, L = R * r.range(.78, 1.15), W = L * (lod === 0 ? .86 : lod === 1 ? 1.2 : 1.6); bough(g, y + r.range(-.012, .012), o + k / nb * 6.283 + r.range(-.25, .25), L, W, 1.5 * lerp(1.5, .7, t) * L * (lod ? .8 : 1) / Math.max(L, .02) * L, lerp(-.12, .5, t), lod === 0 ? 3 : lod === 1 ? 2 : 1, [v * .5 + .004, .004, .492, .492], lerp(.55, 1, t), r); } }
+  const N = lod === 0 ? 22 : lod === 1 ? 19 : 6;
+  for (let i = 0; i < N; i++) { const t = (i + .3) / N, y = .055 + .93 * Math.pow(t, .92), R = (wide * Math.pow(1 - t, .70) + .014) * r.range(.82, 1.12), nb = lod === 0 ? (t > .85 ? 4 : 6) : lod === 1 ? (t > .7 ? 4 : 5) : 4, o = r() * 6.28;
+    for (let k = 0; k < nb; k++) { const v = r() < .55 ? 0 : 1, L = R * r.range(.78, 1.15), W = L * (lod === 0 ? .86 : lod === 1 ? .98 : 1.6); bough(g, y + r.range(-.012, .012), o + k / nb * 6.283 + r.range(-.25, .25), L, W, 1.5 * lerp(1.5, .7, t) * L * (lod ? .8 : 1) / Math.max(L, .02) * L, lerp(-.12, .5, t), lod === 0 ? 3 : lod === 1 && t < .4 ? 2 : 1, [v * .5 + .004, .004, .492, .492], lerp(.55, 1, t), r); } }
   // leader tip
   for (let k = 0; k < 3; k++) bough(g, .955, k * 2.1, .035, .04, 2, 1.6, 1, [0, 0, .5, .5], 1, r);
   return g.build();
@@ -82,8 +82,11 @@ function birch(seed, lod) {
 }
 function snag(seed, lod) { const r = rng(seed), g = new Geo(); trunk(g, .8, .014, .005, lod ? 4 : 6, 3, [.5, .75, .25, .25], .03, .02); if (!lod) for (let i = 0; i < 14; i++) { const y = r.range(.2, .76), a = r() * 6.28, L = r.range(.04, .13), c = Math.cos(a), s = Math.sin(a), w = .003; const A = g.v([0, y, 0], [c, .4, s], .52, .8, .8), B = g.v([0, y + w * 2, 0], [c, .4, s], .53, .8, .8), C = g.v([c * L, y + L * r.range(-.4, .2), s * L], [c, .4, s], .53, .82, .8), D = g.v([c * L * .9, y - .002, s * L * .9], [c, .4, s], .52, .82, .8); g.q(A, B, C, D); g.q(D, C, B, A); } return g.build(); }
 function shrub(seed) { const r = rng(seed), g = new Geo(); for (let k = 0; k < 4; k++) card(g, k * .785 + r() * .4, r.range(-.1, .1), 1.7, -.05, .85, [.504, .504, .492, .242], r.range(-.15, .15)); return g.build(); }
-function rock(seed) {
-  const g = new THREE.IcosahedronGeometry(1, 4).toNonIndexed ? new THREE.IcosahedronGeometry(1, 5) : null, n = makeNoise(seed), p = g.attributes.position, v = V3();
+function cone() { // what a far spruce looks like to a light overhead: three ragged skirts
+  const g = new Geo(); [[.07, .55, 1], [.32, .80, .68], [.58, 1, .40]].forEach(([y0, y1, R], k) => { const top = g.v([0, y1, 0], [0, 1, 0], 0, 0), row = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832 + k * .7, r = R * (i % 2 ? .62 : 1.05); row.push(g.v([Math.cos(a) * r, y0, Math.sin(a) * r], [0, 1, 0], 0, 0)); } for (let i = 0; i < 8; i++) g.i.push(top, row[i], row[(i + 1) % 8]); }); return g.build();
+}
+function rock(seed, det) {
+  const g = new THREE.IcosahedronGeometry(1, det), n = makeNoise(seed), p = g.attributes.position, v = V3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const a = n.fbm(v.x * 1.3 + 5, v.y * 1.3 + v.z * 1.7, 3) * .5 + n.fbm(v.z * 1.2 + 9, v.x * 1.4 - v.y, 3) * .5, b = Math.round((a * 5)) / 5; v.multiplyScalar(1 + .55 * lerp(a, b, .5) + .05 * n(v.x * 7, v.y * 7 + v.z * 5)); v.y *= .72; p.setXYZ(i, v.x, v.y, v.z); }
   g.deleteAttribute('uv'); const m = mergeVerts(g); m.computeVertexNormals(); return m;
 }
@@ -98,38 +101,68 @@ const VIEWS = ['main', 'scope', 'shadow'];
 class Inst {
   constructor(geo, mat, max, view, depthMat) {
     const g = this.g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
-    this.max = max; this.aP = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.aS = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.aP.setUsage(THREE.DynamicDrawUsage); this.aS.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aP', this.aP); g.setAttribute('aS', this.aS); g.instanceCount = 0;
-    const m = this.m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.matrixAutoUpdate = false; if (view === 'shadow') { m.castShadow = true; m.visible = false; m.customDepthMaterial = depthMat; } else { m.layers.set(view === 'main' ? 1 : 2); m.receiveShadow = true; } this.n = 0;
+    this.max = max; const b = this.b = new THREE.InstancedInterleavedBuffer(new Float32Array(max * 8), 8); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aP', new THREE.InterleavedBufferAttribute(b, 4, 0)); g.setAttribute('aS', new THREE.InterleavedBufferAttribute(b, 4, 4)); g.instanceCount = 0;
+    const m = this.m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false; if (view === 'shadow') { m.castShadow = true; m.visible = false; m.customDepthMaterial = depthMat; } else { m.layers.set(view === 'main' ? 1 : 2); m.receiveShadow = true; } this.n = 0;
   }
   begin() { this.n = 0; }
-  add(t) { if (this.n >= this.max) return; const i = this.n++ * 4, a = this.aP.array, b = this.aS.array; a[i] = t.x; a[i + 1] = t.y; a[i + 2] = t.z; a[i + 3] = t.rot; b[i] = t.sx; b[i + 1] = t.sy; b[i + 2] = t.tint; b[i + 3] = t.ph; }
-  end() { this.g.instanceCount = this.n; if (this.n) { this.aP.clearUpdateRanges(); this.aP.addUpdateRange(0, this.n * 4); this.aP.needsUpdate = true; this.aS.clearUpdateRanges(); this.aS.addUpdateRange(0, this.n * 4); this.aS.needsUpdate = true; } this.m.visible = this.view === 'shadow' ? false : this.n > 0; }
+  add(t, wide = 1, code = 0) { if (this.n >= this.max) return; const i = this.n++ * 8, a = this.b.array; a[i] = t.x; a[i + 1] = t.y; a[i + 2] = t.z; a[i + 3] = t.rot; a[i + 4] = t.sx * wide; a[i + 5] = t.sy; a[i + 6] = t.tint; a[i + 7] = code + t.ph * .999; }
+  end() { this.g.instanceCount = this.n; if (this.n) { this.b.clearUpdateRanges(); this.b.addUpdateRange(0, this.n * 8); this.b.needsUpdate = true; } this.m.visible = this.view === 'shadow' ? false : this.n > 0; }
 }
 
-let atlas, geos, mats, depthMat, rockMat, rockDepth, coverMat;
+let atlas, geos, mats, depthMat, rockMat, rockDepth, coverMat, cardMat, coneDepth;
 function assets() {
   if (atlas) return; atlas = paintAtlas();
   const mk = (stiff, flutter, key) => { const m = new THREE.MeshLambertMaterial({ map: atlas, alphaTest: .43, side: THREE.DoubleSide, vertexColors: true }); m.alphaToCoverage = true; m.defines = { SUNVIS: 1 };
-    return patch(m, { key, lift: .012, vpars: INST_V, fpars: 'varying float vTint;', v: [['#include <begin_vertex>', instMain(stiff, flutter)], ['#include <beginnormal_vertex>', 'vec3 objectNormal=rotI(normal);']],
+    return patch(m, { key, soft: false, lift: .012, vpars: INST_V, fpars: 'varying float vTint;', v: [['#include <begin_vertex>', instMain(stiff, flutter)], ['#include <beginnormal_vertex>', 'vec3 objectNormal=rotI(normal);']],
       f: [['#include <color_fragment>', 'float tAO=vColor.r;'], ['#include <map_fragment>', `vec4 tx=texture2D(map,vMapUv); diffuseColor*=tx; float isS=smoothstep(.30,.60,tx.b); diffuseColor.rgb*=mix(mix(vec3(.75,.85,.8),vec3(1.25,1.1,.9),vTint),vec3(1.),isS);`],
         ['#include <normal_fragment_begin>', `float faceDirection=gl_FrontFacing?1.:-1.; vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;`],
         ['#include <lights_fragment_end>', `#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=tAO; reflectedLight.directDiffuse*=mix(.55,1.,tAO);`]] }); };
   mats = { tree: mk('.055', '1.', 'tree'), birch: mk('.075', '1.2', 'birch'), shrub: mk('.10', '1.', 'shrub') };
   const dm = (stiff, flutter) => new THREE.ShaderMaterial({ uniforms: { ...U, map: { value: atlas } }, side: THREE.DoubleSide,
     vertexShader: `${'#define USE_COLOR\n'}attribute vec3 color; uniform float uTime; uniform vec4 uWind; uniform sampler2D uNoise; ${WIND_ONLY} ${INST_V} varying vec2 vU; void main(){ vU=uv; ${instMain(stiff, flutter)} gl_Position=projectionMatrix*viewMatrix*vec4(transformed,1.); }`,
-    fragmentShader: `#include <packing>\nuniform sampler2D map; varying vec2 vU; void main(){ if(texture2D(map,vU).a<.43) discard; gl_FragColor=packDepthToRGBA(gl_FragCoord.z); }` });
+    fragmentShader: `uniform sampler2D map; varying vec2 vU; void main(){ if(texture2D(map,vU).a<.43) discard; gl_FragColor=vec4(1.); }` });
   depthMat = { tree: dm('.055', '1.'), birch: dm('.075', '1.2'), shrub: dm('.10', '1.') };
   rockMat = patch(new THREE.MeshLambertMaterial({ color: 0xffffff }), { key: 'rock', vpars: INST_V + 'varying vec3 vL;', fpars: 'varying vec3 vL; varying float vTint;', v: [['#include <begin_vertex>', 'vec3 transformed=rotI(position*vec3(aS.x,aS.y,aS.x))+aP.xyz; vTint=aS.z; vL=position;'], ['#include <beginnormal_vertex>', 'vec3 objectNormal=normalize(rotI(normal/vec3(aS.x,aS.y,aS.x)));']],
     f: [['#include <normal_fragment_maps>', `vec3 wN=normalize((vec4(normal,0.)*viewMatrix).xyz); float n1=texture2D(uNoise,vW.xz*.31+vW.y*.17).x, n2=texture2D(uNoise,vec2(vW.x+vW.z,vW.y*1.7)*.9).y; float sn=smoothstep(.42,.68,wN.y+(n1-.5)*.9+(n2-.5)*.35); vec3 rk=mix(vec3(.060,.057,.060),vec3(.15,.14,.135),n2)*(.7+.6*n1); rk=mix(rk,vec3(.10,.115,.075),smoothstep(.62,.75,n1)*.5); diffuseColor.rgb=mix(rk,vec3(.84,.87,.91),sn); normal=normalize(normal+(n2-.5)*.5*(1.-sn));`]] });
-  rockDepth = new THREE.ShaderMaterial({ vertexShader: `${INST_V} void main(){ gl_Position=projectionMatrix*viewMatrix*vec4(rotI(position*vec3(aS.x,aS.y,aS.x))+aP.xyz,1.); }`, fragmentShader: '#include <packing>\nvoid main(){ gl_FragColor=packDepthToRGBA(gl_FragCoord.z); }' });
+  rockDepth = new THREE.ShaderMaterial({ vertexShader: `${INST_V} void main(){ gl_Position=projectionMatrix*viewMatrix*vec4(rotI(position*vec3(aS.x,aS.y,aS.x))+aP.xyz,1.); }`, fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }' });
+  coneDepth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: rockDepth.vertexShader, fragmentShader: rockDepth.fragmentShader });
   // LOD chains: [near, mid, far]
-  geos = { spruceA: [spruce(1, 0, .165), spruce(1, 1, .165), spruce(1, 2, .165)], spruceB: [spruce(2, 0, .215), spruce(2, 1, .215), spruce(2, 2, .215)], spruceC: [spruce(3, 0, .125), spruce(3, 1, .125), spruce(3, 2, .125)], birch: [birch(4, 0), birch(4, 1)], snag: [snag(5, 0), snag(5, 1)], shrub: [shrub(6)], rock: [rock(8)] };
+  geos = { spruceA: [spruce(1, 0, .165), spruce(1, 1, .165), spruce(1, 2, .165)], spruceB: [spruce(2, 0, .215), spruce(2, 1, .215), spruce(2, 2, .215)], spruceC: [spruce(3, 0, .125), spruce(3, 1, .125), spruce(3, 2, .125)], birch: [birch(4, 0), birch(4, 1)], snag: [snag(5, 0), snag(5, 1)], shrub: [shrub(6)], rock: [rock(8, 5), rock(8, 2), rock(8, 1)], cone: [cone()] };
   // rime feathers: clusters of curled ice leaves that stand off the ground on exposed crests
-  const f = new Geo(), r = rng(66); for (let k = 0; k < 6; k++) { const a = r.range(-.75, .75), L = r.range(.55, 1), w = L * r.range(.26, .38), ox = r.range(-.35, .1), oz = r.range(-.5, .5), ca = Math.cos(a), sa = Math.sin(a), rows = []; for (let j = 0; j <= 4; j++) { const t = j / 4, row = []; for (let i = -2; i <= 2; i++) { const s = i / 2, W_ = w * Math.pow(t + .04, .6) * (j === 4 ? .55 : 1) * (1 + .12 * Math.sin(t * 9 + k)), x = ox + ca * L * t - sa * s * W_, z = oz + sa * L * t + ca * s * W_, y = .06 + L * .55 * Math.pow(t, 1.25) - Math.abs(s) ** 1.6 * w * .55 + r.range(-.02, .02); row.push(f.v([x, y - (j === 0 ? .15 : 0), z], [-ca * .55 - sa * s * .5, .75, -sa * .55 + ca * s * .5], 0, 0, lerp(.45, 1, t))); } rows.push(row); } for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) f.q(rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]); }
-  geos.feather = [f.build()];
-  coverMat = patch(new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, vertexColors: true }), { key: 'feather', lift: .004, vpars: INST_V, v: [['#include <begin_vertex>', 'vec3 transformed=rotI(position*vec3(aS.x,aS.y,aS.x))+aP.xyz;'], ['#include <beginnormal_vertex>', 'vec3 objectNormal=rotI(normal);']], f: [['#include <color_fragment>', 'diffuseColor.rgb=vec3(.88,.90,.935); float tAO=vColor.r;'], ['#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=tAO; reflectedLight.directDiffuse*=mix(.5,1.,tAO);']] });
+  const feather = (leaves, nj, ni) => { const f = new Geo(), r = rng(66); for (let k = 0; k < leaves; k++) { const a = r.range(-.75, .75), L = r.range(.55, 1), w = L * r.range(.26, .38), ox = r.range(-.35, .1), oz = r.range(-.5, .5), ca = Math.cos(a), sa = Math.sin(a), rows = []; for (let j = 0; j <= nj; j++) { const t = j / nj, row = []; for (let i = -ni; i <= ni; i++) { const s = i / ni, W_ = w * Math.pow(t + .04, .6) * (j === nj ? .55 : 1) * (1 + .12 * Math.sin(t * 9 + k)), x = ox + ca * L * t - sa * s * W_, z = oz + sa * L * t + ca * s * W_, y = .06 + L * .55 * Math.pow(t, 1.25) - Math.abs(s) ** 1.6 * w * .55 + (r() - .5) * .04; row.push(f.v([x, y - (j === 0 ? .15 : 0), z], [-ca * .55 - sa * s * .5, .75, -sa * .55 + ca * s * .5], 0, 0, lerp(.45, 1, t))); } rows.push(row); } for (let j = 0; j < nj; j++) for (let i = 0; i < ni * 2; i++) f.q(rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]); } return f.build(); };
+  geos.feather = [feather(6, 4, 2), feather(5, 2, 1)];
+  coverMat = patch(new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, vertexColors: true }), { key: 'feather', soft: false, lift: .004, vpars: INST_V, v: [['#include <begin_vertex>', 'vec3 transformed=rotI(position*vec3(aS.x,aS.y,aS.x))+aP.xyz;'], ['#include <beginnormal_vertex>', 'vec3 objectNormal=rotI(normal);']], f: [['#include <color_fragment>', 'diffuseColor.rgb=vec3(.88,.90,.935); float tAO=vColor.r;'], ['#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=tAO; reflectedLight.directDiffuse*=mix(.5,1.,tAO);']] });
 }
 import { WIND_GLSL } from './core.js'; const WIND_ONLY = WIND_GLSL;
+
+// ---------- distant trees ----------
+// Beyond a stone's throw a tree is one flat card. Each kind is photographed once from eight sides, colour and
+// surface direction, so the cards take the light of the sun and the flare exactly as the real trees do. The whole far
+// forest is then a single object to the graphics chip.
+const CARDS = ['spruceA', 'spruceB', 'spruceC', 'birch', 'snag'], SIDES = 8, CW = 160, CH = 256, HW = .34, Y0 = -.03, YH = 1.06;
+export function bakeCards(renderer) {
+  assets(); if (cardMat) return; const W_ = SIDES * CW, H_ = CARDS.length * CH, mk = () => { const t = new THREE.WebGLRenderTarget(W_, H_, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); t.scissorTest = true; return t; }, tc = mk(), tn = mk();
+  const u = { map: { value: atlas }, dir: { value: new THREE.Vector2() }, mode: { value: 0 } }, m = new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, vertexShader: `attribute vec3 color; uniform vec2 dir; varying vec2 vU; varying vec3 vN; varying float vA; void main(){ vec3 d=vec3(dir.x,0.,dir.y), r=vec3(dir.y,0.,-dir.x); vU=uv; vA=color.r; vN=vec3(dot(normal,r),normal.y,dot(normal,d)); gl_Position=vec4(dot(position,r)/${HW},(position.y-(${Y0}))/${YH}*2.-1.,-dot(position,d)*.8,1.); }`,
+    fragmentShader: `uniform sampler2D map; uniform float mode; varying vec2 vU; varying vec3 vN; varying float vA; void main(){ vec4 t=texture2D(map,vU); if(t.a<.43) discard; gl_FragColor=mode<.5?vec4(sqrt(t.rgb),1.):vec4(normalize(vN)*.5+.5,vA); }` });
+  const sc = new THREE.Scene(), o = new THREE.Mesh(geos.spruceA[0], m), cam = new THREE.Camera(), cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), ac = renderer.autoClear; o.frustumCulled = false; sc.add(o); renderer.setClearColor(0, 0); renderer.autoClear = true; const sm = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false;
+  for (const [t, mode] of [[tc, 0], [tn, 1]]) { u.mode.value = mode; t.texture.generateMipmaps = false; CARDS.forEach((k, j) => { o.geometry = geos[k][0]; for (let i = 0; i < SIDES; i++) { const a = i / SIDES * 2 * Math.PI; u.dir.value.set(Math.cos(a), Math.sin(a)); t.viewport.set(i * CW, j * CH, CW, CH); t.scissor.copy(t.viewport); if (j === CARDS.length - 1 && i === SIDES - 1) t.texture.generateMipmaps = true; renderer.setRenderTarget(t); renderer.render(sc, cam); } }); }
+  renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); renderer.autoClear = ac; renderer.shadowMap.needsUpdate = sm; m.dispose();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, .5, 0, -1, .5, 0, 1, 1, 0, -1, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Array(18).fill(0).map((_, i) => i % 3 === 2 ? 1 : 0), 3)); g.setIndex([0, 1, 2, 0, 2, 3, 3, 2, 4, 3, 4, 5]); geos.card = [g];
+  const mat = new THREE.MeshLambertMaterial({ alphaTest: .43 }); mat.alphaToCoverage = true;
+  cardMat = patch(mat, { key: 'card', soft: false, lift: .012, uniforms: { tC: { value: tc.texture }, tN: { value: tn.texture }, uSamples: U.uSamples }, vpars: 'attribute vec4 aP; attribute vec4 aS; varying vec2 vU; varying float vTint; flat varying vec3 vD;', fpars: 'uniform sampler2D tC,tN; varying vec2 vU; varying float vTint; flat varying vec3 vD; float cov,mipA; uniform float uSamples;',
+    v: [['#include <beginnormal_vertex>', 'vec2 cd=normalize(cameraPosition.xz-aP.xz+1e-4); vD=vec3(cd.x,0.,cd.y); vec3 cr=vec3(cd.y,0.,-cd.x), objectNormal=vD;'],
+      ['#include <begin_vertex>', `float kind=floor(aS.w), ph=fract(aS.w), cs=cos(aP.w), sn=sin(aP.w), side=mod(floor(atan(sn*cd.x+cs*cd.y,cs*cd.x-sn*cd.y)*${(SIDES / 2 / Math.PI).toFixed(6)}+.5)+${SIDES}.,${SIDES}.), yy=${Y0}+${YH}*position.y;
+        vU=vec2((side+.5+position.x*.5)/${SIDES}.,(kind+position.y)/${CARDS.length}.); vTint=aS.z; vec3 transformed=aP.xyz+cr*(position.x*${HW}*aS.x)+vec3(0.,yy*aS.y,0.)+windSway(aP.xyz,max(yy,0.),(kind>2.5&&kind<3.5?.075:.055)*aS.y,ph);`],
+      // a card has no depth of its own: ask for the flare's shadow at the side of the crown that faces it
+      ['#include <shadowmap_vertex>', '#include <shadowmap_vertex>\n#if NUM_SPOT_LIGHT_COORDS > 0\n vSpotLightCoord[0]+=spotLightMatrix[0]*vec4(normalize(uFlareP-aP.xyz)*aS.x*.2,0.);\n#endif']],
+    f: [['#include <color_fragment>', 'vec4 cn=texture2D(tN,vU)/max(cov,.02); float tAO=cn.a;'],
+      ['#include <map_fragment>', `vec4 tx=texture2D(tC,vU); cov=tx.a; vec2 q=vU*vec2(${W_}.,${H_}.); float mip=mipA=max(0.,.5*log2(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q)))));
+        diffuseColor.a=cov; vec3 al=tx.rgb/max(cov,.02); al*=al; float isS=smoothstep(.30,.60,al.b); diffuseColor.rgb*=al*mix(mix(vec3(.75,.85,.8),vec3(1.25,1.1,.9),vTint),vec3(1.),isS);`],
+      // crisp outline up close; far away as solid as the crown really is, so a thin spruce stays a thin spruce
+      ['#include <alphatest_fragment>', `{ float a=cov, sh=clamp((a-.43)/max(fwidth(a),1e-4)+.5,0.,1.); diffuseColor.a=uSamples>1.?mix(sh,min(1.,a*1.12),smoothstep(.2,1.8,mipA)):step(.45,a); if(diffuseColor.a<.1) discard; }`],
+      ['#include <normal_fragment_begin>', 'float faceDirection=1.; vec3 ln=cn.xyz*2.-1.; vec3 normal=normalize((viewMatrix*vec4(vec3(vD.z,0.,-vD.x)*ln.x+vec3(0.,1.,0.)*ln.y+vD*ln.z,0.)).xyz); vec3 nonPerturbedNormal=normal;'],
+      ['#include <lights_fragment_end>', `#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=tAO; reflectedLight.directDiffuse*=mix(.55,1.,tAO);`]] });
+}
 
 // ---------- placement ----------
 const add = (o, list) => { list.push(o); const k = key(o.x, o.z); let c = W.grid.get(k); if (!c) W.grid.set(k, c = { t: [], r: [] }); (list === W.trees ? c.t : c.r).push(o); return o; };
@@ -158,31 +191,38 @@ export function place(seed, q) {
   W.shrubMul = 1;
 }
 
-let sets;
+let sets; const WIDE = { spruceA: .165, spruceB: .215, spruceC: .125 };
 export function build(scene, q) {
-  assets(); if (W.group) { scene.remove(W.group); W.group.traverse(o => o.geometry?.dispose()); } const g = W.group = new THREE.Group(); scene.add(g); sets = { main: {}, scope: {}, shadow: {} };
+  assets(); if (W.group) { scene.remove(W.group); W.group.traverse(o => o.geometry?.dispose()); } const g = W.group = new THREE.Group(); scene.add(g); W.ice = []; sets = { main: {}, scope: {}, shadow: {} };
   const cap = { spruceA: 1500, spruceB: 900, spruceC: 900, birch: 900, snag: 200, shrub: 2600, rock: 900 };
-  for (const v of VIEWS) for (const t in cap) { const gl = geos[t], fam = t === 'birch' ? 'birch' : t === 'shrub' ? 'shrub' : 'tree'; const mat = t === 'rock' ? rockMat : mats[fam], dm = t === 'rock' ? rockDepth : depthMat[fam];
-    sets[v][t] = (v === 'shadow' ? [gl[gl.length - 1]] : gl).map((geo, l) => { const s = new Inst(geo, mat, l === 0 && gl.length > 1 && v !== 'shadow' ? 420 : cap[t], v, dm); s.view = v; g.add(s.m); return s; }); }
-  sets.feather = new Inst(geos.feather[0], coverMat, 2600, 'main'); sets.feather.view = 'main'; g.add(sets.feather.m);
+  for (const v of VIEWS) for (const t in cap) { const gl = v !== 'shadow' && t in WIDE || t === 'birch' || t === 'snag' ? geos[t].slice(0, 2) : geos[t], fam = t === 'birch' ? 'birch' : t === 'shrub' ? 'shrub' : 'tree'; const mat = t === 'rock' ? rockMat : mats[fam], dm = t === 'rock' ? rockDepth : depthMat[fam];
+    sets[v][t] = (v === 'shadow' ? [gl[gl.length - 1]] : gl).map((geo, l) => { const s = new Inst(geo, mat, l === 0 && gl.length > 1 && v !== 'shadow' ? 300 : cap[t], v, dm); s.view = v; s.m.renderOrder = v === 'shadow' ? 0 : t === 'rock' ? 3 + l * .1 : t === 'shrub' ? 3.5 : 1 + l; g.add(s.m); return s; }); }
+  for (const v of ['main', 'scope']) { const s = sets[v].card = [new Inst(geos.card[0], cardMat, 4200, v)]; s[0].view = v; s[0].m.renderOrder = 4; g.add(s[0].m); }
+  { const s = sets.shadow.cone = [new Inst(geos.cone[0], coneDepth, 3200, 'shadow', coneDepth)]; s[0].view = 'shadow'; g.add(s[0].m); }
+  sets.feather = geos.feather.map((f, l) => { const s = new Inst(f, coverMat, l ? 2600 : 400, 'main'); s.view = 'main'; s.m.renderOrder = 4.5; g.add(s.m); return s; });
   for (const c of W.cabins) g.add(cabinMesh(c)); W.cx = 1e9;
 }
 const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sph = new THREE.Sphere(V3(), 1);
-export function cull(view, cam, q) { // choose instances and detail for one camera
-  fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const S = sets[view], P = cam.position, z = Math.tan(cam.fov * Math.PI / 360) / .577, L0 = 34 * q.lod, L1 = 130 * q.lod, LS = 105 * q.lod;
-  for (const t in S) for (const s of S[t]) s.begin();
-  for (const c of W.cells) { sph.center.set(c.x, c.y, c.z); sph.radius = c.r; if (!fr.intersectsSphere(sph)) continue; const cd = (Math.hypot(c.x - P.x, c.z - P.z) - c.r) * z; for (const t of c.items) { const s = S[t.type]; if (t.type === 'shrub') { if (cd < LS && Math.hypot(t.x - P.x, t.z - P.z) * z < LS) s[0].add(t); continue; } if (s.length === 1) { if (cd < 420 || t.sx > 1) s[0].add(t); continue; } const d = Math.hypot(t.x - P.x, t.z - P.z) * z; let l = d < L0 ? 0 : d < L1 || s.length < 3 ? 1 : 2; if (l === 0 && s[0].n >= s[0].max) l = 1; s[l].add(t); } }
+const seen = [];
+export function cull(view, cam, q, z) { // choose instances and detail for one camera, nearest first so the trees in front hide the work behind them
+  fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const S = sets[view], P = cam.position, L0 = 26 * q.lod, L1 = 48 * q.lod, LS = 105 * q.lod;
+  for (const t in S) for (const s of S[t]) s.begin(); seen.length = 0;
+  for (const c of W.cells) { sph.center.set(c.x, c.y, c.z); sph.radius = c.r; if (!fr.intersectsSphere(sph)) continue; c.o = Math.hypot(c.x - P.x, c.z - P.z); seen.push(c); } seen.sort((a, b) => a.o - b.o);
+  for (const c of seen) { const cd = (c.o - c.r) * z; for (const t of c.items) { const s = S[t.type], d = Math.hypot(t.x - P.x, t.z - P.z) * z;
+    if (t.type === 'shrub') { if (cd < LS && d < LS) s[0].add(t); continue; } if (t.type === 'rock') { if (cd < 420 || t.sx > 1) s[d < 13 * q.lod * t.sx ? 0 : d < 45 * q.lod * t.sx ? 1 : 2].add(t); continue; }
+    if (d > L1 * (.88 + .24 * t.ph)) { S.card[0].add(t, 1, t.kind ??= CARDS.indexOf(t.type)); continue; } s[d < L0 && s[0].n < s[0].max ? 0 : 1].add(t); } }
   for (const t in S) for (const s of S[t]) s.end();
+  if (view !== 'main') return; const [f0, f1] = sets.feather, e = cam.matrixWorld.elements, fx = -e[8], fy = -e[9], fz = -e[10], cone = Math.cos(Math.min(1.5, Math.atan(Math.hypot(1, cam.aspect) * Math.tan(cam.fov * Math.PI / 360)))) ; f0.begin(); f1.begin();
+  for (const t of W.ice || []) { const dx = t.x - P.x, dy = t.y - P.y, dz = t.z - P.z, d = Math.hypot(dx, dy, dz); if (d > 1.2 && dx * fx + dy * fy + dz * fz < (d - .4) * cone - .4) continue; (d < 4.5 * Math.min(1, q.lod) ? f0 : f1).add(t); } f0.end(); f1.end();
 }
-export function cullShadow(lightCam, center, R) {
-  const S = sets.shadow; for (const t in S) S[t][0].begin(); const sh = R < 110;
-  for (const c of W.cells) { if (Math.hypot(c.x - center.x, c.z - center.z) - c.r > R) continue; for (const t of c.items) if (t.type !== 'shrub' || sh) S[t.type][0].add(t); } for (const t in S) S[t][0].end();
+export function cullShadow(center, R, eye) { // casters around a light: real branches near the viewer, simple shapes further out
+  const S = sets.shadow; for (const t in S) S[t][0].begin(); const near = R < 110;
+  for (const c of W.cells) { if (Math.hypot(c.x - center.x, c.z - center.z) - c.r > R) continue; const close = near || Math.hypot(c.x - eye.x, c.z - eye.z) < 55; for (const t of c.items) { if (t.type === 'shrub') { if (near) S.shrub[0].add(t); } else if (!close && WIDE[t.type]) S.cone[0].add(t, WIDE[t.type]); else S[t.type][0].add(t); } } for (const t in S) S[t][0].end();
 }
 export function shadowVisible(v) { for (const t in sets.shadow) { const s = sets.shadow[t][0]; s.m.visible = v && s.n > 0; } }
-export function cover(p, q) { // rime crystals near the viewer
-  if (Math.hypot(p.x - W.cx, p.z - W.cz) < 2.5) return; W.cx = p.x; W.cz = p.z; const s = sets.feather, st = .42 / Math.sqrt(q.cover), R = 13; s.begin(); const wa = Math.atan2(U.uWind.value.y, U.uWind.value.x);
-  for (let i = Math.floor((p.x - R) / st); i < (p.x + R) / st; i++) for (let j = Math.floor((p.z - R) / st); j < (p.z + R) / st; j++) { const h = hash(i, j), h2 = hash(j + 311, i - 97), x = (i + h) * st, z = (j + h2) * st, d = Math.hypot(x - p.x, z - p.z); if (d > R) continue; const rm = rimeAt(x, z); if (rm < .32 + h * .55 || Math.abs(T.roadD(x, z)) < 4) continue; const e = smooth(R, R * .75, d), sc = (.09 + .15 * h2 * h2) * (.6 + rm * .7) * e; s.add({ x, y: T.h(x, z) + .012, z, rot: -wa + (h - .5) * 1.3 + Math.PI, sx: sc, sy: sc * (.6 + h * .5), tint: 0, ph: 0 }); }
-  s.end();
+export function cover(p, q) { // where rime crystals stand around the viewer; cull() picks the ones in view
+  if (Math.hypot(p.x - W.cx, p.z - W.cz) < 2.5) return; W.cx = p.x; W.cz = p.z; const L = W.ice = [], st = .42 / Math.sqrt(q.cover), R = 13, wa = Math.atan2(U.uWind.value.y, U.uWind.value.x);
+  for (let i = Math.floor((p.x - R) / st); i < (p.x + R) / st; i++) for (let j = Math.floor((p.z - R) / st); j < (p.z + R) / st; j++) { const h = hash(i, j), h2 = hash(j + 311, i - 97), x = (i + h) * st, z = (j + h2) * st, d = Math.hypot(x - p.x, z - p.z); if (d > R) continue; const rm = rimeAt(x, z); if (rm < .32 + h * .55 || Math.abs(T.roadD(x, z)) < 4) continue; const e = smooth(R, R * .75, d), sc = (.09 + .15 * h2 * h2) * (.6 + rm * .7) * e; L.push({ x, y: T.h(x, z) + .012, z, rot: -wa + (h - .5) * 1.3 + Math.PI, sx: sc, sy: sc * (.6 + h * .5), tint: 0, ph: 0 }); }
 }
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 

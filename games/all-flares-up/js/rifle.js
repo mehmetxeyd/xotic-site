@@ -1,7 +1,7 @@
 // Rifles: procedural models with working bolts and magazines, hand choreography, optics data.
 // Rifle space: bore axis on z (muzzle toward -z), origin at the trigger, y up. Scope axis at y = SIGHT.
 import { THREE, U, patch, clamp, lerp, smooth, V3, rng } from './core.js';
-import { AMMO } from './ballistics.js';
+import { AMMO } from './ballistics.js'; import { lighter } from './mesher.js';
 
 export const SIGHT = .055;
 export const RIFLES = {
@@ -42,6 +42,7 @@ function collapse(group, keep) { // one mesh per material instead of dozens of s
   for (const [mat, list] of by) { if (list.length < 2) continue; const pos = [], nor = [], uv = [], idx = []; for (const o of list) { const g = o.geometry, a = g.attributes, b = pos.length / 3; for (let i = 0; i < a.position.count; i++) { pos.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); nor.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); uv.push(a.uv ? a.uv.getX(i) : 0, a.uv ? a.uv.getY(i) : 0); } if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(b + g.index.getX(i)); else for (let i = 0; i < a.position.count; i++) idx.push(b + i); group.remove(o); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; group.add(m); }
 }
+export const farMat = () => mats.far ||= patch(new THREE.MeshLambertMaterial({ vertexColors: true }), { key: 'rfar', lift: .02 });
 export function buildRifle(id, cfg = {}) {
   const R = RIFLES[id], sc = SCOPES[cfg.scope || 'long'], M = materials(), g = new THREE.Group(), add = (geo, m, p = g) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; };
   const mz = -.19 - R.barrel, stockM = R.stock === 'wood' ? M.wood : M.poly, r0 = id === 'karhu' ? .0165 : .0145, r1 = id === 'karhu' ? .0115 : .0095;
@@ -73,7 +74,12 @@ export function buildRifle(id, cfg = {}) {
   // a loose round for hand loading
   const round = new THREE.Group(); const cz = lathe([[.027, .001], [.027, .0062], [.024, .0052], [.022, .0062], [-.016, .0060], [-.022, .0044], [-.028, .0044]], 0, 14); add(cz, M.brass, round); add(lathe([[-.026, .0042], [-.036, .0040], [-.048, .0022], [-.053, .0002]], 0, 12), M.copper, round); round.visible = false; g.add(round);
   for (const q of [g, bolt, mag, S, bip, ...legs, round]) collapse(q, ocular);
-  return { group: g, bolt, mag, legs, round, ocular, scopeGroup: S, muzzle, R, sc, cfg, ejectAt: V3(.03, .01, -.05), objective: V3(0, SIGHT, oz - L), ocularZ: oz };
+  // from a few steps away the whole rifle is one plain shape, and that shape also casts the shadow
+  const tone = new Map([[M.metal, .035], [M.steel, .20], [M.wood, [.10, .035, .014]], [M.poly, .20], [M.rubber, .006], [M.cloth, .52], [M.lens, .01]]), P = [], N = [], C = [], I = [], near = [], v = V3(), nm = new THREE.Matrix3(); legs.forEach((l, i) => l.rotation.set(1.5, 0, (i ? 1 : -1) * .03)); g.updateMatrixWorld(true);
+  g.traverse(o => { if (!o.isMesh) return; near.push(o); o.castShadow = false; if (o.parent === round) return; const p = o.geometry.attributes.position, n = o.geometry.attributes.normal, b = P.length / 3, c = [tone.get(o.material) ?? .1].flat(); nm.getNormalMatrix(o.matrixWorld); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); C.push(c[0], c[1] ?? c[0], c[2] ?? c[0]); } const ix = o.geometry.index; for (let i = 0, m = ix ? ix.count : p.count; i < m; i++) I.push(b + (ix ? ix.getX(i) : i)); });
+  const all = new THREE.BufferGeometry(); all.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); all.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); all.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); all.setIndex(I); const small = lighter(all, .011); 
+  const far = new THREE.Mesh(small, farMat()); far.castShadow = far.receiveShadow = true; g.add(far);
+  return { group: g, near, far, bolt, mag, legs, round, ocular, scopeGroup: S, muzzle, R, sc, cfg, ejectAt: V3(.03, .01, -.05), objective: V3(0, SIGHT, oz - L), ocularZ: oz };
 }
 
 // ---- hand choreography. Everything is expressed in rifle space ----

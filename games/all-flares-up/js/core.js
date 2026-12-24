@@ -47,7 +47,8 @@ export const U = {
   uFlareP: { value: V3(0, -999, 0) }, uFlareC: { value: V3() },
   uNoise: { value: null }, uTerr: { value: null }, uTerrB: { value: null }, uHeight: { value: null }, uDetail: { value: null },
   uTrail: { value: null }, uTrailRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uWorldTrail: { value: null },
-  uPatch: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uPatch: { value: new THREE.Vector4(0, 0, 0, 0) }, uZoom: { value: 1 }, uSamples: { value: 4 },
+  uShSun: { value: null }, uShFlare: { value: null },
 };
 
 export const WORLD = 1024, CELL = 2, NV = WORLD / CELL + 1, HALF = WORLD / 2;
@@ -79,21 +80,35 @@ vec3 windSway(vec3 base, float w, float stiff, float phase){
   return vec3(d.x,0.,d.y)*(g*(1.+o))*stiff*w*w + vec3(-d.y,0.,d.x)*(g*o*.6)*stiff*w*w;
 }`;
 
+// Shadows come from depth textures the chip compares and blends by itself: four lookups give the same soft
+// edge that used to take nine and some arithmetic, and foliage gets by with one.
+const SHADOW_GLSL = /* glsl */`
+uniform highp sampler2DShadow uShSun, uShFlare;
+float shadowOf(highp sampler2DShadow map, vec2 size, float bias, vec4 c){
+  vec3 p=c.xyz/c.w; p.z+=bias; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.) return 1.;
+#ifdef SH1
+  return textureLod(map,p,0.);
+#else
+  vec2 st=p.xy*size-.5, f=fract(st), b=floor(st)+.5, w0=2.-f, w1=f, a0=(b-1.+1./w0)/size, a1=(b+1.)/size;
+  return (w0.y*(w0.x*textureLod(map,vec3(a0,p.z),0.)+w1.x*textureLod(map,vec3(a1.x,a0.y,p.z),0.))+w1.y*(w0.x*textureLod(map,vec3(a0.x,a1.y,p.z),0.)+w1.x*textureLod(map,vec3(a1,p.z),0.)))*.25;
+#endif
+}`;
+
 let uid = 0;
-// opts: sunvis 0|1, wpos (true when the shader provides its own world transform), v/f: [[find, replace]...], uniforms, defs, lift
+// opts: sunvis 0|1, sun (own expression for the hill shadow), soft false for one-lookup shadows, v/f: [[find, replace]...], uniforms, defs, lift
 export function patch(mat, o = {}) {
   const key = 'k' + (o.key || uid++);
-  mat.customProgramCacheKey = () => key; mat.defines = { ...(mat.defines || {}), SUNVIS: 1 };
+  mat.customProgramCacheKey = () => key; mat.defines = { ...(mat.defines || {}), ...(o.defs || {}), SUNVIS: 1 }; if (o.soft === false) mat.defines.SH1 = 1;
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, o.uniforms || {});
     let v = s.vertexShader, f = s.fragmentShader;
     v = v.replace('#include <common>', `#include <common>\n${GLSL}${WIND_GLSL}\nvarying vec3 vW;\n${o.vpars || ''}`);
-    f = f.replace('#include <common>', `#include <common>\n${GLSL}\nvarying vec3 vW;\nfloat sunVis=1.;\n${o.fpars || ''}`);
+    f = f.replace('#include <common>', `#include <common>\n${GLSL}${SHADOW_GLSL}\nvarying vec3 vW;\nfloat sunVis=1.;\n${o.fpars || ''}`);
     for (const [a, b] of o.v || []) { if (!v.includes(a)) console.warn('patch miss v', a); v = v.replace(a, b); }
     for (const [a, b] of o.f || []) { if (!f.includes(a)) console.warn('patch miss f', a); f = f.replace(a, b); }
     // capture the final world position from view space: exact for skinned, instanced and displaced meshes alike
     v = v.replace('#include <fog_vertex>', `vW=(mvPosition.xyz-viewMatrix[3].xyz)*mat3(viewMatrix);`);
-    f = f.replace('#include <lights_fragment_begin>', `sunVis=${o.sunvis === false ? '1.' : `sunVisAt(vW,${(o.lift ?? .0).toFixed(4)})`};\n#include <lights_fragment_begin>`);
+    f = f.replace('#include <lights_fragment_begin>', `sunVis=${o.sunvis === false ? '1.' : o.sun ? o.sun : `sunVisAt(vW,${(o.lift ?? .0).toFixed(4)})`};\n#include <lights_fragment_begin>`);
     f = f.replace('#include <fog_fragment>', 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vW);');
     f = f.replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '');
     s.vertexShader = v; s.fragmentShader = f;
@@ -109,17 +124,12 @@ export function patchChunks() {
   rep('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );',
     `getDirectionalLightInfo( directionalLight, directLight );\n#if UNROLLED_LOOP_INDEX == 0\n#ifdef SUNVIS\n directLight.color *= sunVis;\n#endif\n#endif\n`);
   rep('lights_pars_begin', 'float spotAttenuation = getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, angleCos );', 'float spotAttenuation = smoothstep(-1.15,-.1,angleCos);');
-  // Shadow lookups: nine weighted samples instead of seventeen loose ones, none at all where a light is off or
-  // already behind the hills, and no implicit derivatives, so every driver can really skip the branch.
-  const dl = /directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap/; if (!dl.test(C.lights_fragment_begin)) throw new Error('sun shadow chunk changed');
-  C.lights_fragment_begin = C.lights_fragment_begin.replace(dl, m => 'if(directLight.color.x+directLight.color.y+directLight.color.z>1e-5) ' + m);
-  rep('shadowmap_pars_fragment', 'return step( compare, unpackRGBAToDepth( texture2D( depths, uv ) ) );', 'return step( compare, unpackRGBAToDepth( textureLod( depths, uv, 0. ) ) );');
-  const pcf = /vec2 texelSize = vec2\( 1\.0 \) \/ shadowMapSize;\s*float dx0 = [\s\S]*?\* \( 1\.0 \/ 17\.0 \);/; if (!pcf.test(C.shadowmap_pars_fragment)) throw new Error('shadow filter chunk changed');
-  C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(pcf, `vec2 st_=shadowCoord.xy*shadowMapSize-.5, sf_=fract(st_), sb_=(floor(st_)+.5)/shadowMapSize, sd_=1./shadowMapSize; float sz_=shadowCoord.z;
-      #define SH_(x,y) texture2DCompare(shadowMap,sb_+vec2(x,y)*sd_,sz_)
-      vec3 sr_=vec3(1.-sf_.x,1.,sf_.x);
-      shadow=(dot(sr_,vec3(SH_(-1.,-1.),SH_(0.,-1.),SH_(1.,-1.)))*(1.-sf_.y)+dot(sr_,vec3(SH_(-1.,0.),SH_(0.,0.),SH_(1.,0.)))+dot(sr_,vec3(SH_(-1.,1.),SH_(0.,1.),SH_(1.,1.)))*sf_.y)*.25;`);
-  const sp = /directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( spotShadowMap\[ i \][^:]*: 1\.0;/;
+  // Shadow lookups: none at all where a light is off or already behind the hills.
+  const own = (re, to, what) => { if (!re.test(C.lights_fragment_begin)) throw new Error(what + ' shadow chunk changed'); C.lights_fragment_begin = C.lights_fragment_begin.replace(re, to); };
+  own(/getShadow\( directionalShadowMap\[ i \][^;]*?vDirectionalShadowCoord\[ i \] \)/, 'shadowOf( uShSun, directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, vDirectionalShadowCoord[ i ] )', 'sun');
+  own(/getShadow\( spotShadowMap\[ i \][^;]*?vSpotLightCoord\[ i \] \)/, 'shadowOf( uShFlare, spotLightShadow.shadowMapSize, spotLightShadow.shadowBias, vSpotLightCoord[ i ] )', 'flare');
+  own(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? shadowOf\( uShSun/, m => 'if(directLight.color.x+directLight.color.y+directLight.color.z>1e-5) ' + m, 'sun');
+  const sp = /directLight\.color \*= \( directLight\.visible && receiveShadow \) \? shadowOf\( uShFlare[^:]*: 1\.0;/;
   if (!sp.test(C.lights_fragment_begin)) throw new Error('spot shadow chunk changed');
   C.lights_fragment_begin = C.lights_fragment_begin.replace(sp, m => `{ vec3 sc_=vSpotLightCoord[ i ].xyz/vSpotLightCoord[ i ].w; float e_=vSpotLightCoord[ i ].w<=0.?1.:smoothstep(.40,.5,max(abs(sc_.x-.5),abs(sc_.y-.5)));
     vec3 keep_=directLight.color; if(keep_.x+keep_.y+keep_.z>1e-5) ${m} directLight.color=mix(directLight.color,keep_,e_); }`);
@@ -137,7 +147,7 @@ export function noiseTexture() {
     let m = 1e9; for (const p of pts) { let dx = Math.abs(x - p[0]), dy = Math.abs(y - p[1]); if (dx > N / 2) dx = N - dx; if (dy > N / 2) dy = N - dy; m = Math.min(m, dx * dx + dy * dy); }
     d[i + 3] = 255 * clamp(Math.sqrt(m) / 22);
   }
-  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true;
   return t;
 }
 
@@ -166,7 +176,7 @@ export function rimeTexture(N = 512) {
     d[i * 4] = 255 * clamp(.5 + dx * .25); d[i * 4 + 1] = 255 * clamp(.5 + dy * .25);
     d[i * 4 + 2] = 255 * clamp((h[i] + .015) / .085); d[i * 4 + 3] = 255 * clamp(.5 + (h[i] - blur[i]) * 22);
   }
-  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
+  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
   return t;
 }
 export function canvasTex(w, h, draw, srgb = true) {

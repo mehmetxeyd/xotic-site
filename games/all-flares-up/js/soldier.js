@@ -107,7 +107,7 @@ export class Soldier {
     const bind = [J.pelvis, J.spine, J.chest, J.neck, J.head, mir(J.shR), mir(J.elR), J.shR, J.elR, mir(J.hipR), mir(J.knR), mir(J.anR), J.hipR, J.knR, J.anR, [0, 0, 0], [0, 0, 0]]; this.skel = new THREE.Skeleton(this.bones, bind.map(b => new THREE.Matrix4().makeTranslation(-b[0], -b[1], -b[2])));
     const cm = clothMat(), kitU = this.kitU = { value: new THREE.Vector4(k.camo, k.paint ? 1 : 0, .8, 0) }, prev = cm.onBeforeCompile; cm.onBeforeCompile = s => { prev(s); s.uniforms.uKit = kitU; };
     this.ball = new THREE.Sphere(V3(), 2.1); this.pairs = []; const one = (geo, mat) => { const m = new THREE.SkinnedMesh(geo, mat); m.bindMode = 'detached'; m.bind(this.skel, new THREE.Matrix4()); m.boundingSphere = this.ball; m.matrixAutoUpdate = false; m.receiveShadow = true; return m; };
-    const mk = (geo, mat, thin) => { const m = one(geo, mat), lg = geo.userData.low ||= thin ? thinned(geo, .34) : lighter(geo, .020), l = one(lg, mat); if (!thin) l.castShadow = true; m.add(l); this.group.add(m); this.pairs.push([m, l]); return m; };
+    const mk = (geo, mat, thin) => { const m = one(geo, mat), g = geo.userData.low ||= thin ? [thinned(geo, .34), thinned(geo, .10)] : [lighter(geo, .020), lighter(geo, .052)], l = g.map(x => one(x, mat)); if (!thin) l[1].castShadow = true; m.add(...l); this.group.add(m); this.pairs.push([m, ...l]); return m; };
     this.body = mk(bodyGeo[k.pack], cm); this.head = mk(headGeo[k.head], cm); this.hands = mk(handGeo, cm);
     if (k.ghillie) { const key = [k.ghillie, k.pack, k.head].join(); const c = Soldier.sc ||= {}; const N = k.ghillie === 1 ? 1100 : 3400; c[key] ||= [strands([bodyGeo[k.pack]], N * .82 | 0, 5), strands([headGeo[k.head]], N * .18 | 0, 9)]; Soldier.sm ||= strandMat(); this.strB = mk(c[key][0], Soldier.sm, 1); this.strH = mk(c[key][1], Soldier.sm, 1); }
     this.rifle = Rifle.buildRifle(k.rifle, k); this.rifle.group.matrixAutoUpdate = false; this.rifle.group.matrixWorldAutoUpdate = true; this.group.add(this.rifle.group);
@@ -115,10 +115,10 @@ export class Soldier {
     this.feet = [0, 1].map(() => ({ p: V3(), from: V3(), to: V3(), sw: -1, dur: .4, yaw: 0, lift: 0, init: false })); this.ph = 0; this.rm = new THREE.Matrix4(); this.cq = Array.from({ length: 3 }, () => new THREE.Quaternion()); this.rag = null; this.eye = V3(); this.sprintK = 0;
   }
   dispose() { this.scene.remove(this.group); this.skel.dispose(); this.rifle.group.traverse(o => o.geometry?.dispose()); }
-  lod(n1, n2) { const vis = this.only ? 1 << this.only : 6; this.ball.center.copy(this.j.C); for (const [h, l] of this.pairs) lodMask(h, l, n1, n2, vis); }
+  lod(a, b) { const vis = this.only ? 1 << this.only : 6, k = a * 9 + b * 3 + vis * 99; this.ball.center.copy(this.j.C); if (k === this.lk) return; this.lk = k; for (const l of this.pairs) lodMask(l, a, b, vis); lodMask([{ layers: this.rl ||= new THREE.Layers() }, this.rifle.far], a, b, vis); for (const m of this.rifle.near) m.layers.mask = this.rl.mask; }
   // first person: drop the head and the chest under the camera, keep arms, legs and boots
   setFirstPerson(on) { this.fp = on; this.head.visible = !on; this.kitU.value.w = on ? 1 : 0; if (this.strH) { this.strH.visible = !on; this.strB.visible = !on; } }
-  setLayers(n) { this.only = n; this.rifle.group.traverse(o => { o.layers.set(0); if (n) { o.layers.disable(0); o.layers.enable(n); } }); }
+  setLayers(n) { this.only = n; this.lk = -1; }
   // rifle transform in the eye's frame, blending carry → aim → sprint
   hold(a, act, dt) {
     const p = Rifle.pose(this.rifle, act); this.sprintK = damp(this.sprintK, a.sprinting && !act ? 1 : 0, 8, dt); const s = this.sprintK, e = a.ads * (1 - s), ez = e * e * (3 - 2 * e);
