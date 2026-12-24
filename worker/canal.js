@@ -18,6 +18,8 @@ import { DurableObject } from 'cloudflare:workers';
 const enc = new TextEncoder();
 const TOP = 20;                            // names shown per board
 const KEEP = 365 * 86400000;               // entries with no run for a year are deleted
+const SWEEP = 3600000;                     // up to an hour late, so that several go in one sweep
+const CHECK = 30 * 86400000;               // and the board looks for them at least this often
 const TICKET_TTL = 6 * 3600000;            // a run must be finished within 6 hours
 const ROWS = 60;                           // rows in a story run
 const STORY_MIN = 40000;                   // a story run takes at least ~45 s at top speed
@@ -113,6 +115,22 @@ export class CanalBoard extends DurableObject {
       this.sql.exec("INSERT INTO meta (k, v) VALUES ('secret', ?)", secret);
     }
     this.hmac = crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+    // Entries from before there was an alarm get one now
+    ctx.blockConcurrencyWhile(async () => {
+      try { if (await ctx.storage.getAlarm() === null) await this.tidy(); } catch (e) { /* the next visit tries again */ }
+    });
+  }
+
+  // Deletes entries with no run for a year. An alarm wakes the board up for this, so it also
+  // happens when nobody opens the game any more. With no entries left there is no alarm either.
+  async tidy() {
+    const now = Date.now();
+    this.sql.exec('DELETE FROM players WHERE seen < ?', now - KEEP);
+    const oldest = this.sql.exec('SELECT MIN(seen) AS t FROM players').one().t;
+    if (oldest !== null) await this.ctx.storage.setAlarm(Math.min(oldest + KEEP + SWEEP, now + CHECK));
+  }
+  async alarm() {
+    await this.tidy();
   }
 
   // Counts one more for `who`; true once that's over `max` in `win` ms
@@ -238,8 +256,6 @@ export class CanalBoard extends DurableObject {
       if (chosen.error) return fail(chosen.error);
       if (this.sql.exec('SELECT 1 FROM players WHERE name_lc = ?', chosen.lc).toArray().length) return fail('That name is taken.');
     }
-    const now = Date.now();
-    this.sql.exec('DELETE FROM players WHERE seen < ?', now - KEEP);
     let id = 0;
     for (let i = 0; i < 30 && !id; i++) {
       const n = 100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
@@ -249,8 +265,9 @@ export class CanalBoard extends DurableObject {
     const name = chosen ? chosen.name : `Player ${id}`;
     const key = b64u(crypto.getRandomValues(new Uint8Array(24)));
     this.sql.exec('INSERT INTO players (id, key, name, name_lc, seen) VALUES (?, ?, ?, ?, ?)',
-      id, await sha(key), name, name.toLowerCase(), now);
+      id, await sha(key), name, name.toLowerCase(), Date.now());
     this.count('join:' + ip, 3600000);
+    await this.tidy();
     return json({ key, id, name });
   }
 
