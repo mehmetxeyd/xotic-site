@@ -7,6 +7,13 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cross-Origin-Opener-Policy: same-origin
+  Speculation-Rules: "/speculation-rules.json"
+
+# When a visitor points at a link, Chrome and Edge already fetch that page (only its HTML, about
+# 8 KB, no pictures or scripts). Single photos are left out: they open on the page itself.
+/speculation-rules.json
+  Content-Type: application/speculationrules+json
+  Cache-Control: public, max-age=86400
 
 # Fonts never change: cache for a year
 /fonts/*

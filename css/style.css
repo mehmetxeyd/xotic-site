@@ -437,7 +437,19 @@ p {
   .nav-toggle { display: block; z-index: 200; position: relative; }
   .nav-links.open ~ .nav-toggle,
   .nav-toggle[aria-expanded="true"] { color: #EDE6D6; border-color: rgba(237, 230, 214, 0.4); }
+
+  /* without JavaScript the button can't open anything: the links are listed under the logo */
+  html:not(.js) .site-nav { position: relative; flex-wrap: wrap; }
+  html:not(.js) .nav-toggle { display: none; }
+  html:not(.js) .nav-links {
+    position: static; visibility: visible; transform: none; transition: none;
+    width: 100%; height: auto; overflow: visible;
+    flex-flow: row wrap; justify-content: flex-start; gap: 0 1.3rem;
+    padding: 0.5rem 0 0; background: none; box-shadow: none; border: 0;
+  }
+  html:not(.js) .nav-links a { color: var(--text); font-family: var(--font-mono); font-size: var(--label); font-weight: 600; letter-spacing: 0.08em; padding: 0.7rem 0; }
 }
+html:not(.js) .nav-theme { display: none; }
 
 /* ============================================
    PICTURE CARDS (home page and Work): a card is a link, or an article with links in it

@@ -364,7 +364,7 @@
    REDUCED MOTION
    ============================================ */
 @media (prefers-reduced-motion: reduce) {
-  .hero-title .word, .hero-in { transform: none; opacity: 1; animation: none; }
+  .hero-title .line .word, .hero-in { transform: none; opacity: 1; animation: none; }
   .strip-frame img { animation: none; }
   .pencil-underline path, .strip .pencil-ring path { animation: none; stroke-dashoffset: 0; opacity: 1; }
   .ticker-track { animation: none; }
