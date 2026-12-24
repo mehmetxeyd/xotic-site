@@ -59,7 +59,11 @@ export function build(scene, q) {
     scene.add(sun, sun.target, fill, fill.target, hemi, flareLight, flareLight.target);
   }
   sun.shadow.mapSize.set(q.sunShadow, q.sunShadow); flareLight.shadow.mapSize.set(q.flareShadow, q.flareShadow);
-  for (const l of [sun, flareLight]) if (l.shadow.map) { l.shadow.map.dispose(); l.shadow.map = null; }
+  for (const [l, u] of [[sun, U.uShSun], [flareLight, U.uShFlare]]) { // a depth texture that answers "lit or not" directly
+    l.shadow.map?.depthTexture?.dispose(); l.shadow.map?.dispose(); const n = l.shadow.mapSize.x, d = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
+    l.shadow.map = new THREE.WebGLRenderTarget(n, n, { depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }); l.shadow.camera.updateProjectionMatrix(); l.fresh = true; u.value = d;
+    const r = G.renderer, was = r.getRenderTarget(); r.setRenderTarget(l.shadow.map); r.clear(); r.setRenderTarget(was); // it must exist before anything samples it, even while its light is off
+  }
   const c = sun.shadow.camera, R = q.sunRange; c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = 700; c.updateProjectionMatrix();
 }
 
