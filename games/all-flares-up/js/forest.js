@@ -213,7 +213,7 @@ export function cull(view, cam, q, z) { // choose instances and detail for one c
     if (d > L1 * (.88 + .24 * t.ph)) { S.card[0].add(t, 1, t.kind ??= CARDS.indexOf(t.type)); continue; } s[d < L0 && s[0].n < s[0].max ? 0 : 1].add(t); } }
   for (const t in S) for (const s of S[t]) s.end();
   if (view !== 'main') return; const [f0, f1] = sets.feather, e = cam.matrixWorld.elements, fx = -e[8], fy = -e[9], fz = -e[10], cone = Math.cos(Math.min(1.5, Math.atan(Math.hypot(1, cam.aspect) * Math.tan(cam.fov * Math.PI / 360)))) ; f0.begin(); f1.begin();
-  for (const t of W.ice || []) { const dx = t.x - P.x, dy = t.y - P.y, dz = t.z - P.z, d = Math.hypot(dx, dy, dz); if (d > 1.2 && dx * fx + dy * fy + dz * fz < (d - .4) * cone - .4) continue; (d < 4.5 * Math.min(1, q.lod) ? f0 : f1).add(t); } f0.end(); f1.end();
+  if (!q.plain) for (const t of W.ice || []) { const dx = t.x - P.x, dy = t.y - P.y, dz = t.z - P.z, d = Math.hypot(dx, dy, dz); if (d > 1.2 && dx * fx + dy * fy + dz * fz < (d - .4) * cone - .4) continue; (d < 4.5 * Math.min(1, q.lod) ? f0 : f1).add(t); } f0.end(); f1.end();
 }
 export function cullShadow(center, R, eye) { // casters around a light: real branches near the viewer, simple shapes further out
   const S = sets.shadow; for (const t in S) S[t][0].begin(); const near = R < 110;
