@@ -36,7 +36,7 @@
     const c = Math.hypot(lab[1], lab[2]), k = c < 0.004 ? 0 : clamp(c, min, max) / c;
     return [L, lab[1] * k, lab[2] * k];
   };
-  // the glitter's colour in the shade. Yellow would turn olive there; real gold turns to copper
+  // a colour in the shade. Yellow would turn olive there; real gold turns to copper
   const shade = (lab, L, min, max) => {
     const [, a, b] = tone(lab, L, min, max), h = Math.atan2(b, a), turn = -0.34 * Math.exp(-(((h - 1.45) / 0.45) ** 2));
     return [L, a * Math.cos(turn) - b * Math.sin(turn), a * Math.sin(turn) + b * Math.cos(turn)];
@@ -52,6 +52,7 @@
       // the water, the bigger they have to be to stand out as much.
       const k = ramp(0.24, 0.62, L);
       out.uDeep = colour([L * 0.72, W[1] * 0.9, W[2] * 0.9]);
+      out.uShade = colour([L * 0.7, W[1] * 0.75, W[2] * 0.75]);
       out.uShine = colour(mix([Math.min(0.97, L + 0.3), W[1], W[2]], tone(G, Math.min(0.97, L + 0.34)), 0.35));
       out.uInk = [0.929 + 0.07 * k, 0.902 + 0.09 * k, 0.839 + 0.12 * k, 0.4 + 0.25 * k];
       out.uLine = colour(mix(tone(W, Math.min(0.9, L + 0.34), 0, 0.12), shade(G, clamp(L + 0.36, 0.64, 0.86), 0, 0.14), 0.65), (petrol ? 0.3 : 0.21) + 0.11 * k);
@@ -67,6 +68,7 @@
       // pale water: nothing can be much brighter than the water itself, so the light gathers in deep
       // lines, where bright flakes stand out, and between them lie dark ones
       out.uDeep = colour([L - 0.055, W[1] * 1.25, W[2] * 1.25]);
+      out.uShade = colour(shade(W, L * 0.76, 0, 0.15));
       out.uShine = [1, 1, 1];
       out.uInk = colour(tone(W, 0.2, 0, 0.04), 0.55);
       // silver has no colour of its own, so there the lines are a deep tone of the water
@@ -289,7 +291,7 @@
 
   // Keeps it smooth: when the pictures come too slowly, draw fewer pixels. If that doesn't help, the
   // screen itself is slow (an iPhone in low power mode shows 30 a second), so back to all of them.
-  const pace = { ms: 16, n: -30, was: 0, missed: 0, fixed: false, good: 0 };
+  const pace = { ms: 16, n: -30, was: 0, missed: 0, fixed: false, good: 0, wait: 80, tried: false };
   function watch(ms) {
     if (ms > 250) return;
     pace.ms += (ms - pace.ms) * 0.06;
@@ -300,8 +302,14 @@
       pace.was = 0;
       if (pace.missed > 1) { pace.fixed = true; sharpness(1); return; }
     }
-    if (pace.ms > 21 && quality > 0.45 && !pace.fixed) { pace.was = pace.ms; pace.good = 0; sharpness(Math.max(0.45, quality * 0.8)); }
-    else if (pace.ms < 18 && quality < 1 && ++pace.good > 80) { pace.good = -400; sharpness(Math.min(1, quality * 1.25)); }      // about a minute of smooth water: try again
+    if (pace.ms > 21 && quality > 0.45 && !pace.fixed) {
+      if (pace.tried) { pace.wait *= 4; pace.tried = false; }     // more pixels were too much: next time wait longer
+      pace.was = pace.ms; pace.good = 0;
+      sharpness(Math.max(0.45, quality * 0.8));
+    } else if (pace.ms < 18 && quality < 1) {
+      if (++pace.good > 20) pace.tried = false;
+      if (pace.good > pace.wait) { pace.good = 0; pace.tried = true; sharpness(Math.min(1, quality * 1.25)); }    // smooth for a minute: try more
+    }
   }
   function sharpness(q) { quality = q; pace.n = -15; layout(); }
 

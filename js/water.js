@@ -43,7 +43,8 @@
     'uniform sampler2D uPic;',  // emoji in the word, in their own colours
     'uniform vec3 uBase;',      // the water, and the water where it is deep
     'uniform vec3 uDeep;',
-    'uniform vec3 uShine;',
+    'uniform vec3 uShine;',     // the side of a ripple that faces the lamp, and the other side
+    'uniform vec3 uShade;',
     'uniform float uBend;',     // how far a ripple bends what lies below it (CSS px)
     'uniform float uPetrol;',   // the light in the colours of petrol on a puddle
     '#endif',
@@ -108,7 +109,7 @@
     '  float deep2=smoothstep(0.08,0.72,length(m))+0.16*sin(px.x*0.0031+t*0.11+1.3*sin(px.y*0.0043-t*0.07));',
     '  vec3 body=mix(uBase,uDeep,clamp(deep2,0.0,1.0));',
     '  float side=dot(wave.xy,key);',                // one side of a ripple faces the lamp
-    '  body=mix(body,uShine,clamp(side,0.0,1.0)*0.3)*(1.0-clamp(-side,0.0,1.0)*0.32);',
+    '  body=mix(mix(body,uShine,clamp(side,0.0,1.0)*0.3),uShade,clamp(-side,0.0,1.0));',
     '  vec4 col=vec4(body,1.0);',
     '  float surface=1.0;',
     '#else',
