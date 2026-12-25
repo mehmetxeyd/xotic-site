@@ -8,7 +8,7 @@
 html,body{height:100%;overflow:hidden;background:var(--k);color:var(--w);font:400 16px/1.45 "Fira Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}body:not(.kb) :focus-visible{outline:0}
 h1,h2,h3,strong,kbd,.u5,output,.btn{font-family:"Fira Sans Condensed","Fira Sans",system-ui,sans-serif}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
 body.busy *{cursor:progress!important}
@@ -97,3 +97,8 @@ body:has(#menu.results) #hud{visibility:hidden}
 
 .fine{color:var(--m);font-size:14px;margin:6px 0 0}
 .framed .bc{bottom:calc(66px + var(--sb))}.framed #caption{bottom:calc(138px + var(--sb))}
+/* one yellow row at a time: the one under the mouse, or else the one the keyboard is on */
+nav:hover .row:focus-visible:not(:hover){background:rgba(18,18,19,.9);color:inherit}nav:hover .row:focus-visible:not(:hover) small{color:var(--m)}nav:hover .row:focus-visible:not(:hover) em{color:#ffb347}
+/* darkness while a train is made ready, so the picture never jumps */
+#cover{position:fixed;inset:0;z-index:45;background:var(--k);display:grid;place-content:center;opacity:0;pointer-events:none;transition:opacity .4s}#cover.on{opacity:1;transition-duration:.15s}#cover p{font:600 20px "Fira Sans Condensed",sans-serif;color:#ff9a24;opacity:0}#cover.on p{opacity:1;transition:opacity .3s .5s}
+#grab{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px;font-weight:600;font-size:18px;pointer-events:none}
