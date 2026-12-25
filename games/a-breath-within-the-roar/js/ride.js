@@ -96,7 +96,7 @@ G.Ride = {
     const b = this.b, R = this.R, U = G.U, C = R.cam, vis = R.visor, id = this.route.id, t = this.time, q = this.world.track.at(b.s), h = q.h + b.psi, sh = Math.sin(h), ch = Math.cos(h), W = this.wetK, asp = R.asp || 1.78;
     // rain in the air, counted in boxes travelled (right, down, forward); the wind across the road swings about
     const ru = R.rainM.uniforms, o = ru.uOff.value, bx = ru.uBox.value, side = 1.3 * Math.sin(t * .3) + 1.5 * Math.sin(t * .47 + 1) * Math.sin(t * .19) + .9 * (this.gust || 0), on = b.v + .8; ru.uVel.value.set(ch * side - sh * on, -8.6, sh * side + ch * on);
-    o.set(mod(o.x - side * dt / bx.x, 4096), mod(o.y + 8.6 * dt / bx.y, 4096), mod(o.z + on * dt / bx.z, 4096)); ru.uCen.value.set(sh * 8, 3, -ch * 8); ru.uFw.value.set(sh, -ch); ru.uPxW.value = 1.1 * R.ty / R.IH * 2;
+    o.set(mod(o.x - side * dt / bx.x, 4096), mod(o.y + 8.6 * dt / bx.y, 4096), mod(o.z + on * dt / bx.z, 4096)); ru.uCen.value.set(sh * 4.4, 1.6, -ch * 4.4); ru.uFw.value.set(sh, -ch); ru.uPxW.value = .62 * R.ty / R.IH * 2;
     // where the air comes from as the rider sees it, and which way a drop weighs: straight down, plus outwards in a bend
     C.updateMatrixWorld(); const D = this.fwd ||= V3(), F = vis.F, k = Math.hypot(asp, 1), e = 1 - Math.exp(-dt * 7); D.set(sh, q.sl, -ch).multiplyScalar(60).add(C.position); const p = R.K ? R.project(D) : { x: 0, y: .25 }; F.x += (clamp(p.x * k, -.7 * asp, .7 * asp) - F.x) * e; F.y += (clamp(p.y * k, -.3, .9) - F.y) * e;
     D.set(-ch * (b.latG || 0), -1, -sh * (b.latG || 0)).transformDirection(C.matrixWorldInverse); F.gx = D.x; F.gy = D.y;
