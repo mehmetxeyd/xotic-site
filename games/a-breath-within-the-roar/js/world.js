@@ -14,11 +14,12 @@ G.ROUTES = {
 {
 const CH = 100, ST = 4, RW = CH / ST + 1;
 class Track {
-  constructor(route) { this.r = route; this.x = [0]; this.y = [0]; this.z = [0]; this.h = [0]; this.k = [0]; this.base = 0; this.kt = 0; this.seg = 50; this.sl = 0; this.slt = 0; this.extend(520); }
+  constructor(route) { this.r = route; this.seed = 777 + route.id * 991; this.x = [0]; this.y = [0]; this.z = [0]; this.h = [0]; this.k = [0]; this.base = 0; this.kt = 0; this.seg = 50; this.sl = 0; this.slt = 0; this.extend(520); }
+  rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; } // its own dice: the same road for everyone, however long the ride
   extend(n) { const m = this.r.id === 2, hi = this.r.id === 0; while (this.base + this.x.length <= n) { const i = this.x.length - 1, idx = this.base + i; if (--this.seg <= 0) {
-      const H = this.h[i]; let s = rnd() < .5 ? -1 : 1; if (Math.abs(H) > (m ? .45 : .25)) s = -Math.sign(H);
-      if (m) { const str = rnd() < .28; this.kt = str ? 0 : s / lerp(75, 330, Math.pow(rnd(), 1.4)); this.seg = str ? 14 + rnd() * 24 | 0 : Math.min(14 + rnd() * 26, .95 / Math.abs(this.kt) / ST + 4) | 0; this.slt = (rnd() - .5) * .10 - clamp(this.y[i] / 210, -.07, .07); }
-      else { this.kt = rnd() < .35 ? 0 : s / lerp(hi ? 1100 : 600, 4200, rnd()); this.seg = 50 + rnd() * 90 | 0; } }
+      const H = this.h[i]; let s = this.rnd() < .5 ? -1 : 1; if (Math.abs(H) > (m ? .45 : .25)) s = -Math.sign(H);
+      if (m) { const str = this.rnd() < .28; this.kt = str ? 0 : s / lerp(75, 330, Math.pow(this.rnd(), 1.4)); this.seg = str ? 14 + this.rnd() * 24 | 0 : Math.min(14 + this.rnd() * 26, .95 / Math.abs(this.kt) / ST + 4) | 0; this.slt = (this.rnd() - .5) * .10 - clamp(this.y[i] / 210, -.07, .07); }
+      else { this.kt = this.rnd() < .35 ? 0 : s / lerp(hi ? 1100 : 600, 4200, this.rnd()); this.seg = 50 + this.rnd() * 90 | 0; } }
     const kk = lerp(this.k[i], this.kt, m ? .13 : .05); this.sl = lerp(this.sl, this.slt, .05); const h = this.h[i] + kk * ST;
     this.x.push(this.x[i] + Math.sin(h) * ST); this.z.push(this.z[i] - Math.cos(h) * ST); this.y.push(this.y[i] + (m && idx > 40 ? this.sl * ST : 0)); this.h.push(h); this.k.push(kk); } }
   trim(n) { const c = n - this.base; if (c > 200) { for (const a of [this.x, this.y, this.z, this.h, this.k]) a.splice(0, c); this.base = n; } }
@@ -64,6 +65,8 @@ void main(){
   float cr=(rt==2?.35:1.)*smoothstep(.020,.006,texture2D(tNoise,vec2(x*.045,s*.02)).a)*smoothstep(.52,.62,m1.r); alb*=1.-.55*cr; rg=mix(rg,.35,cr);
   if(rt==2){ float cs=smoothstep(.05+fx,.0,abs(x+.12+.25*(m1.g-.5))); alb*=1.+.25*cs; }
   float patchM=step(.86,h12(vec2(floor(x/lw+.5),floor(s/25.)))); alb*=1.-.22*patchM;
+  // seams across the road, at the same places the suspension feels them (G.JOINTS)
+  { float per=rt==0?25.:rt==1?50.:125.,jn=0.; for(int i=0;i<3;i++){ if((rt==0&&i>0)||(rt==1&&i>1)) break; float at=rt==0?0.:rt==1?(i==0?20.:23.):(i==0?15.:i==1?62.:88.); float d=abs(mod(s-at+per*.5,per)-per*.5+(rt==0?0.:.10*(texture2D(tNoise,vec2(x*.21,at*.1)).r-.5))); jn=max(jn,smoothstep(.035+fs,max(.020-fs,0.),d)*min(1.,.05/max(fs,.01))); } alb*=1.-.62*jn; rg=mix(rg,.40,jn); }
   // markings
   float w=0.,y=0.; float wear=smoothstep(.18,.55,m2.r*.6+a.w*.6);
   if(rt==0){ w=ln(x,-7.4,.075,fx); y=ln(x,7.4,.085,fx); float dd=dash(s,12.5,4.5,fs); w+=(ln(x,-3.7,.07,fx)+ln(x,3.7,.07,fx))*dd; w+=(ln(x,-.14,.055,fx)+ln(x,.14,.055,fx))*dd;
@@ -80,7 +83,7 @@ void main(){
   vec3 F0=vec3(mix(.035,.02,wet)); vec3 Nw=vec3(N.x*vH.y-N.z*vH.x,N.y,N.x*vH.x+N.z*vH.y);
   // ---- light ----
   float sh=1.; if(dist<14.) sh=shadowPCSS(vW,vec3(0,1,0));
-  float ao=mix(1.,a.w,.55*(1.-st)); for(int i=0;i<6;i++){ vec3 r=vW-uCarP[i].xyz; vec2 f=uCarD[i].xy; vec2 q=abs(vec2(dot(r.xz,vec2(-f.y,f.x)),dot(r.xz,f)))-vec2(.72,uCarD[i].z-.35); float d=length(max(q,0.))+min(max(q.x,q.y),0.); ao*=mix(.10,1.,smoothstep(-.35,.75,d)); }
+  float ao=mix(1.,a.w,.55*(1.-st)); for(int i=0;i<6;i++){ vec3 r=vW-uCarP[i].xyz; vec2 f=uCarD[i].xy; vec2 q=abs(vec2(dot(r.xz,vec2(-f.y,f.x)),dot(r.xz,f)))-vec2(uCarD[i].w>1.5?.06:.72,uCarD[i].z-.35); float d=length(max(q,0.))+min(max(q.x,q.y),0.); ao*=mix(.10,1.,smoothstep(-.35,.75,d)); }
   float caustic=1.+pud*near*(cs.z-1.)*1.35; // light focused through the rippled puddle surface onto the bitumen
   vec3 irr=lampsRoad(vPr,N,V,alb,rgw,F0,mix(1.,sh,uDay>.5?0.:uKeySh*.8));
   vec2 fp=vec2(abs(vPr.x-uBikeR.x)-1.15,mod(vPr.z-uBikeR.z+500.,1000.)-500.-.35)/vec2(.80,1.55); float fn=texture2D(tNoise,vec2(vPr.x*.11,(vPr.z-uBikeR.z)*.13+uTime*.05)).r; vec3 L; vec3 hl=headLight(vW,vec3(0,1,0),L)+uHeadCol*uHeadI*uHeadI*uHeadI*(1.-uDay)*2.1*exp(-dot(fp,fp))*(.25+1.1*smoothstep(.34,.62,fn)); vec3 c=(irr+alb*hl)*caustic;
@@ -208,7 +211,7 @@ const signTex = (w, h, bg, lines, fg = '#fff', arrow) => { const c = document.cr
 
 G.World = class {
   constructor(scene, routeKey, o = {}) {
-    this.scene = scene; this.dens = { light: .55, normal: 1, heavy: 1.75 }[o.traffic] || 1; this.wy = [-5.2, null, -40][G.ROUTES[routeKey].id]; this.route = G.ROUTES[routeKey]; this.id = this.route.id; _seed = 777 + this.id * 991; this.track = new Track(this.route);
+    this.scene = scene; this.dens = { light: .55, normal: 1, heavy: 1.75 }[o.traffic] || 1; this.wy = [-5.2, null, -40][G.ROUTES[routeKey].id]; this.route = G.ROUTES[routeKey]; this.id = this.route.id; this.track = new Track(this.route);
     this.root = new THREE.Group(); scene.add(this.root); this.disp = [];
     const mk = (fs, un = {}, ex = {}) => { const m = new THREE.ShaderMaterial({ vertexShader: GL.commonV + CHUNK_VS, fragmentShader: fs, uniforms: { ...G.U, ...un }, ...ex }); this.disp.push(m); return m; };
     this.roadMat = mk(ROAD_FS, { tRefl: { value: null }, tCaus: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflOn: { value: 0 } }); this.scnMat = mk(SCN_FS, { uLampOnly: { value: 0 } }, { side: THREE.DoubleSide });
@@ -239,7 +242,11 @@ G.World = class {
   terr(wx, wz, d, H) { // height above road for true distance d from the road edge
     if (d < 0) return -.22; const a = smooth(.4, 3, d); let h = -.10 + a * (.10 + H * 1.1); const far = Math.max(d - 2, 0); h += H * Math.pow(far, .94) * (H < 0 ? 1.12 : .52); const k = smooth(5, 60, d); h += k * (fbm(wx * .017, wz * .017, 4) * 24 + 7 * (1 - Math.abs(fbm(wx * .03 + 9, wz * .03, 3)) * 2.4)); if (H > .18) { const cl = smooth(.18, .7, H); h += cl * smooth(26, 58, d + 14 * vnoise(wx * .03, wz * .03)) * (46 + 34 * fbm(wx * .02, wz * .02 + 4, 4)); }
     h += fbm(wx * .22, wz * .22, 3) * .9 * smooth(1, 8, d); return Math.max(h, -84); }
-  fill(c, idx) {
+  jump(s) { // put the world down around another place on the same road
+    const i0 = Math.max(0, Math.floor(s / CH) - 1); if (s / ST - 220 < this.track.base) this.track = new Track(this.route); for (const f of this.feat) { f.idx = -99; f.g.visible = false; } this.nowIdx = i0 + 1;
+    this.chunks.forEach((c, i) => this.fill(c, i0 + i)); }
+  fill(c, idx) { const keep = _seed; _seed = 1 + (idx + 1) * 7919 % 2147480000; this.build(c, idx); _seed = keep; } // every stretch of roadside is grown from its own number
+  build(c, idx) {
     const T = this.track, s0 = idx * CH; T.extend((s0 + CH) / ST + 90); c.idx = idx; const o = T.at(s0); c.o = { x: o.x, y: o.y, z: o.z }; c.g.position.set(o.x, o.y, o.z); const rows = []; for (let j = 0; j < RW; j++) { const q = T.at(s0 + j * ST); rows.push({ x: q.x - o.x, y: q.y - o.y, z: q.z - o.z, s: Math.sin(q.h), c: Math.cos(q.h), h: q.h, k: q.k, ax: q.x, az: q.z, ay: q.y }); }
     const sm = mod(s0, 1000), mid = rows[RW >> 1]; const put = (g, i, r, x, y, sl, nx, ny, nz, m) => { const p = g.attributes; p.position.setXYZ(i, r.x + r.c * x, r.y + y, r.z + r.s * x); p.normal.setXYZ(i, nx, ny, nz); p.aR.setXY(i, x, sl); p.aH.setXY(i, r.s, r.c); p.aM.setX(i, m); };
     rows.forEach((r, j) => c.rx.forEach((x, i) => put(c.rg, j * 11 + i, r, x, 0, sm + j * ST, 0, 1, 0, 0)));
@@ -298,8 +305,18 @@ G.World = class {
   spawn(s0, keep = []) { this.cars = keep.slice();
     const k = this.dens, n = Math.round([12, 6, 4][this.id] * k), op = Math.round([17, 6, 4][this.id] * k); _seed = 99 + s0 | 0; for (let i = 0; i < n; i++) this.cars.push(this.newCar({}, s0 + 180 + i * [95, 150, 240][this.id] / k + rnd() * 60, 1)); for (let i = 0; i < op; i++) this.cars.push(this.newCar({}, s0 + 120 + i * [80, 170, 260][this.id] / k + rnd() * 50, -1)); }
   newCar(c, s, dir) { const R = this.route, L = R.lanes; c.dir = dir; { const r = rnd(); c.type = r < .47 ? 0 : r < .75 ? 1 : r < .87 || this.id === 2 ? 3 : 2; } c.s = s; c.col = CCOL[rnd() * CCOL.length | 0]; c.brake = 0; c.bl = 0; c.passed = false; c.lc = 0; if (dir > 0) { c.lane = c.type === 2 && this.id === 0 ? 2 + (rnd() * 2 | 0) : rnd() * L.length | 0; c.x = c.tx = L[c.lane]; c.v = this.id === 0 ? lerp(35, 24, c.lane / 3) + rnd() * 4 : this.id === 1 ? 17 + rnd() * 5 : 14 + rnd() * 4; } else { c.x = c.tx = this.id === 0 ? -14.2 - 3.8 * (rnd() * 3 | 0) : this.id === 1 ? -12.6 : -1.75; c.v = this.id === 0 ? 27 + rnd() * 8 : 15 + rnd() * 5; } return c; }
-  updateTraffic(dt, B) {
-    const far = this.route.len * CH - 120; for (const c of this.cars) { const lead = c.dir > 0 ? this.cars.find(o => o !== c && o.dir > 0 && Math.abs(o.x - c.x) < 1.6 && o.s > c.s && o.s - c.s < 24) : null; const vt = lead ? Math.min(c.v, lead.v * .96) : c.v; c.cv = damp(c.cv ?? c.v, vt, .8, dt); c.brake = damp(c.brake, lead && c.cv > lead.v + .4 ? 1 : 0, 6, dt); c.s += c.cv * c.dir * dt;
+  // With others, traffic is a timetable: every lane rolls at one speed, and which slots are filled follows from the room's
+  // number, so all riders see the same cars in the same places without a single message about them.
+  timetable(B, riders) {
+    const L = this.lanesOf ||= [[[-5.55, 35, 190, .5], [-1.85, 31, 190, .5], [1.85, 27.5, 190, .5], [5.55, 24.5, 190, .55], [-14.2, -30, 160, .66], [-18, -33, 160, .66], [-21.8, -36, 170, .6]], [[-1.8, 21, 200, .62], [1.8, 17, 200, .62], [-12.6, -17, 120, .7]], [[1.75, 15, 160, .62], [-1.75, -16, 170, .62]]][this.id];
+    const t = this.shared.now(), sd = this.shared.seed % 997, far = this.route.len * CH - 120, dq = Math.sqrt(this.dens), M = this.slots ||= new Map(), out = [];
+    L.forEach(([x, v, sp0, occ], j) => { const sp = sp0 / dq, base = v * t; for (let n = Math.ceil((B.s - 130 - base) / sp); n * sp + base < B.s + far; n++) { const s = n * sp + base + sp * .32 * (hash(n, j * 7 + sd) - .5); if (s < 0 || hash(n * 1.31, j * 13 + sd + 3) > Math.min(occ * dq, .96)) continue;
+      const k = j * 1e8 + n; let c = M.get(k); if (!c) { const r = hash(n, j + sd * 2 + 50), slow = v > 0 && (this.id !== 0 || j > 1); c = { dir: Math.sign(v), type: r < .47 ? 0 : r < .75 ? 1 : r < .87 || this.id === 2 || v > 0 && !slow ? 3 : 2, col: CCOL[hash(n, j + sd + 9) * CCOL.length | 0], brake: 0, bl: 0, x, tx: x, v: Math.abs(v), cv: Math.abs(v), dg: 0 }; M.set(k, c); }
+      let dg = 0; if (v > 0) for (const r of riders) { const d = r.s - s; if (d > -5 && d < 46 && r.v < c.v && Math.abs(r.x - x) < 1.9) dg = (r.x > x ? -1 : 1) * 2.3 * smooth(46, 18, d); } c.dg = damp(c.dg, dg, 2.2, .016); c.x = x + c.dg; c.s = s; c.seen = t; out.push(c); } });
+    for (const [k, c] of M) if (c.seen !== t) M.delete(k); this.cars = out; }
+  updateTraffic(dt, B, riders) {
+    if (this.shared) return this.timetable(B, riders || [B]);
+    const far = this.route.len * CH - 120; for (const c of this.cars) { const lead = c.dir > 0 ? this.cars.find(o => o !== c && o.dir > 0 && Math.abs(o.x - c.x) < 1.6 && o.s > c.s && o.s - c.s < 24) : null; let vt = lead ? Math.min(c.v, lead.v * .96) : c.v; if (c.dir > 0 && B.s > c.s && B.s - c.s < 34 && Math.abs(B.x - c.x) < 1.7) vt = Math.min(vt, B.v * .95); c.cv = damp(c.cv ?? c.v, vt, .8, dt); c.brake = damp(c.brake, lead && c.cv > lead.v + .4 ? 1 : 0, 6, dt); c.s += c.cv * c.dir * dt;
       if (c.dir > 0 && this.id === 0) { if (c.lc > 0) { c.lc -= dt; c.bl = Math.sign(c.tx - c.x) * (Math.abs(c.tx - c.x) > .1 ? 1 : 0); if (c.lc < 2.6) c.x += clamp(c.tx - c.x, -1.5 * dt, 1.5 * dt); } else { c.bl = 0; if (rnd() < dt * .035 && c.s - B.s > 90) { const l = clamp(c.lane + (rnd() < .5 ? -1 : 1), 0, 3), tx = this.route.lanes[l]; if (!this.cars.some(o => o !== c && o.dir > 0 && Math.abs(o.tx - tx) < 1.5 && Math.abs(o.s - c.s) < 22)) { c.lane = l; c.tx = tx; c.lc = 5.5; } } } }
       const d = c.s - B.s; if (c.dir > 0 ? d < -90 : d < -60) { let s = B.s + far * (.55 + .4 * rnd()); for (let k = 0; k < 6 && this.cars.some(o => o !== c && o.dir === c.dir && Math.abs(o.s - s) < 26); k++) s += 30; this.newCar(c, s, c.dir); c.cv = c.v; } else if (d > far + 80 && c.dir > 0) c.s = B.s - 55 - rnd() * 20, c.cv = c.v, c.back = 1; } }
   sync(B, cam, dt) { // B: bike {s,x,pos}; world is kept bike-relative so GPU floats stay small
@@ -313,7 +330,10 @@ G.World = class {
     const nearC = []; for (const c of this.cars) { const rel = Math.abs(B.v - (c.cv || c.v) * c.dir) / Math.max(B.v, 6); T.at(c.s, c.x, o); const X = o.x - B.pos.x, Y = o.y - B.pos.y, Z = o.z - B.pos.z, h = o.h + (c.dir < 0 ? Math.PI : 0) + (c.dir > 0 ? clamp(c.tx - c.x, -1, 1) * .03 : 0); c.wx = X; c.wy = Y; c.wz = Z; c.wh = h; const ds = c.s - B.s; if (ds < -120 || ds > this.route.len * CH - 100) continue; const im = this.carIM[c.type], n = cnt[c.type]; if (n < 24) { M.compose(V3(X, Y, Z), q.setFromEuler(e.set(Math.atan(o.sl) * c.dir, -h, 0, 'YXZ')), V3(1, 1, 1)); im.setMatrixAt(n, M); im.geometry.attributes.iC.setXYZ(n, ...c.col); im.geometry.attributes.iS.setXYZW(n, c.brake, c.bl < 0 ? 1 : 0, c.bl > 0 ? 1 : 0, clamp(rel, 0, 3) * .45 + .55); cnt[c.type]++; }
       const O = CARS[c.type], sh = Math.sin(h), ch = Math.cos(h); if (night > .5) for (const s of [-1, 1]) { const lx = s * (O.hw - .32); P(X + ch * lx - sh * (O.len + .1), Y + O.ty, Z + sh * lx + ch * (O.len + .1), [1, .05, .035], 1.2 + c.brake * 5, .30, .6, rel); if (c.dir < 0 || ds < 0) P(X + ch * lx + sh * (O.len + .1), Y + O.hy, Z + sh * lx - ch * (O.len + .1), [1, .97, .9], 16, .42, 1.4, rel); }
       nearC.push([Math.abs(ds), c]); }
-    nearC.sort((a, b) => a[0] - b[0]); for (let i = 0; i < 6; i++) { const c = nearC[i]?.[1]; if (c && nearC[i][0] < 110) { U.uCarP.value[i].set(c.wx, c.wy, c.wz, c.brake); U.uCarD.value[i].set(Math.sin(c.wh), -Math.cos(c.wh), CARS[c.type].len, 1); } else { U.uCarP.value[i].set(0, 0, 9999, 0); U.uCarD.value[i].set(0, 1, 2, 1); } } this.near = nearC;
+    this.others = []; for (const r of this.riders || []) { const ds = r.s - B.s; r.seen = false; if (r.hide || ds < -260 || ds > this.route.len * CH - 100 || r.s < 0) continue; T.at(r.s, r.x, o); const X = r.wx = o.x - B.pos.x, Y = r.wy = o.y - B.pos.y, Z = r.wz = o.z - B.pos.z, h = r.wh = o.h + r.psi; r.sl = o.sl; r.seen = true; r.rel = Math.abs(B.v - r.v) / Math.max(B.v, 6);
+      if (night > .5) { const sh = Math.sin(h), ch = Math.cos(h), up = Math.cos(r.lean), sd = Math.sin(r.lean), at = (y, z) => [X + ch * sd * y - sh * z, Y + up * y, Z + sh * sd * y + ch * z], t = at(.95, r.cruiser ? 1.42 : 1.22), f = at(.92, -.68); P(...t, [1, .05, .035], 1.4 + r.brk * 6, .24, .7, r.rel); if (ds < -1.5) P(...f, [.97, .98, 1], 15, .40, 1.5, r.rel); }
+      this.others.push([Math.abs(ds), { wx: X, wy: Y, wz: Z, wh: h, brake: r.brk, bike: 1 }]); }
+    const lit = nearC.concat(this.others); lit.sort((a, b) => a[0] - b[0]); nearC.sort((a, b) => a[0] - b[0]); for (let i = 0; i < 6; i++) { const c = lit[i]?.[1]; if (c && lit[i][0] < 110) { U.uCarP.value[i].set(c.wx, c.wy, c.wz, c.brake); U.uCarD.value[i].set(Math.sin(c.wh), -Math.cos(c.wh), c.bike ? 1.1 : CARS[c.type].len, c.bike ? 2 : 1); } else { U.uCarP.value[i].set(0, 0, 9999, 0); U.uCarD.value[i].set(0, 1, 2, 1); } } this.near = nearC;
     this.carIM.forEach((m, i) => { m.count = cnt[i]; m.instanceMatrix.needsUpdate = true; m.geometry.attributes.iC.needsUpdate = true; m.geometry.attributes.iS.needsUpdate = true; });
     if (lp.p) for (let k = k0; k < k0 + this.route.len * 2 - 1; k++) { const I = U.uLampI.value[mod(k, 20)]; if (I < .1) continue; for (let j = 0; j < 2; j++) { T.at((k + .5) * 50, lp.x[j], o); P(o.x - B.pos.x, o.y - B.pos.y + lp.h, o.z - B.pos.z, lp.col, 26 * I * (this.id ? .8 : 1), this.id ? .42 : .55, 1.6); } }
     if (night > .5) for (const c of this.city) P(c.x, c.y, c.z, c.c, c.i * 1.1, 5.5, .3);

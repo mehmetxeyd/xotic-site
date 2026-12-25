@@ -28,8 +28,37 @@ THE SOFTWARE.
 
 SIL Open Font License 1.1, see fonts/LICENSE-BarlowCondensed.txt
 
-Everything else is made by the game's own code while you play: the roads, the
-bikes, the sky, the weather and every sound. There are no recordings in the game.
-The Ice 600 is computed from the strength of each engine harmonic, measured on a
-recording of a real bike; the other eleven engines are worked out from their
-firing order. The bikes and their names are made up.
+== Engine recordings (sounds/, js/reels.js) ==
+
+Cut, filtered, re-timed and looped from recordings that their makers gave away on
+freesound.org under Creative Commons Zero 1.0 (public domain,
+https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks for no credit; thank you
+all the same:
+
+  FM 01 Roulage, by BranCorvus                        https://freesound.org/s/743981/
+  Harley_01.wav, by allencote                         https://freesound.org/s/81068/
+  Harley Davidson RoadKing MCJ aftermarket pipes,
+    by valeriocn                                      https://freesound.org/s/869327/
+  KawasakiZX6RStart.wav, by Sclolex                   https://freesound.org/s/211668/
+  Kawasaki Ninja Burnout, by Hurry_Joe33              https://freesound.org/s/428191/
+  sports_motorbike_motor_engine_r6, by bodhistone     https://freesound.org/s/855305/
+  Ducati Panigale V4.wav, by rsn267                   https://freesound.org/s/584115/
+  Ducati Panigale V4 sample 2.wav, by rsn267          https://freesound.org/s/584116/
+  Ducati Monster 821 exhaust sound, by rsn267         https://freesound.org/s/501550/
+  ducati_696_monster.wav, by Sclolex                  https://freesound.org/s/210532/
+  Triumph Rocket 3 exhaust.wav, by rsn267             https://freesound.org/s/584586/
+  motorbike crm 250 cc onboard ride pullaway.wav,
+    by martian                                        https://freesound.org/s/148868/
+  start up engine CRF1000 africa twin 2,
+    by alopezdesign                                   https://freesound.org/s/515106/
+  Motorcycle Accelerate and Cruise 24-sec,
+    by brucehep                                       https://freesound.org/s/724077/
+  Single Cylinder Motorcycle, by richwise             https://freesound.org/s/361407/
+  motorcycle dirt bike motocross onboard idle start
+    accelerate fast.wav, by kyles                     https://freesound.org/s/450020/
+
+The titles are the recordists' own. The bikes in the game and their names are made up,
+and no maker named above has anything to do with it.
+
+Everything else is made by the game's own code while you play: the roads, the bikes,
+the sky, the weather, the wind and the rest of the sound.

@@ -89,7 +89,7 @@ vec3 carSpill(vec3 P,vec3 N){
     float back=-al-uCarD[i].z, fr=al-uCarD[i].z;
     if(back>-.3&&back<14.) c+=vec3(1.,.035,.02)*(.10+.5*uCarP[i].w)*exp(-back*.34)*exp(-la*la*.45/(1.+back*.25))*smoothstep(-.3,.4,back);
     if(fr>-.2&&fr<34.) c+=vec3(1.,.93,.8)*.55*exp(-la*la/(2.+fr*.7))*smoothstep(-.2,2.5,fr)*exp(-fr*.075);
-  } return c*(.4+.6*max(N.y,0.))*uCarD[0].w*(1.-uDay); }
+  } return c*(.4+.6*max(N.y,0.))*min(uCarD[0].w,1.)*(1.-uDay); }
 vec3 fogIt(vec3 c,float d){ return mix(uFogCol,c,exp(-d*uFogD)); }
 // exponential height fog integrated analytically along the view ray
 vec3 fogP(vec3 c,vec3 P,float d){ float k=clamp((P.y-cameraPosition.y)/uFogH,-5.,20.); float e=exp(-clamp(cameraPosition.y/uFogH,-3.,8.)); float f=abs(k)<.01?1.:(1.-exp(-k))/k; float T=exp(-d*uFogD*e*f); float lift=1.+uLampCol.g*.0006*(1.-uDay)*smoothstep(14.,0.,P.y)*smoothstep(10.,160.,d)*step(uFogH,100.); return mix(uFogCol*lift,c,T); }
