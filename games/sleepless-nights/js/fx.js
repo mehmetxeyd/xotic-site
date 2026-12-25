@@ -13,7 +13,7 @@ export class Flame {
     this.h = new Float32Array(32); this.v = 0; this.sus = 0; this.acc = 0; this.t = 0; this.level = 0;
     this.u = { uHist: { value: this.h }, uCamL: { value: new T.Vector3() }, uFlow: { value: 16 }, uSeed: { value: Math.random() * 9 }, uLen: { value: .66 } }; this.len = this.u.uLen;
     const g = new T.BoxGeometry(2.6, 2.3, 5.4); g.translate(0, 1.12, -2.24 - 2.7);
-    const m = raw({ ...U, ...this.u }, PATH + `in vec3 position;out vec3 vL;void main(){vL=position;mat4 M=modelMatrix;M[0].y*=uMir;M[1].y*=uMir;M[2].y*=uMir;M[3].y*=uMir;vec3 p=(M*vec4(position,1.)).xyz;p.y*=uMir;gl_Position=uVP*vec4(roadToWorld(p),1.);}`,
+    const m = raw({ ...U, ...this.u }, PATH + `in vec3 position;out vec3 vL;void main(){vL=position;vec3 p=(modelMatrix*vec4(position,1.)).xyz;p.y*=uMir;gl_Position=uVP*vec4(roadToWorld(p),1.);}`,
       NOISE + /* glsl */`in vec3 vL;uniform sampler3D uVol;uniform float uHist[32];uniform vec3 uCamL;uniform float uFlow,uSeed,uT,uQ,uLen;
       float hist(float a){a=clamp(a*110.,0.,30.99);int i=int(a);return mix(uHist[i],uHist[i+1],a-float(i));}
       void main(){vec3 ro=uCamL,rd=normalize(vL-uCamL);vec3 lo=vec3(-1.3,-.03,-7.6),hi=vec3(1.3,2.27,-2.24);vec3 a=(lo-ro)/rd,b=(hi-ro)/rd,mn=min(a,b),mx=max(a,b);float t0=max(max(mn.x,mn.y),max(mn.z,0.)),t1=min(mx.x,min(mx.y,mx.z));if(t1<=t0)discard;

@@ -21,7 +21,7 @@ void main(){vec3 l=aPos.xyz*uScale;vL=l;vAO=aPos.w;vM=int(round(aNor.w*127.));vN
 #ifdef INST
   float c=cos(iP.w),s=sin(iP.w);vec3 p=vec3(c*l.x+s*l.z,l.y,c*l.z-s*l.x)+vec3(iP.x,iP.y,iP.z);vN=vec3(c*aNor.x+s*aNor.z,aNor.y,c*aNor.z-s*aNor.x);vC=iC;
 #else
-  mat4 M=modelMatrix;M[0].y*=uMir;M[1].y*=uMir;M[2].y*=uMir;M[3].y*=uMir;vec3 p=(M*vec4(l,1.)).xyz;vN=mat3(M)*aNor.xyz;
+  vec3 p=(modelMatrix*vec4(l,1.)).xyz;vN=mat3(modelMatrix)*aNor.xyz;
 #endif
   vP=p;p.y*=uMir;gl_Position=uVP*vec4(roadToWorld(p),1.);}`;
 
