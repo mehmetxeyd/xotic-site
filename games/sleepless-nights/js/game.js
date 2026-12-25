@@ -10,10 +10,19 @@ const laneX = (l, u) => LANES[l] + (l === 4 ? -.15 + u : l === 0 ? .15 - u : (u 
 const hash = (n, l, i) => { let h = Math.imul(n | 0, 374761393) ^ Math.imul(l * 7 + i + 1, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 
 export class Engine { // rev counter, gearbox, combustion events. The same rpm value drives needle, sound and flames.
-  constructor(seed) { this.R = rng(seed); const R0 = seed % 7; this.rpm = IDLE; this.gear = 1; this.load = 0; this.shiftT = 0; this.cut = false; this.pops = 0; this.popT = 0; this.events = []; this.manual = false; this.q = []; this.blip = 0; this.up = false; this.brk = 0; this.snd = 0; this.hold = 0; this.v8 = false; this.lim = 0; this.pull = 1; this.t = R0 * 9; } // v8 follows the engine picked in the menu. It shifts like the real one: a cut and a bark going up, one clean blip going down, a soft burble off the throttle
+  constructor(seed) { this.R = rng(seed); const R0 = seed % 7; this.rpm = IDLE; this.gear = 1; this.load = 0; this.shiftT = 0; this.cut = false; this.pops = 0; this.popT = 0; this.events = []; this.manual = false; this.q = []; this.blip = 0; this.up = false; this.brk = 0; this.snd = 0; this.hold = 0; this.v8 = false; this.lim = 0; this.pull = 1; this.t = R0 * 9; this.hit = 0; this.hitT = 9; this.hitK = 0; this.stage = 0; this.armed = true; } // v8 follows the engine picked in the menu. It shifts like the real one: a cut and a bark going up, one clean blip going down, a soft burble off the throttle
   fire(a) { this.events.push(a); }
   volley(a, t = 0) { // one bark, then the leftover fuel puffs out, slower and slower
     const R = this.R; if (R() < .5) this.q.push([t - .03, a * (.3 + .2 * R())]); this.q.push([t, a * (.70 + .32 * R())]); let g = .05 + .03 * R(), at = t; for (let i = 0, n = 1 + Math.floor(R() * 3); i < n; i++) { at += g; g *= 1.25 + .5 * R(); this.q.push([at, a * (.26 + .30 * R())]); }
+  }
+  // Standing starts. gas and foot are the pedals themselves, before any smoothing: the roar answers the foot, not the needle.
+  // Gas against the brake holds the engine back, a tense growl. The moment the brake lets go, or the gas is stabbed from a standstill, the revs snap up at once, full throat, and settle while the clutch bites
+  start(dt, v, thr, mode) {
+    const gas = this.gas ?? thr, foot = this.foot ?? this.brk, still = v < 4 && this.gear === 1, free = mode === 'free'; this.hitT += dt;
+    const back = still && !free && gas > .3 && foot > .3; this.stage = damp(this.stage, back ? 1 : 0, back ? 14 : 40, dt); if (this.stage < .001) this.stage = 0;
+    if (still && gas > .35 && foot <= .3 && (free ? this.armed === true : this.armed)) { this.hitK = (free ? .75 : this.stage > .3 ? 1 : .9) * clamp(gas * 1.15, .5, 1); this.hitT = 0; this.stage = 0; this.armed = free ? 'go' : false; this.q.push([.03, .5 * this.hitK]); } // 'go': already revving on the grid, the next hit comes when the race starts
+    else if (still && (gas < .12 || back)) this.armed = true; else if (!still) this.armed = false;
+    if (gas < .12) this.hitK = damp(this.hitK, 0, 16, dt); const u = this.hitT; this.hit = this.hitK > .01 && u < 3 ? this.hitK * (u < .16 ? 1 : Math.exp(-(u - .16) / .42)) : 0; if (this.hit < .004) this.hit = 0;
   }
   shift(d, v) { const g = clamp(this.gear + d, 1, 7); if (g === this.gear) return; if (d < 0 && v / TOP[g - 1] > 1.04) return; this.gear = g; this.up = d > 0; const R = this.R;
     if (this.v8) { this.shiftT = d > 0 ? .09 : .115 + .045 * R(); if (d > 0 && this.load > .55) { this.hold = this.load; this.q.push([.080, .95 + .2 * R()]); if (R() < .4) this.q.push([.15 + .06 * R(), .3 + .2 * R()]); } else if (d < 0 && this.rpm > 2200) { this.blip = .84 + .16 * R(); this.q.push([.06, .42 + .25 * R()]); if (R() < .45) this.q.push([this.shiftT + .06 + .08 * R(), .18 + .2 * R()]); this.pops = 0; } return; }
@@ -22,10 +31,11 @@ export class Engine { // rev counter, gearbox, combustion events. The same rpm v
     this.events.length = 0; this.cut = false; this.t += dt; const drive = v / TOP[this.gear - 1] * 8350, t = this.t, idle = this.v8 ? 900 : IDLE + 9 * Math.sin(t * 2.3) + 7 * Math.sin(t * 5.1 + 1); let tgt; // the V8 idles dead even
     // the limiter: the engine leans against the line and trembles there, pulling all the time. No jumps, no cuts: that would be a stutter, not a roar
     const line = mode === 'free' && this.twoStep ? LAUNCH : REDLINE, held = q => { const on = thr > .3 && q > line - 60 && this.rpm > line - 420; this.lim = damp(this.lim, on ? 1 : 0, on ? 16 : 10, dt); return Math.min(q, line - 70 + this.lim * (38 * Math.sin(t * 71) + 22 * Math.sin(t * 113 + 2) + 20 * Math.sin(t * 9.7))); };
-    if (mode === 'free') { tgt = thr > .05 ? idle + thr * 8600 : idle; const q = held(tgt), near = Math.abs(q - this.rpm) < 900; this.rpm = damp(this.rpm, q, thr > .05 ? (near ? 22 : 5.2) : 2.4, dt); this.pull = 1; }
+    this.start(dt, v, thr, mode); const snap = this.hit > 0 && this.hitT < .30;
+    if (mode === 'free') { tgt = thr > .05 ? idle + thr * 8600 : idle; const q = held(tgt), near = Math.abs(q - this.rpm) < 900; this.rpm = damp(this.rpm, q, thr > .05 ? (near ? 22 : snap ? 15 : 5.2) : 2.4, dt); this.pull = 1; }
     else {
-      const slip = this.gear === 1 ? idle + thr * 4300 : idle; tgt = Math.max(drive, slip); const clutch = tgt > drive + 1; tgt = held(tgt); this.pull = clamp((REDLINE + 40 - drive) / 170, 0, 1); // out of revs, out of pull: the speed settles instead of bouncing
-      if (this.shiftT > 0) { this.shiftT -= dt; this.rpm = damp(this.rpm, this.up ? tgt : Math.min(tgt * (this.v8 ? 1.12 : 1.085), REDLINE - 40), this.up ? 34 : this.v8 ? 30 : 24, dt); } else this.rpm = damp(this.rpm, tgt, this.v8 || !clutch ? 26 : tgt > this.rpm ? 11 : 6, dt); // the clutch slips: revs glide
+      let slip = this.gear === 1 ? idle + thr * 4300 : idle; if (this.stage > 0) slip += (Math.min(slip, 4150 + 70 * Math.sin(t * 47) + 50 * Math.sin(t * 29 + 1)) - slip) * this.stage; if (this.hit > 0) slip = Math.max(slip, slip + (idle + 6400 - slip) * this.hit); tgt = Math.max(drive, slip); const clutch = tgt > drive + 1; tgt = held(tgt); this.pull = clamp((REDLINE + 40 - drive) / 170, 0, 1); // out of revs, out of pull: the speed settles instead of bouncing
+      if (this.shiftT > 0) { this.shiftT -= dt; this.rpm = damp(this.rpm, this.up ? tgt : Math.min(tgt * (this.v8 ? 1.12 : 1.085), REDLINE - 40), this.up ? 34 : this.v8 ? 30 : 24, dt); } else this.rpm = damp(this.rpm, tgt, snap && tgt > this.rpm ? 32 : this.v8 || !clutch ? 26 : tgt > this.rpm ? 11 : 6, dt); // the clutch slips: revs glide
       if (!this.manual) { if (drive > 8380 && this.gear < 7) this.shift(1, v); else if (this.gear > 1 && this.shiftT <= 0) { const lower = v / TOP[this.gear - 2] * 8350; if (lower < (thr > .9 ? 7200 : this.brk > .4 ? 7000 : thr > .2 ? 5200 : 4600)) this.shift(-1, v); } }
       this.wheelspin = this.gear === 1 && thr > .8 && v < 16;
     }
@@ -33,7 +43,7 @@ export class Engine { // rev counter, gearbox, combustion events. The same rpm v
     const ld = this.shiftT > 0 ? 0 : thr; if (this.load - ld > .25 && this.rpm > 4200 && this.shiftT <= 0) { if (this.v8 && thr < .4 && this.pops <= 0) this.fire(.5); this.pops = Math.max(this.pops, .9 + 1.1 * this.R()); this.popT = this.v8 ? Math.max(this.popT, .16) : Math.min(this.popT, .03); } this.load = damp(this.load, ld, ld > this.load ? (this.up ? 45 : 24) : 30, dt);
     if (this.pops > 0) { this.pops -= dt; this.popT -= dt; if (this.popT <= 0) { const h = clamp(this.rpm / 6500, .4, 1.1), n = 1 + Math.floor(this.R() * (this.v8 ? 1.6 : 3.2)); let t = 0; for (let i = 0; i < n; i++) { this.q.push([t, (this.v8 ? .12 + .22 * this.R() ** 1.5 : this.R() < .1 ? .75 + .2 * this.R() : .20 + .40 * this.R() ** 1.4) * h]); t += .038 + .070 * this.R(); } this.popT = t + .05 + .30 * this.R() ** 1.4; } if (thr > .4) this.pops = 0; }
     for (let i = this.q.length - 1; i >= 0; i--) if ((this.q[i][0] -= dt) <= 0) { this.fire(this.q[i][1]); this.q.splice(i, 1); }
-    this.blip = this.shiftT > 0 && !this.up ? this.blip : damp(this.blip, 0, this.v8 ? 18 : 13, dt); this.snd = Math.max(this.load, this.blip, this.v8 ? this.shiftT > 0 && this.up ? this.hold : damp(this.snd, 0, 14, dt) : 0); // what the exhaust sounds like: a blip is loud although it drives nothing
+    this.blip = this.shiftT > 0 && !this.up ? this.blip : damp(this.blip, 0, this.v8 ? 18 : 13, dt); this.snd = Math.max(this.load * (1 - .42 * this.stage), this.blip, Math.min(1, this.hit * 1.6), this.v8 ? this.shiftT > 0 && this.up ? this.hold : damp(this.snd, 0, 14, dt) : 0); // what the exhaust sounds like: a blip is loud although it drives nothing
   }
 }
 
@@ -70,7 +80,7 @@ export class Game {
     p.thr = damp(p.thr, inp.thr, 14, dt); p.brake = damp(p.brake, inp.brk, 14, dt); p.hand = inp.hand;
     e.manual = inp.manual; const free = !live; e.twoStep = free; if (inp.up) e.shift(1, p.v); if (inp.dn) e.shift(-1, p.v);
     p.boost = live && inp.boost && p.heat > .01 && p.thr > .3 && p.v > 8; if (p.boost) p.heat = Math.max(0, p.heat - dt * .17);
-    e.brk = p.brake; e.update(dt, p.v, p.thr, free ? 'free' : 'drive');
+    e.brk = p.brake; e.gas = inp.thr; e.foot = inp.brk; e.update(dt, p.v, p.thr, free ? 'free' : 'drive');
     if (live) {
       const wetGrip = 1 - .10 * z.wet, tq = clamp(.55 + .6 * Math.sin(clamp(e.rpm / 8700, 0, 1) * 2.5), .5, 1.1), pw = (p.boost ? 640 : 395) * tq * e.load * e.pull; let a = Math.min(12.2 * wetGrip * (p.boost ? 1.2 : 1), pw / Math.max(p.v, 6)) - .000385 * p.v * p.v - .25 - (1 - e.load) * (1.1 + e.rpm / 8700 * 2.6 * (p.v > 8 ? 1 : .2)); a -= p.brake * 14.5 * wetGrip + (p.hand ? 6.5 : 0) + Math.abs(p.slip) * 5; a -= o.g * 9.8; p.acc = a; p.v = clamp(p.v + a * dt, 0, 120);
     } else { p.v = 0; p.acc = 0; }

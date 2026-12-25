@@ -62,7 +62,7 @@ void main(){int k=vK;vec3 V=uCamR-vP;float d=length(V);V/=d;vec3 N=normalize(vN)
     vec2 u=clamp((f-m0)/(m1-m0),0.,1.);float fy=h11(id.y*1.7+sd*50.),mull=shop?abs(fract(u.x*3.)-.5):abs(u.x-.5);float near=smoothstep(170.,60.,d);
     {float pm=pg.x/(m1.x-m0.x);w*=1.-.85*(shop?comb(u.x*3.,-.0,.02,pm*3.)+comb(u.x*3.,.98,1.,pm*3.):stripe(u.x-.5,.017,pm)*(1.-gl));}
     float on=step(shop?.25:.74-.24*step(.82,fy)-.14*vI.x,h21(id)),t=h21(id+31.),st=h21(id+5.);
-    vec3 c=t<.62?vec3(1.,.66,.33):t<.84?vec3(.86,.93,1.):vec3(.55,.92,.86);c=mix(c,t<.5?vec3(1.,.22,.55):vec3(.28,.5,1.),nn*.5);
+    vec3 c=t<.56?vec3(1.,.60,.25):t<.78?vec3(.70,.86,1.):t<.92?vec3(.30,.90,.90):vec3(1.,.34,.46);c=mix(c,t<.45?vec3(1.,.14,.52):t<.75?vec3(.24,.42,1.):vec3(.10,.85,1.),nn*.62);
     vec3 r=vec3(xf?-V.z:-V.x,-V.y,max(abs(xf?V.x:V.z),.04))+vec3(1e-4,1e-4,0.),B=vec3(cs,shop?6.:3.+2.2*h21(id+9.)),P0=vec3(f*cs,0.),t3=(step(vec3(0),r)*B-P0)/r;float th=min(t3.x,min(t3.y,t3.z));vec3 h=P0+r*th;
     float wc=th==t3.z?.55:th==t3.x?.36:r.y>0.?.80:.13;vec3 lp=h-vec3(B.x*.5,B.y*.92,B.z*.45);float il=1.5/(.55+dot(lp,lp)*.42);
     if(th==t3.z){float bh=.5+1.5*h21(vec2(floor(h.x*1.7),id.x+id.y*3.));wc*=mix(1.,.22,step(h.y,bh)*step(.35,h21(vec2(floor(h.x*1.7)+9.,id.y))));}
@@ -72,20 +72,23 @@ void main(){int k=vK;vec3 V=uCamR-vP;float d=length(V);V/=d;vec3 N=normalize(vN)
     vec4 cc=texture(uConc,q/7.);float led=comb(g.y,0.,.026,pg.y)*.5,pier=step(.82,h11(sd*9.))*comb(g.x/4.+.5,.455,.545,pg.x/4.);
     alb=mix(mix(vec3(.040,.039,.040),vec3(.10,.074,.056),h11(sd*7.)),vec3(.018,.020,.024),gl)*(.45+.8*cc.a)*(1.+led)*(1.-.45*pier);N=normalize(N+vec3((cc.x-.5)*.35,(cc.y-.5)*.35,0.)*(1.-gl)*(1.-w));
     // window reveal: the lintel shades the top of the glass
-    alb*=1.-.8*w;ro=mix(.85,.14,w);sp=.10+.35*w;float nv=abs(dot(N,V));em=pane*on*w*(.16+.85*pow(h21(id+3.),2.6))*(.55+.7*vI.x)*mix(1.,.55,smoothstep(.75,1.,u.y)*(1.-gl));em=mix(em,mix(c,vec3(.85,.72,.62),.5)*(shop?.075:mix(.012,.026,gl))*(.7+.6*vI.x),far); // windows smaller than a pixel: their average, not a lottery
+    alb*=1.-.8*w;ro=mix(.85,.14,w);sp=.10+.35*w;float nv=abs(dot(N,V));em=pane*on*w*(.24+1.15*pow(h21(id+3.),2.6))*(.55+.7*vI.x)*mix(1.,.55,smoothstep(.75,1.,u.y)*(1.-gl));em=mix(em,mix(c,vec3(.85,.72,.62),.5)*(shop?.075:mix(.012,.026,gl))*(.7+.6*vI.x),far); // windows smaller than a pixel: their average, not a lottery
     em+=(uSkyHor*.35+uSkyMid*.9)*w*(.04+.7*pow(1.-nv,4.));
-    if(shop){float band=comb(g.y,.78,.96,pg.y),tiny=smoothstep(.35,.95,pg.x*cs.x*2.3);float hs=h21(id+17.);vec3 sc=hs<.3?vec3(1.,.12,.16):hs<.55?vec3(.12,.75,1.):hs<.8?vec3(1.,.55,.16):vec3(.9,.95,1.);vec2 lt=vec2(f.x*cs.x*2.3,(f.y-.77)/.2);float ink=step(.16,fract(lt.x))*step(.24,h21(vec2(floor(lt.x),id.x)))*step(.22,lt.y)*step(lt.y,.78)*step(.16,f.x)*step(f.x,.50+.36*hs);
-      vec2 cg=vec2(fract(lt.x),(lt.y-.22)/.56);float ch=max(step(abs(cg.x-.58),.42)*step(.24,abs(cg.y-.5)*step(.5,h21(vec2(floor(lt.x)+3.,id.x)))+.12*step(abs(cg.x-.58),.12)),step(abs(cg.x-.28),.11));em=mix(em,sc*.03,band);em+=sc*mix(ink*ch,.10,tiny)*band*1.7*mix(step(.3,h21(id+23.)),.7,far);alb=mix(alb,vec3(.02),band);}
-    if(nn>.3){float P=7.+6.*h11(sd);vec3 nc=h11(sd*17.)<.4?vec3(1.,.10,.45):h11(sd*17.)<.7?vec3(.15,.75,1.):vec3(.55,.25,1.);em+=nc*comb(q.x/P,.485,.515,fw(q.x)/P)*2.1*step(.55,h11(sd*23.))*nn;}
+    if(shop){float band=comb(g.y,.78,.96,pg.y),tiny=smoothstep(.35,.95,pg.x*cs.x*2.3);float hs=h21(id+17.);vec3 sc=hs<.3?vec3(1.,.08,.20):hs<.55?vec3(.06,.72,1.):hs<.75?vec3(1.,.48,.10):hs<.9?vec3(.62,.22,1.):vec3(.9,.95,1.);vec2 lt=vec2(f.x*cs.x*2.3,(f.y-.77)/.2);float ink=step(.16,fract(lt.x))*step(.24,h21(vec2(floor(lt.x),id.x)))*step(.22,lt.y)*step(lt.y,.78)*step(.16,f.x)*step(f.x,.50+.36*hs);
+      vec2 cg=vec2(fract(lt.x),(lt.y-.22)/.56);float ch=max(step(abs(cg.x-.58),.42)*step(.24,abs(cg.y-.5)*step(.5,h21(vec2(floor(lt.x)+3.,id.x)))+.12*step(abs(cg.x-.58),.12)),step(abs(cg.x-.28),.11));em=mix(em,sc*.09,band);em+=sc*mix(ink*ch,.10,tiny)*band*2.6*mix(step(.3,h21(id+23.)),.7,far);alb=mix(alb,vec3(.02),band);}
+    if(nn>.3){float P=7.+6.*h11(sd);vec3 nc=h11(sd*17.)<.4?vec3(1.,.10,.45):h11(sd*17.)<.7?vec3(.15,.75,1.):vec3(.55,.25,1.);em+=nc*comb(q.x/P,.485,.515,fw(q.x)/P)*3.4*step(.45,h11(sd*23.))*nn;em+=nc*exp(-vL.y/7.)*.055*nn*(1.-w*.6);}
+    else if(vI.y>.5||h11(sd*29.)<.5){float hw=h11(sd*19.);vec3 wc=hw<.34?vec3(1.,.42,.12):hw<.58?vec3(.95,.10,.42):hw<.80?vec3(.06,.62,.85):vec3(.36,.20,1.);em+=wc*(.4+alb*9.)*exp(-vL.y/5.5)*.050*(1.-w*.6);} // floodlights at the foot of the wall
     // a lit crown on some of the towers
-    if(vI.y<.5&&h11(sd*37.)>.62){vec3 cc2=h11(sd*41.)<.5?vec3(1.,.62,.28):h11(sd*41.)<.75?vec3(.2,.7,1.):vec3(1.,.2,.3);em+=cc2*smoothstep(.93,1.,vU.y)*.30+cc2*stripe(vU.y-.9955,.0045,fw(vU.y))*1.6;}
+    if(vI.y<.5&&h11(sd*37.)>.45){float hc=h11(sd*41.);vec3 cc2=hc<.34?vec3(1.,.55,.18):hc<.56?vec3(.10,.66,1.):hc<.78?vec3(1.,.12,.34):vec3(.50,.22,1.);em+=cc2*smoothstep(.90,1.,vU.y)*.42+cc2*stripe(vU.y-.9955,.0045,fw(vU.y))*2.6;}
     alb*=smoothstep(-1.,5.,vL.y)*.7+.3;}
   else if(k==7){em=vec3(8.,.25,.12)*smoothstep(.55,.95,sin(uT*2.2+vI.a*9.));}
-  else if(k==8){float id=6.+floor(vI.x*5.99);vec3 c=texture(uSigns,(vec2(mod(id,4.),floor(id/4.))+clamp(vU.xy,.01,.99))*.25).rgb;em=c*c*3.4;alb=vec3(.02);}
+  else if(k==8){float id=6.+floor(vI.x*5.99);vec3 c=texture(uSigns,(vec2(mod(id,4.),floor(id/4.))+clamp(vU.xy,.01,.99))*.25).rgb;em=c*c*4.6;alb=vec3(.02);}
   else if(k==9){alb=vec3(.045,.035,.028)*(.6+.6*texture(uNoise,vU.xy*vec2(1.,6.)).g);}
   else if(k==11){alb=vec3(.12);em=vec3(.30,.75,1.)*.55;}
-  else if(k==13){float z=1./vL.x;alb=vec3(.12)*z;em=vec3(.30,.75,1.)*.55*z+(uSkyMid+uSkyHor*.25)*(1.-z);}
+  else if(k==13){float z=1./vL.x;alb=vec3(.12)*z;em=mix(vec3(.16,.72,1.),vec3(.50,.32,1.),smoothstep(12.,58.,vP.y))*.95*z+(uSkyMid+uSkyHor*.25)*(1.-z);}
   else if(k==12){alb=vec3(.02);}
+  if(k==9||k==3||k==4){float pz=smoothstep(.4,.9,zone2(vP.z).w);if(pz>.01){float h=h11(floor(vI.a*97.)+3.);vec3 uc=h<.40?vec3(1.,.10,.42):h<.75?vec3(.04,.66,.95):vec3(1.,.36,.12);float un=max(-vN.y,0.),cr=exp(-length(vL.xz)*.55);em+=uc*pz*(k==9?vec3(.034)*(8.*exp(-vL.y*.50)+.9)*(.55+9.*alb.g):(k==3?vec3(.055)*(.30+2.6*cr*cr)+alb*1.1*un:alb*(.5+2.2*un)*smoothstep(7.,2.,vL.y)*1.5));}}
+  if(k==0&&vP.y>1.){vec4 b=zone2(vP.z);if(b.x>.5)em+=mix(vec3(.05,.50,1.),vec3(.45,.16,1.),smoothstep(4.,60.,vP.y))*b.x*alb*(3.4*exp(-max(vP.y,0.)/26.)+.35);} // the bridge towers, floodlit
   lightAll(vP,N,V,ro,vec3(.04),gSSS>0.?.4:0.,1.,0.,D,S);vec3 col=alb*D*.32+S*sp+em;
   o=vec4(haze(col,d),1.);}`;
 
