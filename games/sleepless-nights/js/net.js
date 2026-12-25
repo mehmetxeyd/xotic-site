@@ -81,7 +81,7 @@ export class Net {
     const app = this.app, g = app.game, p = g.p, L = this.drivers();
     // agree on a clock: follow the driver with the lowest label
     let ref = null; for (const q of L) if (q.id < (this.id ?? '~') && (!ref || q.id < ref.id)) ref = q; const want = ref ? LAG - ref.off : 0; this.corr = Math.abs(want - this.corr) > 1500 ? want : this.corr + (want - this.corr) * (1 - Math.exp(-dt * .8)); g.shared = this.clock();
-    for (const q of L) { const d = q.d, a = this.age(q), S = d.S + d.v * Math.cos(d.w) * a + .5 * d.a * a * a, x = clamp(d.x + d.v * Math.sin(d.w) * Math.min(a, .25), -9.9, 10.5), k = 1 - Math.exp(-dt * 9); q.v = d.v; if (Math.abs(S - q.S) > 45) { q.S = S; q.x = x; } else { q.S += d.v * dt; q.S += (S - q.S) * k; } q.x += (x - q.x) * k; q.yaw += (d.w - q.yaw) * k; q.spin += d.v * dt; }
+    for (const q of L) { const d = q.d, a = this.age(q), S = d.S + d.v * Math.cos(d.w) * a + .5 * d.a * a * a, x = clamp(d.x + d.v * Math.sin(d.w) * Math.min(a, .25), -9.9, 9.9), k = 1 - Math.exp(-dt * 9); q.v = d.v; if (Math.abs(S - q.S) > 45) { q.S = S; q.x = x; } else { q.S += d.v * dt; q.S += (S - q.S) * k; } q.x += (x - q.x) * k; q.yaw += (d.w - q.yaw) * k; q.spin += d.v * dt; }
     g.peers = L; if ((this.allocT -= dt) <= 0) { this.allocT = .4; this.alloc(p); }
     if ((this.sendT -= dt) <= 0) { this.sendT = this.gap(L, p); this.send(); }
   }

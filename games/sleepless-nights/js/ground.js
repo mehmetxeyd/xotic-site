@@ -2,6 +2,7 @@
 import * as T from './vendor/three.module.min.js';
 import { NOISE, PATH, SKY, LIGHT, CAUSTIC, VERT_COMMON, FRAG_COMMON, HAZE } from './glsl.js';
 import { HILL } from './path.js';
+import { RAIL } from './game.js';
 
 export const raw = (U, vs, fs, extra = {}, defs = '') => new T.RawShaderMaterial({ glslVersion: T.GLSL3, uniforms: U, vertexShader: VERT_COMMON + defs + vs, fragmentShader: FRAG_COMMON + defs + fs, ...extra });
 
@@ -25,7 +26,7 @@ export function makeGround(U, scene) {
     void main(){vec3 p=vec3(aX.x,0.,aS);float z=textureLod(uZone,vec2((p.z-uZoneS)/2048.+.5/512.,.625),0.).y;float S=p.z+uS0;p.y=hillY(p.x,S,z);
     float e=1.5;vN=normalize(vec3(hillY(p.x-e,S,z)-hillY(p.x+e,S,z),2.*e,hillY(p.x,S-e,z)-hillY(p.x,S+e,z)));vP=p;p.y*=uMir;gl_Position=uVP*vec4(roadToWorld(p),1.);}`,
     NOISE + SKY + LIGHT + CAUSTIC + RIPPLE + HAZE + /* glsl */`
-    in vec3 vP,vN;uniform sampler2D uAsph,uConc,uRefl,uSim;uniform vec2 uRes;uniform vec4 uSimO;uniform float uRain,uFrame;uniform vec4 uCA[4];uniform vec2 uTun;
+    in vec3 vP,vN;uniform sampler2D uAsph,uConc,uRefl,uSim;uniform vec2 uRes;uniform vec4 uSimO;uniform float uRain,uFrame;uniform vec4 uCA[4];
     vec3 reflAt(vec2 uv,float lod){return textureLod(uRefl,clamp(uv,vec2(.002),vec2(.998)),lod).rgb;}
     void main(){
       float x=vP.x,s=vP.z,S=s+uS0;vec4 z1=zone1(s),z2=zone2(s),z0=zone0(s);vec3 V=uCamR-vP;float d=length(V);V/=d;
@@ -81,12 +82,12 @@ export function makeGround(U, scene) {
 
   // ---------------- barriers and sound walls ----------------
   const J = (x, sg, tall, id) => [[x + sg * .34, 0, id, 0], [x + sg * .30, .12, id, 0], [x + sg * .10, .42, id, 0], [x + sg * .07, .92, id, tall], [x - sg * .07, .92, id, tall], [x - sg * .10, .42, id, 0], [x - sg * .30, .12, id, 0], [x - sg * .34, 0, id, 0]];
-  const bx = [...J(11.75, -1, 1, 0), ...J(-11, -1, 0, 1), ...J(-33.4, 1, 1, 2)], cut = bx.map((_, i) => i % 8 === 7);
+  const bx = [...J(RAIL, -1, 1, 0), ...J(-11, -1, 0, 1), ...J(-33.4, 1, 1, 2)], cut = bx.map((_, i) => i % 8 === 7);
   const bar = raw(U, PATH + `uniform highp sampler2D uZone;uniform float uZoneS,uS0;in vec4 aX;in float aS;out vec3 vP;out float vI,vH;
     void main(){float u=(aS-uZoneS)/2048.+.5/512.;vec4 z=textureLod(uZone,vec2(u,.375),0.),z2=textureLod(uZone,vec2(u,.625),0.);float S=aS+uS0;
     float wall=smoothstep(.72,.95,z.w)*step(.30,fract(S/240.));vec3 p=vec3(aX.xy,aS);p.y+=aX.w*wall*2.3;vH=.92+wall*2.3;vP=p;vI=aX.z;p.y*=uMir;gl_Position=uVP*vec4(roadToWorld(p),1.);}`,
     NOISE + SKY + LIGHT + HAZE + /* glsl */`in vec3 vP;in float vI,vH;uniform sampler2D uConc;
-    void main(){float S=vP.z+uS0;vec4 z2=zone2(vP.z),z0=zone0(vP.z);if(z0.a>.5)discard;vec3 V=uCamR-vP;float d=length(V);V/=d;vec3 g=cross(dFdx(vP),dFdy(vP));vec3 N=normalize(g);if(dot(N,V)<0.)N=-N;
+    void main(){float S=vP.z+uS0;vec4 z2=zone2(vP.z),z0=zone0(vP.z);if(z0.a>.5)discard;vec3 V=uCamR-vP;float d=length(V);V/=d;vec3 N=flatN(vP);if(dot(N,V)<0.)N=-N;
       vec4 c=texture(uConc,vec2(S,vP.y*1.+vI*3.)/5.),c2=texture(uConc,vec2(S,vP.y)/1.6);N=normalize(N+vec3(0.,(c.x-.5)*.35+(c2.x-.5)*.3,(c.y-.5)*.35+(c2.y-.5)*.3));
       float jt=abs(fract(S/6.)-.5);vec3 alb=vec3(.20,.19,.18)*(.35+.75*c.a)*(.55+.45*c2.a)*mix(1.,.35,smoothstep(.494,.499,jt));alb*=mix(.45,1.,smoothstep(0.,.55,vP.y));
       if(vH>1.4){float rib=abs(fract(S/1.5)-.5);alb*=.75+.25*smoothstep(.1,.16,rib);if(vP.y>vH-.22)alb*=1.35;}
@@ -98,11 +99,11 @@ export function makeGround(U, scene) {
   G.bar = new T.Mesh(strip(bx, stations(-118, 1100), cut), bar);
 
   // ---------------- tunnel shells ----------------
-  const tp = []; for (let i = 0; i <= 6; i++) tp.push([12.1, i * .6, i, 0]); for (let i = 1; i <= 16; i++) { const a = i / 16 * Math.PI / 2; tp.push([12.1 * Math.cos(a) ** .55, 3.6 + 3.3 * Math.sin(a) ** .8, 6 + i, 0]); }
-  const full = [...tp, ...tp.slice(0, -1).reverse().map(p => [-p[0] + .55, p[1], p[2], 1])]; full.forEach((p, i) => { if (p[3] === 0 && p[0] <= 0.001) p[0] = .27; });
+  const kerb = x => [[x, 0, 0, 0], [x, .36, 0, 0], [x + Math.sign(x) * .1, .42, 0, 0]], tp = [...kerb(RAIL - .32), [12.1, .42, 0, 0]]; for (let i = 1; i <= 6; i++) tp.push([12.1, .42 + i * .53, i, 0]); for (let i = 1; i <= 16; i++) { const a = i / 16 * Math.PI / 2; tp.push([12.1 * Math.cos(a) ** .55, 3.6 + 3.3 * Math.sin(a) ** .8, 6 + i, 0]); }
+  const full = [...tp, ...tp.slice(3, -1).reverse().map(p => [-p[0] + .55, p[1], p[2], 1]), ...kerb(-10.72).reverse().map(p => [p[0], p[1], p[2], 1])]; full.forEach((p, i) => { if (p[3] === 0 && p[0] <= 0.001) p[0] = .27; });
   const tun = raw(U, PATH + `in vec4 aX;in float aS;out vec3 vP;out float vI;void main(){vec3 p=vec3(aX.xy,aS);vP=p;vI=aX.z;p.y*=uMir;gl_Position=uVP*vec4(roadToWorld(p),1.);}`,
-    NOISE + SKY + LIGHT + CAUSTIC + HAZE + /* glsl */`in vec3 vP;in float vI;uniform vec2 uTun;uniform sampler2D uConc;
-    void main(){if(vP.z<uTun.x||vP.z>uTun.y)discard;float S=vP.z+uS0;vec3 V=uCamR-vP;float d=length(V);V/=d;vec3 N=normalize(cross(dFdx(vP),dFdy(vP)));if(dot(N,V)<0.)N=-N;
+    NOISE + SKY + LIGHT + CAUSTIC + HAZE + /* glsl */`in vec3 vP;in float vI;uniform vec4 uTun;uniform sampler2D uConc;
+    void main(){if((vP.z<uTun.x||vP.z>uTun.y)&&(vP.z<uTun.z||vP.z>uTun.w))discard;float S=vP.z+uS0;vec3 V=uCamR-vP;float d=length(V);V/=d;vec3 N=flatN(vP);if(dot(N,V)<0.)N=-N;
       float aq=zone1(vP.z).y;vec4 z=zone0(vP.z);vec4 c=texture(uConc,vec2(S,vP.y+vP.x)/6.);vec3 col;vec3 D,Sp;
       if(aq<.5){ // tiled walls, soot, light bands
         vec2 t=vec2(S*1.25,vP.y*2.5);float gr=smoothstep(.47,.5,max(abs(fract(t.x)-.5),abs(fract(t.y)-.5)));bool wall=vP.y<3.6;vec3 alb=wall?mix(vec3(.62,.59,.55),vec3(.14),gr)*(.45+.6*c.a):vec3(.17,.16,.15)*(.4+.8*c.a);

@@ -8,7 +8,7 @@ import { Props } from './props.js';
 import { Flame, Water, makeRain, Sprites, Sparks, Shadows } from './fx.js';
 import { Post } from './post.js';
 import { Audio } from './audio.js';
-import { Game, clamp, lerp, damp, REDLINE } from './game.js';
+import { Game, clamp, lerp, damp, REDLINE, RAIL } from './game.js';
 import { Film } from './film.js';
 import { UI } from './ui.js';
 import { Net } from './net.js';
@@ -17,7 +17,7 @@ const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), V4 = (x = 0, y = 0, 
 const U = { uVP: val(new T.Matrix4()), uMir: val(1), uMirF: val(0), uPath: val(null), uPathS: val(0), uZone: val(null), uZoneS: val(0), uS0: val(0), uT: val(0), uFrame: val(0), uCamR: val(V3()), uCX: val(V3()), uCY: val(V3()), uCZ: val(V3()), uRes: val(new T.Vector2(1, 1)),
   uSkyTop: val(V3()), uSkyMid: val(V3()), uSkyHor: val(V3()), uMoonW: val(V3(-.46, .40, -.79).normalize()), uMoonC: val(V3()), uAurC: val(V3(1, 1, 1)), uSkyP: val(V4()), uCity: val(1), uTunnelIn: val(0), uNoise: val(null), uVol: val(null),
   uPL: val(Array.from({ length: 8 }, () => V4(0, -50, 0, 1))), uPLC: val(Array.from({ length: 8 }, () => V3())), uHead: val(V4()), uHeadC: val(V3()), uMoonR: val(V3(0, 1, 0)), uAmb: val(V3()), uAmbG: val(V3()), uHeading: val(0),
-  uShadow: val(null), uShM: val([0, 1, 2].map(() => new T.Matrix4())), uShS: val(V4()), uShK: val(V4(-1, -1, 0, 0)), uAsph: val(null), uConc: val(null), uRefl: val(null), uSim: val(null), uSimO: val(V4()), uRain: val(0), uCA: val(Array.from({ length: 4 }, () => V4(0, -999, 0, 1))), uTun: val(new T.Vector2(-9, -9)), uDrops: val(null), uSigns: val(null), uWet: val(1), uQ: val(26) };
+  uShadow: val(null), uShM: val([0, 1, 2].map(() => new T.Matrix4())), uShS: val(V4()), uShK: val(V4(-1, -1, 0, 0)), uAsph: val(null), uConc: val(null), uRefl: val(null), uSim: val(null), uSimO: val(V4()), uRain: val(0), uCA: val(Array.from({ length: 4 }, () => V4(0, -999, 0, 1))), uTun: val(V4(-9, -9, -9, -9)), uDrops: val(null), uSigns: val(null), uWet: val(1), uQ: val(26) };
 
 const QUAL = { low: { dpr: .75, msaa: 0, refl: .34, vol: 4, steps: 8, fl: 16 }, medium: { dpr: 1, msaa: 2, refl: .45, vol: 3.2, steps: 12, fl: 22 }, high: { dpr: 1.25, msaa: 4, refl: .5, vol: 3, steps: 14, fl: 28 }, ultra: { dpr: 2, msaa: 4, refl: .66, vol: 2.4, steps: 20, fl: 36 } }, TIERS = ['low', 'medium', 'high', 'ultra'];
 
@@ -96,7 +96,7 @@ export class App {
   }
 
   startFilm() { this.goOffline(); this.film = new Film(); this.state = 'film'; const g = this.game; g.reset(-150); g.p.v = 74; for (let i = 0; i < 8; i++) g.spawn(g.traffic, 0); g.traffic.forEach((c, i) => { c.S = -60 + i * 44; }); g.p.x = -3.6; for (const c of g.traffic) { c.lane = c.lane & 1 ? 0 : 4; c.x = c.tx = c.lane ? 7.2 : -7.2; c.chg = 99; if (c.kind === 'truck') c.kind = 'sedan'; } g.rival = g.race = null; this.camInit = true; this.ui.show('film'); }
-  toGrid() { this.film = null; this.state = 'grid'; this.cd = 5.2; this.lastBeep = 9; const g = this.game; g.shared = this.net.on ? this.net.clock() : null; g.race = null; g.reset(1000); g.startRace(true); this.land(); if (this.net.on) g.traffic = []; this.camInit = true; this.flash = 0; this.ui.show('grid'); this.fadeIn = 0; }
+  toGrid() { this.film = null; this.state = 'grid'; this.cd = 5.2; this.lastBeep = 9; const g = this.game; g.shared = this.net.on ? this.net.clock() : null; g.race = null; g.reset(1000); g.startRace(true); this.land(); if (this.net.on) { g.traffic = []; g.race.s0 = g.p.S; g.race.T0 = g.shared + this.cd; } this.camInit = true; this.flash = 0; this.ui.show('grid'); this.fadeIn = 0; }
   loop(now) { requestAnimationFrame(t => this.loop(t)); const ms = now - this.last; this.last = now; if (this.state === 'pause') return; this.adapt(Math.min(ms, 100)); this.tick(Math.min(ms / 1000, 1 / 20)); this.render(); }
 
   tick(dt) {
@@ -142,7 +142,7 @@ export class App {
     C.fov = this.camInit ? fov : damp(C.fov, fov, k ? 5 : 60, dt); this.camInit = false; C.roll = roll; const near = 1 / (1 + Math.hypot(c[0] - p.x, c[2] + 2.3) / 9), rmb = e.load * (e.rpm / 8700) ** 2;
     const sk = hh * (.004 + .010 * sp) + (this.state === 'poster' ? 0 : (.0035 * rmb + .020 * this.fl.level) * near) + p.shake * .055, n = q => Math.sin(t * 37.1 * q + q * 9) * .5 + Math.sin(t * 61.7 * q + q * 4) * .32 + Math.sin(t * 11.3 * q) * .5;
     C.p.set(c[0] + n(1.03) * sk, Math.max(.16, c[1] + n(1.37) * sk), c[2] + n(.71) * sk); C.t.set(tg[0] + n(.9) * sk * 1.6, tg[1] + n(1.21) * sk * 1.6, tg[2]); this.near = near;
-    const tun = z.tunnel ? 1 : 0; if (tun) C.p.x = clamp(C.p.x, -10.8, 11.2);
+    if (!F && this.state !== 'poster') C.p.x = clamp(C.p.x, -10.4, RAIL - .62); // never inside a wall
     // into world space, relative to the car's point on the path
     const cw = this._cw ||= V3(), tw = this._tw ||= V3(); W.world(p.S, C.p.x, C.p.y, C.p.z, cw); W.world(p.S, C.t.x, C.t.y, C.t.z, tw); const f = tw.clone().sub(cw).normalize(), up = V3(0, 1, 0), rt = f.clone().cross(up).normalize(), u2 = rt.clone().cross(f), cr = Math.cos(C.roll), sr = Math.sin(C.roll), R = rt.clone().multiplyScalar(cr).addScaledVector(u2, sr), Q = u2.clone().multiplyScalar(cr).addScaledVector(rt, -sr);
     const asp = innerWidth / innerHeight, tn = Math.tan(C.fov * Math.PI / 360) * (asp < 1 ? 1.12 : 1), N = .1, Fr = 2400; this.vpPrev ||= new T.Matrix4(); this.vpPrev.copy(this.vp || new T.Matrix4());
@@ -169,7 +169,7 @@ export class App {
     const CA = U.uCA.value, sc = (i, x, s, y) => CA[i].set(x, s, Math.sin(y), Math.cos(y)); sc(0, p.x, 0, this.car.yaw); if (r) sc(1, r.x, r.S - p.S, r.yaw); else CA[1].set(0, -999, 0, 1); for (let i = 0; i < 2; i++) { const q = near[i]?.[1]; if (q) sc(2 + i, q.x, q.S - p.S, q.yaw); else CA[2 + i].set(0, -999, 0, 1); }
     // shadow casters: the two nearest street lamps and the moon
     const S0 = U.uS0.value, k0 = Math.round(S0 / 20), dl = k => k * 20 - S0, k1 = dl(k0) > 0 ? k0 - 1 : k0 + 1, st = k => { const d = Math.abs(dl(k)); const x = clamp((d - 12) / 8, 0, 1); return 1 - x * x * (3 - 2 * x); }, dir = k => { const odd = ((k % 2) + 2) % 2, T1 = z.tunnel; return V3((odd ? -1 : 1) * (T1 ? 3.6 : 8.3) - p.x, (T1 ? 6.25 : 9.3) - .4, dl(k)).normalize(); };
-    this.shL = [{ k: k0, dir: dir(k0), str: st(k0) }, { k: k1, dir: dir(k1), str: st(k1) }, { k: -9, dir: U.uMoonR.value.clone(), str: z.tunnel ? 0 : .9 }]; const tz = this.path.tunnelNear(p.S); if (tz) U.uTun.value.set(tz.s0 - p.S, tz.s1 - p.S); this.ground.tunnel.visible = !!tz; this.ground.sea.visible = z.bridge || this.path.zoneAt(p.S + 1400).bridge || this.path.zoneAt(p.S + 700).bridge ? true : false;
+    this.shL = [{ k: k0, dir: dir(k0), str: st(k0) }, { k: k1, dir: dir(k1), str: st(k1) }, { k: -9, dir: U.uMoonR.value.clone(), str: z.tunnel ? 0 : .9 }]; const tz = this.path.tunnels(p.S), tr = (i, j) => tz[i] ? tz[i][j] - p.S : -9e3; U.uTun.value.set(tr(0, 0), tr(0, 1), tr(1, 0), tr(1, 1)); this.ground.tunnel.visible = tz.length > 0; this.ground.sea.visible = z.bridge || this.path.zoneAt(p.S + 1400).bridge || this.path.zoneAt(p.S + 700).bridge ? true : false;
     // volumetrics
     const u = this.post.u, W = this._lw ||= V3(), cs = this.cam.p.z; const kc = Math.round((p.S + cs) / 20) - (this.cam.t.z < cs ? 8 : 1); for (let i = 0; i < 10; i++) { const k = kc + i, s = k * 20, zz = this.path.zoneAt(s), odd = ((k % 2) + 2) % 2; const li = zz.li * (zz.tunnel ? .5 : 1); this.path.world(p.S, (odd ? -1 : 1) * (zz.tunnel ? 3.6 : 8.3), zz.tunnel ? 6.2 : 9.3, s - p.S, W); u.uLW.value[i].set(W.x - this.camW.x, W.y - this.camW.y, W.z - this.camW.z, 1); u.uLC.value[i].set(zz.lamp[0] * li * 62, zz.lamp[1] * li * 62, zz.lamp[2] * li * 62); }
     for (let i = 0; i < 8; i++) { this.path.world(p.S, L[i].x, L[i].y, L[i].z, W); u.uPLW.value[i].set(W.x - this.camW.x, W.y - this.camW.y, W.z - this.camW.z, L[i].w); }
@@ -180,7 +180,9 @@ export class App {
 
   fill(dt, z) { // instanced traffic, halos, decals, water
     const g = this.game, p = g.p, H = this.halo, D = this.decal, r = this.N?.r; for (const k in this.fleet) this.fleet[k].begin(); H.begin(); D.begin(); const cz = this.cam.p.z;
-    for (const c of g.traffic) { const s = c.S - p.S, t = c.kind === 'truck'; this.fleet[c.kind].push(c.x, 0, s, c.yaw, c.c, Math.min(.98, c.br)); D.push(c.x, s, t ? 2.0 : 1.75, t ? 7.6 : 3.5, 0, 0, 0, 1); if (s < 700) { const ty = t ? .66 : c.kind === 'suv' ? 1.0 : .87, tz = t ? 5.7 : 2.42, b = .8 + c.br * 2.4; if (s - tz > cz) for (const q of [-1, 1]) H.push(c.x + q * (t ? 1.0 : .68), ty, s - tz, .34, 2.6 * b, .10 * b, .10 * b); D.push(c.x, s - tz - 2.4, 1.9, 3.2, .055 * b, .002 * b, .003 * b); D.push(c.x, s + (t ? 17 : 13), 3.0, 9.5, .07, .072, .075); } }
+    const cx = this.cam.p.x, cy = this.cam.p.y, inside = (x, s, w, l, h) => Math.abs(cx - x) < w + .4 && Math.abs(cz - s) < l + .8 && cy < h + .3; // a car the camera is inside of is left out, or its body would hide the world
+    for (const e of this.others) e.car.root.visible = !inside(e.r.x, e.r.S - p.S, 1, 2.4, 1.15);
+    for (const c of g.traffic) { const s = c.S - p.S, t = c.kind === 'truck'; if (inside(c.x, s, t ? 1.25 : .95, t ? 6 : 2.5, t ? 3.7 : c.kind === 'suv' ? 1.75 : 1.45)) continue; this.fleet[c.kind].push(c.x, 0, s, c.yaw, c.c, Math.min(.98, c.br)); D.push(c.x, s, t ? 2.0 : 1.75, t ? 7.6 : 3.5, 0, 0, 0, 1); if (s < 700) { const ty = t ? .66 : c.kind === 'suv' ? 1.0 : .87, tz = t ? 5.7 : 2.42, b = .8 + c.br * 2.4; if (s - tz > cz) for (const q of [-1, 1]) H.push(c.x + q * (t ? 1.0 : .68), ty, s - tz, .34, 2.6 * b, .10 * b, .10 * b); D.push(c.x, s - tz - 2.4, 1.9, 3.2, .055 * b, .002 * b, .003 * b); D.push(c.x, s + (t ? 17 : 13), 3.0, 9.5, .07, .072, .075); } }
     for (const c of g.onc) { const s = c.S - p.S, t = c.kind === 'truck'; if (s > 1000) continue; this.fleet[c.kind].push(c.x, 0, s, Math.PI, c.c, 1); D.push(c.x, s, t ? 2.0 : 1.75, t ? 7.6 : 3.5, 0, 0, 0, 1); const hz = t ? 5.1 : 2.4, y = t ? 1.03 : .66; if (s - hz > cz) for (const q of [-1, 1]) H.push(c.x + q * (t ? .9 : .70), y, s - hz, .55, 9, 9.6, 10.6, 1); else for (const q of [-1, 1]) H.push(c.x + q * .68, t ? .66 : .87, s + hz, .18, 1.8, .06, .08); D.push(c.x, s - 13, 3.2, 10, .10, .105, .115); }
     for (const [car, s, own] of [[this.car, 0, 1], ...this.others.map(e => [e.car, e.r.S - p.S, 0])]) { D.push(car.x, s, 1.7, 3.2, 0, 0, 0, 1); if (cz > s + 2) for (const q of [-1, 1]) { const w = this.toRoad(car, q * .67, .43, 2.24, s); H.push(w[0], w[1], w[2], .60, 1.5, 1.7, 2.0, .8); } else if (cz < s - 6) for (const q of [-1, 1]) { const w = this.toRoad(car, q * .70, .78, -2.33, s); H.push(w[0], w[1], w[2], .5, 1.3, .045, .09); } }
     const k0 = Math.floor((p.S - 60) / 20); for (let i = 0; i < 62; i++) { const k = k0 + i, S = k * 20, zz = this.path.zoneAt(S); if (!zz.li || zz.tunnel) continue; const odd = ((k % 2) + 2) % 2, l = zz.lamp, q = 13 * zz.li; H.push(odd ? -8.3 : 8.3, 9.38, S - p.S, .8, l[0] * q, l[1] * q, l[2] * q, .3); if (odd) H.push(-15.6, 9.38, S - p.S, .8, l[0] * q, l[1] * q, l[2] * q, .2); }
