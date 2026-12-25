@@ -13,7 +13,7 @@ body[data-state=fly] #c{cursor:crosshair}body[data-state=fly][data-steer=lock] #
 #boot b{font:italic 700 30px/1.1 B612,Verdana,sans-serif}#boot span{color:var(--dim)}#boot i{width:200px;height:3px;background:rgba(255,255,255,.14);display:block}#boot u{display:block;height:100%;width:0;background:var(--fire);transition:width .3s}
 body[data-state] #boot{display:none}
 .panel{position:fixed;inset:0;display:none;overflow:auto;scrollbar-width:thin}
-body[data-state=menu] #menu{display:block}body[data-state=pause] #paused{display:grid}body:not([data-state=fly]) #hud{visibility:hidden}
+body[data-state=menu] #menu{display:block}body[data-state=pause] #paused{display:grid}body:not([data-state=fly]) #hud{visibility:hidden}body.out :is(#hud,#touch,#meet,#msg,#hint){display:none!important}
 .back{display:inline-flex;align-items:center;min-height:32px;margin:-8px 0 6px;color:#cfd2e4;text-decoration:none}.back:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}@media(pointer:coarse){.back{min-height:44px;margin:-12px 0 0}}
 #menu{background:linear-gradient(90deg,rgba(5,6,16,.82),rgba(5,6,16,.50) 38%,transparent 66%)}
 .col{width:min(500px,100%);padding:calc(clamp(18px,4.4vh,48px) + env(safe-area-inset-top)) calc(clamp(16px,3.4vw,52px) + env(safe-area-inset-right)) calc(clamp(18px,4.4vh,48px) + env(safe-area-inset-bottom)) calc(clamp(16px,3.4vw,52px) + env(safe-area-inset-left))}#menu .col{width:min(600px,100%)}
