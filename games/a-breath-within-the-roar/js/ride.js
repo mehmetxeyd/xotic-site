@@ -64,7 +64,10 @@ G.Ride = {
     const grip = lerp(id === 2 ? 1.18 : 1.05, .70, this.wetK), ml = Math.atan(grip * (K.lean || 1));
     this.gust = damp(this.gust || 0, vnoise(this.time * .9, 41) + .6 * vnoise(this.time * 2.7, 7), 6, dt); // one gust pushes the bike, the rider's head and the wind noise
     const wob = (1 - smooth(2, 9, b.v)) * .020 * vnoise(this.time * 1.6, 5) + this.gust * .010 * smooth(18, 62, b.v);
-    const lt = b.v < .4 ? -.045 : clamp(Math.atan(yaw * vv / GR), -ml, ml) + wob;
+    let lt = b.v < .4 ? -.045 : clamp(Math.atan(yaw * vv / GR), -ml, ml) + wob;
+    // Unassisted: the bars tip the bike and that is all. Hold a side and it goes down further, let go and it slowly stands up again by itself, still
+    // heading wherever it now points. Nothing follows the bend or straightens the line for you; at speed it is heavier to turn in, as wheels that spin fast are.
+    if (riding && this.opt.steer === 'free') { const full = Math.min(ml, lerp(52, 36, fast) * DEG) * (b.wh > .08 ? .35 : 1) * smooth(.4, 6, b.v), on = Math.abs(b.st) > .06; b.tip = damp(b.tip ?? b.lean, b.st * full, on ? lerp(2.5, 1.6, fast) / heavy : lerp(2.2, 1.7, fast), dt); if (b.v >= .4) lt = b.tip + wob * 1.5; } else b.tip = b.lean;
     const w = lerp(8.6, 5.9, fast) / heavy, rm = lerp(2.5, 1.35, fast) / heavy;
     b.leanV = clamp(b.leanV + ((lt - b.lean) * w * w - 2 * w * .96 * b.leanV) * dt, -rm, rm); b.lean += b.leanV * dt;
     const yr = b.v < .4 ? 0 : Math.tan(b.lean) * GR / vv; b.psi = clamp(b.psi + (yr - kap * b.v * Math.cos(b.psi)) * dt, -.9, .9);

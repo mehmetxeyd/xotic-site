@@ -80,6 +80,7 @@ input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--hot)}
 @media(max-width:560px),(max-height:660px){#bikes{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(16px,3.2vw,40px));padding-inline:clamp(16px,3.2vw,40px)}#bikes button{flex:0 0 150px}#menu>div:first-child{margin-block:0 auto}}@media(max-height:480px){.go{box-shadow:0 0 0 100vmax #03060c;clip-path:inset(-8px -100vmax -60px -100vmax)}.sub{display:none}h1{font-size:34px}h1 span{display:inline}.row{margin:4px 0}#menu>div:first-child{width:min(640px,100%)}#spec{margin-top:4px}}
 @media(max-width:560px){#menu{background:linear-gradient(0deg,rgba(0,2,5,.92),rgba(0,2,5,.4) 75%,transparent)}.row{padding-left:0}.row>span{position:static;transform:none;width:100%;margin-bottom:-4px}}
 @media(max-height:660px),(max-width:560px){.back{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));margin:0;text-shadow:0 1px 8px #000}}@media(max-height:400px){#spec{padding-left:128px}}@media(max-width:400px) and (max-height:600px){#menu:not(.wake) .sub{display:none}h1{font-size:40px}}
+.pair{display:flex;flex-wrap:wrap;gap:0 20px;margin-block:-8px}@media(max-height:760px){.pair{margin-block:-5px}}@media(max-height:480px){.pair{margin-block:-4px}}@media(min-width:561px){.pair{margin-right:-36px}.pair .row{flex-wrap:nowrap}.pair .row+.row{padding-left:70px}}
 @media(prefers-reduced-motion:reduce){#msg,#hint,#stage::after{transition:none}#menu.wake{animation:none}}
 </style>
 </head>
@@ -93,7 +94,10 @@ input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--hot)}
 <p class="sub" id="sub">Cold air, an empty road, and a quiet place inside the noise. Headphones on.</p>
 <div class="row"><span>Route</span><button data-k="route" data-v="highway">Highway</button><button data-k="route" data-v="boulevard">Boulevard</button><button data-k="route" data-v="mountain">Mountain</button></div>
 <div class="row"><span>Weather</span><button data-k="weather" data-v="clear">Clear</button><button data-k="weather" data-v="cloudy">Cloudy</button><button data-k="weather" data-v="fog">Fog</button><button data-k="weather" data-v="rain">Rain</button></div>
+<div class="pair">
 <div class="row"><span>Look</span><button data-k="look" data-v="dream">Dream</button><button data-k="look" data-v="crisp">Crisp</button></div>
+<div class="row"><span>Steering</span><button data-k="steer" data-v="help">Assisted</button><button data-k="steer" data-v="free">Unassisted</button></div>
+</div>
 <div class="row" id="lightRow" hidden><span>Light</span><button data-k="night" data-v="false">Day</button><button data-k="night" data-v="true">Night</button></div>
 <div id="bikes" role="group" aria-label="Bike"></div><p id="spec"></p>
 <div id="room" aria-label="Ride with others">
@@ -112,6 +116,7 @@ input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--hot)}
 <div class="row"><span>Traffic</span><button data-k="traffic" data-v="light">Light</button><button data-k="traffic" data-v="normal">Normal</button><button data-k="traffic" data-v="heavy">Heavy</button></div>
 <div class="row"><span>Map</span><button data-k="map" data-v="true">On</button><button data-k="map" data-v="false">Off</button></div>
 <div class="row"><span>Gearbox</span><button data-k="manual" data-v="false">Automatic</button><button data-k="manual" data-v="true">Manual</button></div>
+<div class="row"><span>Steering</span><button data-k="steer" data-v="help">Assisted</button><button data-k="steer" data-v="free">Unassisted</button></div>
 <div class="row"><span>Wheelie</span><button data-k="assist" data-v="true">Balanced</button><button data-k="assist" data-v="false">No assist</button></div>
 <div class="row"><span>Units</span><button data-k="mph" data-v="false">km/h</button><button data-k="mph" data-v="true">mph</button></div>
 <div class="row"><span>Quality</span><button data-k="q" data-v="auto">Auto</button><button data-k="q" data-v="low">Low</button><button data-k="q" data-v="medium">Medium</button><button data-k="q" data-v="high">High</button><button data-k="q" data-v="ultra">Ultra</button></div>
