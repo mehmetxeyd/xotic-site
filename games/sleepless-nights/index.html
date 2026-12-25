@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- Sleepless Nights. Copyright (c) 2026 Mehmet X. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sleepless Nights, race through the night in your browser — XOTIC</title>
+<meta name="description" content="A free night racing game in your browser, by Mehmet X. One black V12 on a wet motorway that never ends: weave through traffic until the city blurs, spit flames, and race the PC or anyone else who is out there.">
+<link rel="canonical" href="https://xotic.dev/games/sleepless-nights/">
+<meta name="theme-color" content="#050608">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XOTIC">
+<meta property="og:title" content="Sleepless Nights, race through the night in your browser">
+<meta property="og:description" content="One black V12, a wet road that never ends, and rivals who want your lane. Free, alone or online with whoever is awake.">
+<meta property="og:url" content="https://xotic.dev/games/sleepless-nights/">
+<meta property="og:image" content="https://xotic.dev/images/sleepless-nights/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A low black sports car shoots a long flame from its exhaust as it races past a city at night. The lit windows behind it are a blur.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- Read by the game: where drivers meet -->
+<meta name="relay" content="/api/nights/ws">
+<link rel="preload" href="fonts/saira-extra-condensed-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/saira-extra-condensed-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/vendor/three.module.min.js">
+<link rel="modulepreload" href="js/vendor/three.core.min.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/car.js">
+<link rel="modulepreload" href="js/film.js">
+<link rel="modulepreload" href="js/fx.js">
+<link rel="modulepreload" href="js/game.js">
+<link rel="modulepreload" href="js/glsl.js">
+<link rel="modulepreload" href="js/ground.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/meshes.js">
+<link rel="modulepreload" href="js/net.js">
+<link rel="modulepreload" href="js/path.js">
+<link rel="modulepreload" href="js/post.js">
+<link rel="modulepreload" href="js/props.js">
+<link rel="modulepreload" href="js/sky.js">
+<link rel="modulepreload" href="js/textures.js">
+<link rel="modulepreload" href="js/ui.js">
+</head>
+<body data-screen="load">
+<canvas id="view" aria-label="Game view"></canvas>
+<div class="bars" aria-hidden="true"></div>
+
+<section id="load" role="status"><p id="loadline">Loading type</p><div class="rail"><i id="loadbar"></i></div></section>
+
+<section id="poster">
+  <a class="back" href="/games">← All games</a>
+  <h1><span>Sleepless</span><b>Nights</b></h1>
+  <p class="lede">One black V12, a wet road that never ends, and rivals who want your lane.</p>
+  <div class="row"><button id="go" class="main" disabled>Start the engine</button><button id="online" disabled>Drive online</button><button id="skip" disabled>Skip the film</button></div>
+  <p class="netline" role="status"></p>
+  <p class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive <kbd>Shift</kbd> flames <kbd>Space</kbd> handbrake <kbd>C</kbd> camera</p>
+  <p class="warn">Loud engine sound and flashing light. Headphones recommended.</p>
+</section>
+
+<section id="card" aria-hidden="true"><p>sleepless</p><h2>Nights</h2></section>
+<p id="skipfilm">Any key skips</p>
+
+<div id="hud">
+  <div id="tags" aria-hidden="true"></div>
+  <div class="tl"><strong id="zone"></strong><span id="dist"></span>
+    <div id="crew" hidden><ol id="drivers"></ol><div class="row"><button id="mrace">Race<kbd>R</kbd></button><button id="mcontact" aria-pressed="false">Contact off</button><button id="mjump">Catch up<kbd>J</kbd></button></div></div>
+  </div>
+  <div class="tr"><strong id="score">0</strong><span id="mult"></span></div>
+  <div id="race" hidden><span id="rname"></span><div class="lane"><i id="rme"></i><i id="rhe"></i></div><span id="rgap"></span></div>
+  <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="note" role="status"><strong></strong><span></span></div>
+  <div id="near"></div>
+  <canvas id="tach" width="300" height="300" aria-label="Rev counter"></canvas>
+  <button id="pausebtn" aria-label="Pause"><i></i><i></i></button>
+  <div id="touch" hidden>
+    <div id="pad"><i></i></div>
+    <button id="tb">Brake</button><button id="tf">Flames</button>
+  </div>
+</div>
+
+<section id="pause" role="dialog" aria-label="Paused">
+  <h2>Pulled over</h2>
+  <div class="row"><button id="resume" class="main">Keep driving</button><button id="regrid">Back to the grid</button><button id="refilm">Watch the opening</button><a class="btn" href="/games">All games</a></div>
+  <div class="set net">
+    <span>Multiplayer</span><button id="mnet" aria-pressed="false">Off</button>
+    <span>Contact</span><button id="mcon2" aria-pressed="false">Off, cars pass through</button>
+    <label for="callsign">Your name</label><input id="callsign" type="text" maxlength="12" autocomplete="off" spellcheck="false">
+    <button id="invite" hidden>Copy the link for a friend</button>
+    <p class="netline"></p>
+  </div>
+  <div class="set">
+    <label for="vol">Volume</label><input id="vol" type="range" min="0" max="100">
+    <label for="gfx">Graphics</label><select id="gfx"><option value="auto">Auto (keeps it smooth)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select>
+    <span>Music</span><button id="mus" aria-pressed="true">On</button>
+    <span>Gearbox</span><button id="gbx" aria-pressed="false">Automatic</button>
+  </div>
+  <dl>
+    <div><dt>W S or up, down</dt><dd>Throttle, brake</dd></div><div><dt>A D or left, right</dt><dd>Steer</dd></div><div><dt>Shift or F</dt><dd>Burn heat: flames and boost</dd></div><div><dt>Space</dt><dd>Handbrake slide</dd></div><div><dt>Q E</dt><dd>Gear down, up</dd></div><div><dt>C, drag</dt><dd>Camera, look around</dd></div><div><dt>T M H</dt><dd>Gearbox, music, hide display</dd></div><div><dt>R X J, online</dt><dd>Race, contact, catch up</dd></div>
+  </dl>
+  <p id="best"></p>
+</section>
+<section id="fail" role="alert"><p></p></section>
+<noscript><p>Sleepless Nights needs JavaScript. <a href="/games">Back to the games</a></p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

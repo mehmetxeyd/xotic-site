@@ -21,7 +21,8 @@ Every push to `main` deploys.
 | Links to a single photo, `/photos/<name>` | `worker/index.js` (`photoPage`) |
 | Canal Escape leaderboard (server: one Durable Object) | `worker/canal.js` |
 | All Flares Up with others (server: one Durable Object) | `worker/flares.js` |
-| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Einseifen, bitte!, Puddle) |
+| Sleepless Nights with others (server: one Durable Object) | `worker/nights.js` |
+| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Einseifen, bitte!, Sleepless Nights, Puddle) |
 | Photos and share images | `images/` |
 | Scripts for adding photos, and the Blender scenes behind the game covers (`tools/covers/`) | `tools/` (not published) |
 | Security headers and caching | `_headers` |
