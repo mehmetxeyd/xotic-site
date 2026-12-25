@@ -39,6 +39,16 @@ export class UI {
     if (st) { const R = g.race, f = s => clamp((s - R.s0) / R.len, 0, 1) * 100 + '%', o = st.all.find(a => !a.me); $('race').hidden = false; $('rme').style.left = f(p.S); $('rhe').style.left = f(o ? o.S : R.s0); $('rhe').hidden = !o; this.set('rname', `${st.pos} of ${st.n}`); this.set('rgap', R.fin ? `${R.fin.toFixed(1)} s` : `${(Math.max(0, R.end - p.S) / 1000).toFixed(1)} km`); }
     L.forEach((q, i) => { let t = this.tags[i]; if (!t) { t = document.createElement('div'); t.className = 'tag'; t.append(document.createElement('b'), document.createElement('span')); $('tags').append(t); this.tags[i] = t; } const s = q.S - p.S, w = s > -40 && s < 700 ? app.project(q.x, 1.7, s) : null; t.hidden = !w; t.style.display = w ? '' : 'none'; if (!w) return; t.style.transform = `translate(${w[0].toFixed(1)}px,${w[1].toFixed(1)}px) translate(-50%,-100%)`; t.style.setProperty('--c', css(q.hue)); t.style.opacity = clamp(1.15 - s / 640, .3, 1); if (t.children[0].textContent !== q.name) t.children[0].textContent = q.name; const m = s > 40 ? `${Math.round(s / 10) * 10} m` : ''; if (t.children[1].textContent !== m) t.children[1].textContent = m; }); for (let i = L.length; i < this.tags.length; i++) this.tags[i].style.display = 'none';
   }
+  rear(app) { // who is behind: a marker at the bottom edge, on the side they are on, with their distance. It grows as they close in
+    const g = app.game, p = g.p, small = this.touch.on || innerWidth <= 700, L = (g.rival ? [{ name: g.rival.name, S: g.rival.S, x: g.rival.x, c: 'var(--red)' }] : g.peers.map(q => ({ name: q.name, S: q.S, x: q.x, c: `rgb(${q.hue.map(v => Math.round(255 * Math.min(1, .25 + .75 * v))).join(' ')})` }))).map(q => ({ ...q, d: p.S - q.S })).filter(q => app.state === 'drive' && q.d > 4 && q.d < 700).sort((a, b) => a.d - b.d).slice(0, small ? 1 : 3);
+    this.rears ||= []; const wide = small ? Math.min(innerWidth * .15, 66) : Math.min(innerWidth * .2, 260); let last = [];
+    for (let i = 0; i < Math.max(L.length, this.rears.length); i++) {
+      let t = this.rears[i]; const q = L[i]; if (!t) { t = document.createElement('div'); t.className = 'behind'; t.append(document.createElement('b'), document.createElement('span')); $('rear').append(t); this.rears[i] = t; } t.style.display = q ? '' : 'none'; if (!q) { t.px = undefined; continue; }
+      let x = clamp((q.x - p.x) / 9, -1, 1) * wide; for (const o of last) if (Math.abs(x - o) < 84) x = o + (x < o ? -84 : 84); last.push(x); t.px = t.px === undefined ? x : t.px + (x - t.px) * .2; // side by side, never on top of each other
+      t.style.transform = `translateX(${t.px.toFixed(1)}px) translateX(-50%)`; t.style.setProperty('--c', q.c); t.style.setProperty('--k', clamp(1.7 - q.d / 60, .8, 1.6).toFixed(2)); t.style.opacity = clamp(1.2 - q.d / 640, .4, 1); t.classList.toggle('close', q.d < 20);
+      const m = `${q.d < 100 ? Math.round(q.d) : Math.round(q.d / 10) * 10} m behind`; if (t.children[0].textContent !== q.name) t.children[0].textContent = q.name; if (t.children[1].textContent !== m) t.children[1].textContent = m;
+    }
+  }
   toggleHud() { $('hud').classList.toggle('off'); }
   lights(cd) { [...$('lights').children].forEach((e, i) => e.className = cd < 4 - i * .75 ? 'r' : ''); }
   note(a, b) { const n = $('note'); n.children[0].textContent = a; n.children[1].textContent = b || ''; n.classList.remove('on'); void n.offsetWidth; n.classList.add('on'); }
@@ -49,7 +59,7 @@ export class UI {
     if (app.state !== 'drive' && app.state !== 'grid') return; const g = app.game, p = g.p, e = g.eng, r = g.rival, st = g.race?.state;
     this.set('zone', g.zone?.name || ''); this.set('dist', `${(Math.max(0, g.dist) / 1000).toFixed(2)} km`); this.set('score', Math.floor(g.score).toLocaleString('en')); this.set('mult', g.mult > 1.05 ? `x${g.mult.toFixed(1)}` : '');
     const on = !!r && st === 'race'; $('race').hidden = !on; if (app.net.on) this.crew(app); if (on) { const s0 = g.race.end - g.race.len, f = s => clamp((s - s0) / g.race.len, 0, 1) * 100 + '%', d = p.S - r.S; $('rme').style.left = f(p.S); $('rhe').style.left = f(r.S); this.set('rname', r.name); this.set('rgap', `${d >= 0 ? '+' : '−'}${Math.abs(Math.round(d))} m`); }
-    this.tach(e, p, app);
+    this.rear(app); this.tach(e, p, app);
   }
   tach(e, p, app) { // the needle reads the same rpm the engine synth is playing
     const c = this.g, W = 300, F = '"Saira Extra Condensed","Arial Narrow",sans-serif'; c.clearRect(0, 0, W, W); const cx = 150, cy = 150, R = 128, A0 = Math.PI * .75, A = v => A0 + clamp(v / 9000, 0, 1) * Math.PI * 1.5, rpm = e.rpm, hot = rpm > 8000;

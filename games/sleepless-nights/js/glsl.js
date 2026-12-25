@@ -7,6 +7,7 @@ float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return f
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
+vec3 flatN(vec3 p){vec3 g=cross(dFdx(p),dFdy(p));return g/max(length(g),1e-9);} // face normal; an edge-on face gives 0 instead of NaN
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 `;
 
@@ -135,4 +136,5 @@ float causticI(vec2 p,float t,float depth){
 export const VERT_COMMON = `precision highp float;precision highp int;uniform mat4 modelMatrix,uVP;uniform float uMir;\n`;
 export const FRAG_COMMON = `precision highp float;precision highp int;precision highp sampler3D;layout(location=0) out vec4 o;\n`;
 // cheap inline haze for the mirrored pass (the main pass gets real volumetrics afterwards)
-export const HAZE = /* glsl */`uniform float uMirF;vec3 haze(vec3 c,float d){return mix(c,(uSkyMid+uSkyHor*.35)*.8,uMirF*(1.-exp(-d*.0022)));}\n`;
+export const HAZE = /* glsl */`// Also the last stop for bad numbers: one NaN or negative pixel would spread through reflections and bloom and black out the picture.
+uniform float uMirF;vec3 haze(vec3 c,float d){c=mix(c,(uSkyMid+uSkyHor*.35)*.8,uMirF*(1.-exp(-d*.0022)));return any(isnan(c))||any(isinf(c))?vec3(0.):clamp(c,vec3(0.),vec3(400.));}\n`;

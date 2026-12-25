@@ -68,7 +68,9 @@ export class Path {
         r(2, 0, a.bridge); r(2, 1, m(z => z.hill)); r(2, 2, m(z => z.neon)); r(2, 3, m(z => z.palm)); }
       this.ztex.needsUpdate = true; }
   }
-  tunnelNear(S) { let best = null; for (const z of this.zones) if (z.tunnel && z.s1 > S - 150 && z.s0 < S + 1500 && (!best || z.s0 < best.s0)) best = z; return best; }
+  tunnels(S) { // the stretches of tunnel around S as [start, end], nearest first. Neighbouring tunnels count as one, or the second would have no walls
+    const o = []; for (const z of this.zones) { if (!z.tunnel || z.s1 < S - 200 || z.s0 > S + 1500) continue; const l = o[o.length - 1]; if (l && z.s0 - l[1] < 1) l[1] = z.s1; else o.push([z.s0, z.s1]); } return o;
+  }
 }
 const bank = c => clamp(c * 26, -.06, .06) * -1;
 const F1 = 2 * Math.PI * 8 / WRAP, F2 = 2 * Math.PI * 21 / WRAP;
