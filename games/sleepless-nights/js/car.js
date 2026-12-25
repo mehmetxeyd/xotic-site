@@ -26,7 +26,7 @@ void main(){vec3 l=aPos.xyz*uScale;vL=l;vAO=aPos.w;vM=int(round(aNor.w*127.));vN
   vP=p;p.y*=uMir;gl_Position=uVP*vec4(roadToWorld(p),1.);}`;
 
 const FS = NOISE + SKY + LIGHT + HAZE + /* glsl */`
-in vec3 vP,vN,vL,vNL;in float vAO;flat in int vM;uniform sampler2D uDrops,uSigns;uniform vec3 uPaint,uAccent;uniform vec4 uLamp;uniform vec4 uHot;uniform float uPlate,uWet;uniform vec3 uCY;uniform vec2 uRes;
+in vec3 vP,vN,vL,vNL;in float vAO;flat in int vM;uniform sampler2D uDrops,uSigns;uniform vec3 uPaint,uAccent;uniform vec4 uLamp;uniform vec4 uHot;uniform float uPlate,uWet,uFrame;uniform vec3 uCY;uniform vec2 uRes;
 #ifdef INST
 in vec4 vC;
 #endif
@@ -45,7 +45,7 @@ void main(){
 #ifdef INST
   paint=vC.rgb;float br=fract(vC.a),onc=floor(vC.a);L=vec4(.55,br*2.,onc>.5?2.6:.5,.8);
 #endif
-  int m=vM;vec3 alb=vec3(.01);float ro=.5,me=0.,coat=0.,envK=.3;vec3 em=vec3(0);float jit=ign(gl_FragCoord.xy);vec3 Nc=N;float px=d*2.*length(uCY)/uRes.y; // metres covered by one pixel: fine texture fades out before it can shimmer
+  int m=vM;vec3 alb=vec3(.01);float ro=.5,me=0.,coat=0.,envK=.3;vec3 em=vec3(0);float jit=ign(gl_FragCoord.xy+uFrame*5.588);vec3 Nc=N;float px=d*2.*length(uCY)/uRes.y; // metres covered by one pixel: fine texture fades out before it can shimmer
   if(m==PAINT){alb=paint;ro=.34;coat=1.;envK=1.;
 #ifndef INST
     vec3 fl=h33(floor(vL*900.))-.5;float fd=smoothstep(.0030,.0008,px);N=normalize(N+fl*.05*fd);
@@ -118,7 +118,7 @@ export const PAINT = { v12: [.0042, .0043, .0050], v8: [.26, .0045, .0065] }; //
 export class Car { // hero-quality car; own = player
   constructor(U, scene, opt = {}) {
     this.root = new T.Group(); scene.add(this.root); this.mats = []; this.wheels = [];
-    const mk = (n, parent, sh) => { const m = sh || carMaterial(U, false, n), o = new T.Mesh(geom(n), m); o.frustumCulled = false; parent.add(o); if (!sh) this.mats.push(m); return o; };
+    const mk = (n, parent, sh) => { const m = sh || carMaterial(U, false, n), o = new T.Mesh(geom(n), m); o.frustumCulled = false; o.renderOrder = -3; parent.add(o); /* nearest first: what the car hides is then never shaded */ if (!sh) this.mats.push(m); return o; };
     this.hi = new T.Group(); this.root.add(this.hi); this.body = mk('body', this.hi); let mf, mr;
     for (const [sx, z, y, x] of WH) { const g = new T.Group(); g.position.set(sx * x, y, z); const s = new T.Group(); if (sx < 0) s.scale.x = -1; g.add(s); const f = z > 0; const w = mk(f ? 'wheelF' : 'wheelR', s, f ? mf : mr); if (f) mf = w.material; else mr = w.material; this.hi.add(g); this.wheels.push({ g, w, front: f, r: y, sx, x, z }); }
     this.lo = mk('low', this.root); this.lo.visible = false;
@@ -137,7 +137,7 @@ export class Traffic { // instanced everyday cars
   constructor(U, scene, name, max) {
     const b = geom(name), g = new T.InstancedBufferGeometry(); g.index = b.index; g.setAttribute('aPos', b.attributes.aPos); g.setAttribute('aNor', b.attributes.aNor);
     this.P = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.C = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); g.setAttribute('iP', this.P); g.setAttribute('iC', this.C); this.P.usage = this.C.usage = T.DynamicDrawUsage;
-    this.g = g; this.max = max; this.mesh = new T.Mesh(g, carMaterial(U, true, name)); this.mesh.frustumCulled = false; scene.add(this.mesh); this.n = 0;
+    this.g = g; this.max = max; this.mesh = new T.Mesh(g, carMaterial(U, true, name)); this.mesh.frustumCulled = false; this.mesh.renderOrder = -2; scene.add(this.mesh); this.n = 0;
   }
   begin() { this.n = 0; }
   push(x, y, s, yaw, c, flags) { if (this.n >= this.max) return; this.P.array.set([x, y, s, yaw], this.n * 4); this.C.array.set([c[0], c[1], c[2], flags], this.n * 4); this.n++; }

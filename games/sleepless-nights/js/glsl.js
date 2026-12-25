@@ -11,6 +11,16 @@ vec3 flatN(vec3 p){vec3 g=cross(dFdx(p),dFdy(p));return g/max(length(g),1e-9);} 
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 `;
 
+// Thin bright lines. Asking "is this pixel on the line?" makes a line that is narrower than a pixel blink on and off as it moves, so these work out
+// how much of the pixel the line covers. A far line gets fainter instead of flickering, a fast one is drawn out along the way it moved.
+export const LINES = /* glsl */`
+uniform float uShut; // metres driven while the shutter is open
+float fw(float x){return length(vec2(dFdx(x),dFdy(x)))*1.2+1e-6;} // size of a pixel, measured in x. Never feed it something that jumps, like fract()
+float stripe(float x,float w,float p){return clamp((min(x+p*.5,w)-max(x-p*.5,-w))/p,0.,1.);} // one line, w to either side of 0
+float combI(float x,float a,float b){return floor(x)*(b-a)+clamp(fract(x)-a,0.,b-a);}
+float comb(float x,float a,float b,float p){p=max(p*.5,2e-5);return clamp((combI(x+p,a,b)-combI(x-p,a,b))/(2.*p),0.,1.);} // repeats every unit, lit from a to b
+`;
+
 export const PATH = /* glsl */`
 uniform highp sampler2D uPath; uniform float uPathS; // 1024 samples, 2 m apart, first one at uPathS
 void pathAt(float s,out vec3 c,out float h,out float bank,out float slope){
@@ -44,25 +54,27 @@ vec4 clouds(vec3 d){
 export const LIGHT = /* glsl */`
 uniform vec3 uCamR; uniform float uS0; uniform sampler2D uZone; uniform float uZoneS;
 uniform vec4 uPL[8]; uniform vec3 uPLC[8]; uniform vec4 uHead; uniform vec3 uHeadC;
-uniform vec3 uMoonR,uAmb,uAmbG; uniform sampler2D uShadow; uniform mat4 uShM[3]; uniform vec4 uShS; uniform vec4 uShK; uniform float uHeading;
+uniform vec3 uMoonR,uAmb,uAmbG; uniform sampler2D uShadow; uniform highp sampler2DShadow uShadowC; uniform mat4 uShM[3]; uniform vec4 uShS; uniform vec4 uShK; uniform float uHeading;
 #define PI 3.14159265
 vec4 zoneRow(float s,float r){return textureLod(uZone,vec2((s-uZoneS)/2048.+.5/512.,r),0.);}
 #define zone0(s) zoneRow(s,.125)   // lamp rgb, tunnel
 #define zone1(s) zoneRow(s,.375)   // wetness, caustics, fog, city
 #define zone2(s) zoneRow(s,.625)   // bridge, mountain, neon, palms
+#define zone3(s) zoneRow(s,.875)   // wet tyre tracks
 float lampK(float s){return floor((s+uS0)/20.+.5);}
 vec3 lampPos(float k,float tun){float o=mod(k,2.);return vec3(mix(mix(8.3,-8.3,o),mix(3.6,-3.6,o),tun),mix(9.3,6.25,tun),k*20.-uS0);}
-float shTap(int i,vec3 q,vec2 o){vec2 uv=(clamp(q.xy+o,.004,.996)+vec2(float(i),0.))*vec2(1./3.,1.);return textureLod(uShadow,uv,0.).r;}
+vec2 shUV(int i,vec2 q){return (clamp(q,.004,.996)+vec2(float(i),0.))*vec2(1./3.,1.);}
 // percentage-closer soft shadow: the penumbra widens with distance from the caster
 float shadow(int i,vec3 P,float jit){
   float st=i==0?uShS.x:i==1?uShS.y:uShS.z;if(st<.01)return 1.;
   vec3 q=(uShM[i]*vec4(P,1.)).xyz*.5+.5;if(any(lessThan(q.xy,vec2(.01)))||any(greaterThan(q.xy,vec2(.99))))return 1.;
   float a=jit*6.2831,c=cos(a),s=sin(a);mat2 r=mat2(c,s,-s,c);float bl=0.,n=0.;
-  for(int j=0;j<5;j++){float f=(float(j)+.5)/5.,t=float(j)*2.4;vec2 o=r*vec2(cos(t),sin(t))*sqrt(f)*.030;float d=shTap(i,q,o);if(d<q.z-.003){bl+=d;n+=1.;}}
-  if(n<.5)return 1.;float w=clamp((q.z-bl/n)*.34,.0028,.032),v=0.;
-  for(int j=0;j<9;j++){float f=(float(j)+.5)/9.,t=float(j)*2.4+1.;v+=step(q.z-.0035,shTap(i,q,r*vec2(cos(t),sin(t))*sqrt(f)*w));}
-  return mix(1.,v/9.,st);
+  for(int j=0;j<8;j++){float f=(float(j)+.5)/8.,t=float(j)*2.4;vec2 o=r*vec2(cos(t),sin(t))*sqrt(f)*.034;float d=textureLod(uShadow,shUV(i,q.xy+o),0.).r;if(d<q.z-.003){bl+=d;n+=1.;}}
+  if(n<.5)return 1.;float w=clamp((q.z-bl/n)*.34,.0042,.032),v=0.;
+  for(int j=0;j<14;j++){float f=(float(j)+.5)/14.,t=float(j)*2.4+1.;v+=textureLod(uShadowC,vec3(shUV(i,q.xy+r*vec2(cos(t),sin(t))*sqrt(f)*w),q.z-.0035),0.);} // the graphics chip blends four texels per tap: no grain
+  return mix(1.,v/14.,st);
 }
+float gSh0=-1.,gSh1=-1.,gSh2=-1.; // a point's shadows, kept for its second coat of light
 float gSSS=0.; // >0: light leaks through thin material (leaves, tail-lamp resin)
 void lobe(vec3 N,vec3 V,vec3 L,vec3 E,float wrap,vec3 F0,float a2,inout vec3 D,inout vec3 S){
   float nl=dot(N,L);D+=E*max(0.,(nl+wrap)/(1.+wrap));if(gSSS>0.)D+=E*gSSS*(pow(max(dot(-V,normalize(L+N*.35)),0.),3.)*1.6+.18*max(-nl,0.));if(nl<=0.)return;
@@ -78,7 +90,7 @@ void lightAll(vec3 P,vec3 N,vec3 V,float rough,vec3 F0,float wrap,float ao,float
     float cone=smoothstep(.30,.80,L.y);vec3 E=z.rgb*cone*62./(d2+6.);
     float sh=1.;
 #ifndef LITE
-    if(abs(k-uShK.x)<.5)sh=shadow(0,P,jit);else if(abs(k-uShK.y)<.5)sh=shadow(1,P,jit);
+    if(abs(k-uShK.x)<.5){if(gSh0<0.)gSh0=shadow(0,P,jit);sh=gSh0;}else if(abs(k-uShK.y)<.5){if(gSh1<0.)gSh1=shadow(1,P,jit);sh=gSh1;}
 #endif
     lobe(N,V,L,E*sh,wrap,F0,a2,D,S);
   }
@@ -88,7 +100,7 @@ void lightAll(vec3 P,vec3 N,vec3 V,float rough,vec3 F0,float wrap,float ao,float
       vec3 L=normalize(uHead.xyz-P);lobe(N,V,L,uHeadC*b*150./(q.z*q.z+26.),.12,F0,a2,D,S);} }
   { float sh=1.;
 #ifndef LITE
-    sh=shadow(2,P,jit);
+    if(gSh2<0.)gSh2=shadow(2,P,jit);sh=gSh2;
 #endif
     lobe(N,V,uMoonR,uMoonC*.075*sh,wrap,F0,a2,D,S); }
   D+=mix(uAmbG,uAmb,N.y*.5+.5)*ao;S*=mix(1.,ao,.6);
