@@ -18,19 +18,21 @@
     // Everything else never reaches the Worker code
     "run_worker_first": ["/api/*", "/photos/*"]
   },
-  // The listening room, the Canal Escape leaderboard and the All Flares Up relay: one Durable Object each
+  // The listening room, the Canal Escape leaderboard, and the All Flares Up and Sleepless Nights relays: one Durable Object each
   // (SQLite-backed, available on the free plan)
   "durable_objects": {
     "bindings": [
       { "name": "PARTY", "class_name": "PartyRoom" },
       { "name": "CANAL", "class_name": "CanalBoard" },
-      { "name": "FLARES", "class_name": "FlareRelay" }
+      { "name": "FLARES", "class_name": "FlareRelay" },
+      { "name": "NIGHTS", "class_name": "NightRelay" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["PartyRoom"] },
     { "tag": "v2", "new_sqlite_classes": ["CanalBoard"] },
-    { "tag": "v3", "new_sqlite_classes": ["FlareRelay"] }
+    { "tag": "v3", "new_sqlite_classes": ["FlareRelay"] },
+    { "tag": "v4", "new_sqlite_classes": ["NightRelay"] }
   ],
   "observability": { "enabled": true }
 }
