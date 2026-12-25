@@ -22,7 +22,7 @@ Every push to `main` deploys.
 | Canal Escape leaderboard (server: one Durable Object) | `worker/canal.js` |
 | All Flares Up with others (server: one Durable Object) | `worker/flares.js` |
 | Sleepless Nights with others (server: one Durable Object) | `worker/nights.js` |
-| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Einseifen, bitte!, Sleepless Nights, Puddle) |
+| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Einseifen, bitte!, Sleepless Nights, A Breath Within the Roar, Puddle) |
 | Photos and share images | `images/` |
 | Scripts for adding photos, and the Blender scenes behind the game covers (`tools/covers/`) | `tools/` (not published) |
 | Security headers and caching | `_headers` |
@@ -52,6 +52,9 @@ Every push to `main` deploys.
   the two you pick (`look` in `games/puddle/puddle.js`); the ready-made ones are
   in `games/puddle/index.html`.
 - **New Hayu build:** see the comment at the top of `games/hayu/index.html`.
+- **New A Breath Within the Roar build:** the game's source lives in its own repo
+  (`mehmetxeyd/a-breathe-within-the-roar`). There is no build step: replace everything in
+  `games/a-breath-within-the-roar/` with what is there, except its `README.md`.
 - **New Canal Escape build:** the game's source lives in its own repo
   (`mehmetxeyd/canal-escape`). Run `npm run build` there and copy everything in
   its `dist/` folder into `games/canal-escape/`.

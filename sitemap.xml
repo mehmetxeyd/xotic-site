@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url><loc>https://xotic.dev/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://xotic.dev/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://xotic.dev/photos</loc><lastmod>2026-12-24</lastmod>
     <image:image><image:loc>https://xotic.dev/images/photo1.jpg</image:loc></image:image>
     <image:image><image:loc>https://xotic.dev/images/photo2.jpg</image:loc></image:image>
@@ -16,9 +16,10 @@
     <image:image><image:loc>https://xotic.dev/images/photo12.jpg</image:loc></image:image>
     <image:image><image:loc>https://xotic.dev/images/photo13.jpg</image:loc></image:image>
   </url>
-  <url><loc>https://xotic.dev/work</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://xotic.dev/work</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://xotic.dev/music</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://xotic.dev/games</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://xotic.dev/games/a-breath-within-the-roar/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://xotic.dev/games/sleepless-nights/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://xotic.dev/games/einseifen-bitte/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://xotic.dev/games/all-flares-up/</loc><lastmod>2026-12-24</lastmod></url>
@@ -28,8 +29,8 @@
   <url><loc>https://xotic.dev/games/puddle/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://xotic.dev/hayu</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://xotic.dev/cv</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://xotic.dev/about</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://xotic.dev/about</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://xotic.dev/contact</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://xotic.dev/privacy</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://xotic.dev/privacy</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://xotic.dev/imprint</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>
