@@ -2,7 +2,7 @@
 
 Car photography, side projects and a few games, by XOTIC. Plain HTML, CSS and
 JavaScript with no framework and no build step, hosted on Cloudflare Workers.
-Every push to `main` deploys.
+Every push to `main` deploys. A branch that adds a new Durable Object fails its Cloudflare check; that is expected, and it deploys from `main`.
 
 ## Where things are
 
