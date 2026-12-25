@@ -13,8 +13,8 @@ export const ZONES = {
   bridge: { name: 'Ocean Bridge',    lamp: [.62, .85, 1.0], li: .55, wet: .62, fog: .35, city: 0,  bridge: 1, hill: 0, neon: .3, palm: 0, sky: 'moonlit' },
   neon:   { name: 'Neon District',   lamp: [.88, .72, 1.0], li: .75, wet: 1.0, fog: .85, city: .7, bridge: 0, hill: 0, neon: 1, palm: 0, sky: 'violet', rain: 1 },
   pass:   { name: 'North Pass',      lamp: [.75, .85, 1.0], li: .0,  wet: .55, fog: .40, city: 0,  bridge: 0, hill: 1, neon: 0, palm: 0, sky: 'aurora' },
-  tunnel: { name: 'Redline Tunnel',  lamp: [1.0, .60, .26], li: 1.55, wet: .5, fog: .30, city: 0,  bridge: 0, hill: 0, neon: 0, palm: 0, sky: 'midnight', tunnel: 1 },
-  aqua:   { name: 'Aqua Tunnel',     lamp: [.35, .85, 1.0], li: .55, wet: .85, fog: .35, city: 0,  bridge: 0, hill: 0, neon: 0, palm: 0, sky: 'moonlit', tunnel: 1, caustic: 1 },
+  tunnel: { name: 'Redline Tunnel',  lamp: [1.0, .60, .26], li: 1.55, wet: 0, fog: .30, city: 0,  bridge: 0, hill: 0, neon: 0, palm: 0, sky: 'midnight', tunnel: 1 },
+  aqua:   { name: 'Aqua Tunnel',     lamp: [.35, .85, 1.0], li: .55, wet: 0, fog: .35, city: 0,  bridge: 0, hill: 0, neon: 0, palm: 0, sky: 'moonlit', tunnel: 1, caustic: 1 },
 };
 
 export class Path {
@@ -30,6 +30,11 @@ export class Path {
   }
   seek(S) { const k = Math.floor(S / DS); if (k < this.k - RING + 200 || S < this.zones[0].s0 + 200) this.restart(); this.grow(k + N + 100); }
   zoneAt(s) { this.growZones(s + 100); for (let i = this.zones.length - 1; i >= 0; i--) if (this.zones[i].s0 <= s) return this.zones[i]; return this.zones[0]; }
+  wetAt(s) { // [film of water, wet tyre tracks]. Outside a tunnel the district decides. Rain blows a little way into the mouth, tyres drag it further in, and from there on the road is dry to the far end
+    let i = this.zones.indexOf(this.zoneAt(s)); const Z = this.zones, z = Z[i], sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+    if (!z.tunnel) { const b = Z[i + 1], c = Z[i - 1], w = b && !b.tunnel && z.s1 - s < 60 ? .5 - .5 * (z.s1 - s) / 60 : 0, v = c && !c.tunnel && s - z.s0 < 60 ? .5 - .5 * (s - z.s0) / 60 : 0; return [z.wet * (1 - w - v) + (w && b.wet * w) + (v && c.wet * v), 0]; }
+    while (i > 0 && Z[i - 1].tunnel) i--; const t = s - Z[i].s0, w = Math.max(.7, Z[i - 1]?.wet || 0); return [w * (1 - sm(4, 38, t)), 1 - sm(50, 170, t)];
+  }
   growZones(s) {
     while (this.zoneEnd < s) {
       if (!this.bag.length) { this.bag = ['palms', 'neon', 'bridge', 'tunnel', 'pass', 'aqua', 'city']; if (this.zones.length > 1) for (let i = 6; i > 0; i--) { const j = Math.floor(this.Rz() * (i + 1)); [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]; } }
@@ -64,7 +69,7 @@ export class Path {
     if (zk !== this.zk) { this.zk = zk; this.growZones(S + 2200); const f = this.zf, h = T.DataUtils.toHalfFloat;
       for (let n = 0; n < 512; n++) { const s = (zk + n) * 4, a = this.zoneAt(s), b = this.zoneAt(s + 60), c = this.zoneAt(s - 60), w = b !== a ? .5 - .5 * (a.s1 - s) / 60 : 0, v = c !== a ? .5 - .5 * (s - a.s0) / 60 : 0, m = g => g(a) * (1 - w - v) + g(b) * w + g(c) * v, p = n * 4, r = (row, i, val) => { this.zd[(row * 512 + n) * 4 + i] = h(val); };
         for (let i = 0; i < 3; i++) r(0, i, m(z => z.lamp[i] * z.li)); r(0, 3, a.tunnel ? 1 : 0);
-        r(1, 0, m(z => z.wet)); r(1, 1, a.caustic ? 1 : 0); r(1, 2, m(z => z.fog)); r(1, 3, m(z => z.city));
+        const wt = this.wetAt(s); r(1, 0, wt[0]); r(3, 0, wt[1]); r(1, 1, a.caustic ? 1 : 0); r(1, 2, m(z => z.fog)); r(1, 3, m(z => z.city));
         r(2, 0, a.bridge); r(2, 1, m(z => z.hill)); r(2, 2, m(z => z.neon)); r(2, 3, m(z => z.palm)); }
       this.ztex.needsUpdate = true; }
   }

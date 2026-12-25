@@ -76,6 +76,37 @@ const NOTES = {
   fixOff: [[4.5, 5.8, -0.1, -0.1, -0.1, -0.1, -0.1], [8.6, 4.4, -0.8, -0.8, -0.8, -0.8, -0.8], [-3.8, -2.5, 0.3, 0.3, 0.3, 0.3, 0.3], [4.5, -0.3, 2, 2, 2, 2, 2]],
   phase: [0.68, 1.49, 2.12, 1.74, 1.17, 2.79, 3.06, 1.03, 4.78, 0.63, 3.06, 3.21, 2.7, 3.74, 6.19, 1.48, 5.21, 1.58, 5.04, 0.24, 6.16, 6.03, 2.36, 2.38, 1.34, 5.3, 5.66, 4.39, 2.71, 5.23, 0.52, 0.98, 3.88, 0.67, 3.91, 2.19, 0.99, 3.66, 4.53, 1.08, 5.47, 4.54, 3.33, 5.17, 1.15, 4.06, 4.58, 1.45], // chosen so that the peaks stay low: loud without being squashed
 };
+// Standing still: a big engine turning over slowly under the seat. Only its deepest notes, all in step with the crank, breathing a little, and soft exhaust air. Nothing sharp in it
+class Rumble {
+  constructor(sr) { this.sr = sr; this.s = 77; this.ph = 0; this.a = this.b = this.c = 0; this.n = [0, 0, 0, 0]; this.k = 1 - Math.exp(-TAU * 210 / sr); this.w = [.5, 1, 1.5, 2, 3, 4, 6, 8].map(() => [0, 0]); this.O = null; this.f = [[0, 0, 0], [0, 0, 0]]; }
+  rnd() { this.s = (this.s * 1103515245 + 12345) & 0x7fffffff; return this.s / 0x3fffffff - 1; } // its own dice, so the driving sound stays exactly as it was
+  // q: how much the engine idles, 1 standing still, 0 on the road. Turns L and R into idle by that share
+  mix(L, R, SL, SR, rpm, q0, q1, v8) {
+    if (q0 <= 0 && q1 <= 0) return; const sr = this.sr, n = L.length, O = this.O = v8 ? [[1, .14, 0], [2, .42, .6], [4, 1, 0], [6, .20, 2], [8, .66, 1.1], [12, .20, 2]] : [[1.5, .20, 0], [3, .72, .5], [4.5, .16, 1.9], [6, 1, 1.2], [9, .16, .4], [12, .34, 2.2]], W = this.w, st = rpm / 60 / sr, A = v8 ? .105 : .100;
+    const sl = 1 - Math.exp(-n / sr / .16); for (const w of W) { w[0] += (this.rnd() - w[0]) * sl; } const fc = 1 - Math.exp(-TAU * (260 + 5200 * (1 - q1) ** 2) / sr);
+    for (let i = 0; i < n; i++) {
+      const q = q0 + (q1 - q0) * (i + 1) / n; this.ph += st; if (this.ph >= 2) this.ph -= 2; const an = TAU * this.ph; let x = 0;
+      for (let j = 0; j < O.length; j++) { const w = W[j]; w[1] += (w[0] - w[1]) * .0004; x += O[j][1] * (1 + 1.5 * w[1]) * Math.sin(an * O[j][0] + O[j][2] + w[1] * .8); }
+      x *= 1 + .10 * Math.sin(an * .5) + .06 * Math.sin(an + 1); const beat = .62 + .38 * Math.cos(an * (v8 ? 4 : 3)); // the lope of a big cam, and the pulse of the exhaust
+      const N = this.n, r0 = this.rnd(), r1 = this.rnd(); N[0] += (r0 - N[0]) * this.k; N[1] += (N[0] - N[1]) * this.k; N[2] += (r1 - N[2]) * this.k; N[3] += (N[2] - N[3]) * this.k; const X = Math.tanh(x * 1.1) * A;
+      const F = this.f, lp = (b, y) => { b[0] += (y - b[0]) * fc; b[1] += (b[0] - b[1]) * fc; b[2] += (b[1] - b[2]) * fc; return b[2]; }, dry = 1 - q, y0 = lp(F[0], L[i]) * .10 + X + N[1] * beat * .50, y1 = lp(F[1], R[i]) * .10 + X * .97 + N[3] * beat * .50; // what is left of the driving sound is far off and muffled
+      L[i] = L[i] * dry + y0 * q; R[i] = R[i] * dry + y1 * q; if (SL) { SL[i] *= 1 - .5 * q; SR[i] *= 1 - .5 * q; }
+    }
+  }
+}
+// On the limiter: the full load of the engine with the flames tearing at the pipes. One broad, steady roar that trembles, laid over the notes
+class Roar {
+  constructor(sr) { this.sr = sr; this.s = 991; this.t = 0; this.v = 0; this.b = [0, 1].map(() => [new BiQuad().bp(88, .8, sr), new BiQuad().bp(300, .7, sr), new BiQuad().bp(850, .8, sr), new BiQuad().lp(2600, sr)]); this.sat = [new Sat(), new Sat()]; this.w = 0; this.x = 0; }
+  rnd() { this.s = (this.s * 1103515245 + 12345) & 0x7fffffff; return this.s / 0x3fffffff - 1; }
+  mix(L, R, rpm, to, v8, g) {
+    if (to < .002 && this.v < .002) { this.v = 0; return; } const sr = this.sr, n = L.length, k = 1 - Math.exp(-1 / (sr * .045)), ks = 1 - Math.exp(-TAU * 7 / sr), f = rpm / 60 * (v8 ? 2 : 3);
+    for (let i = 0; i < n; i++) {
+      this.v += (to - this.v) * k; this.t += 1 / sr; if (this.t > 64) this.t -= 64; const v = this.v; this.w += (this.rnd() - this.w) * ks; this.x += f / sr; if (this.x >= 1) this.x -= 1;
+      const s = Math.sin(TAU * this.x), am = .66 + .34 * s, tr = 1 + v * (.10 * Math.sin(TAU * 11.3 * this.t) + .07 * Math.sin(TAU * 17.9 * this.t + 1) + 9 * this.w); // it trembles, it does not stutter
+      for (let c = 0; c < 2; c++) { const B = this.b[c], z = this.rnd() * am, y = B[3].run(this.sat[c].run(B[0].run(z) * 17 + B[1].run(z) * 4.6 + B[2].run(z) * 1.6)) * g, O = c ? R : L; O[i] = O[i] * (1 - .16 * v) * tr + y * v * tr; }
+    }
+  }
+}
 class Bark { // a V8 shift or lift: rough breath chopped by the firing, with one deep push under it. No crack, no ring
   constructor(sr, a, delay, R) {
     this.a = a; this.t = -delay; this.dt = 1 / sr; this.side = R(); this.hold = .018 + .040 * a * (.7 + .6 * R()); this.dn = .020 + .022 * a; this.life = Math.max(this.hold + this.dn * 7, .16); this.fc = 900 + 3300 * a * (.8 + .4 * R());
@@ -127,7 +158,7 @@ export class V12 {
   constructor(sr, seed = 1) {
     this.sr = sr; this.s = seed * 7919 + 1; this.R = () => this.rnd(); this.E = ENGINES.v12; this.V = { ...this.E.voice };
     this.rpm = this.rpm1 = this.rpmT = 900; this.load = this.load1 = this.loadT = 0; this.cut = this.cutT = 0; this.roar = this.roarT = 0; this.gain = this.gainT = 1;
-    this.phase = 0; this.cyl = 0; this.rev = 0;
+    this.phase = 0; this.cyl = 0; this.rev = 0; this.idle = new Rumble(sr); this.rage = new Roar(sr); this.limT = 0; this.q = 1; this.fx = 1; this.next = null; this.run = false;
     this.va = Array.from({ length: 12 }, () => this.rnd() * 2 - 1);
     this.p = [0, 0, 0, 0]; this.env = [0, 0]; this.N = 2048; this.dl = [new Float32Array(this.N), new Float32Array(this.N)]; this.w = 0; this.fb = [0, 0];
     this.fL = FORMANTS.map(([f, q]) => new BiQuad().bp(f, q, sr)); this.fR = FORMANTS.map(([f, q]) => new BiQuad().bp(f * 1.035, q, sr));
@@ -136,8 +167,16 @@ export class V12 {
     this.oj = this.E.orders.map(() => 0); this.op = this.E.orders.map(() => 0); this.om = this.E.orders.map(() => 0); this.od = this.E.orders.map(() => 0); this.ow = this.E.orders.map(() => 0); this.x0 = this.x1 = 0; this.bd = [new BiQuad().bp(240, .55, sr), new BiQuad().bp(255, .55, sr)]; this.bangs = []; this.gn = 0; this.gg = 1; this.wob = 0; this.be = 0;
   }
   rnd() { this.s = (this.s * 1103515245 + 12345) & 0x7fffffff; return this.s / 0x7fffffff; }
-  set(o) { if (ENGINES[o.engine]) { this.E = ENGINES[o.engine]; this.V = { ...this.E.voice }; this.cyl = 0; this.bangs.length = 0; } if (o.voice) Object.assign(this.V, o.voice); if (o.rpm !== undefined) this.rpmT = o.rpm; if (o.load !== undefined) this.loadT = o.load; if (o.cut !== undefined) this.cutT = o.cut; if (o.roar !== undefined) this.roarT = o.roar; if (o.gain !== undefined) this.gainT = o.gain; if (o.bang && this.bangs.length < 14) this.bangs.push(new (this.E.notes ? Bark : o.bang < .66 ? Puff : Blast)(this.sr, o.bang, o.delay || 0, this.R, this.V)); }
-  render(L, R, SL, SR) { // SL, SR: the explosions once more on their own, for the echo
+  swap(k) { this.E = ENGINES[k]; this.V = { ...this.E.voice }; this.cyl = 0; this.bangs.length = 0; }
+  set(o) { if (ENGINES[o.engine]) { if (this.run && ENGINES[o.engine] !== this.E) this.next = o.engine; else { this.next = null; if (!this.run) this.swap(o.engine); } } if (o.lim !== undefined) this.limT = o.lim; if (o.voice) Object.assign(this.V, o.voice); if (o.rpm !== undefined) this.rpmT = o.rpm; if (o.load !== undefined) this.loadT = o.load; if (o.cut !== undefined) this.cutT = o.cut; if (o.roar !== undefined) this.roarT = o.roar; if (o.gain !== undefined) this.gainT = o.gain; if (o.bang && this.bangs.length < 14) this.bangs.push(new (this.E.notes ? Bark : o.bang < .66 ? Puff : Blast)(this.sr, o.bang, o.delay || 0, this.R, this.V)); }
+  render(L, R, SL, SR) {
+    const n = L.length, f0 = this.fx; this.run = true; this.synth(L, R, SL, SR); const v8 = this.E.notes, rp = v8 ? this.v8.rpm : this.rpm, ld = v8 ? this.v8.load : this.load, g = v8 ? this.v8.gain : this.gain, sm = x => x * x * (3 - 2 * x);
+    const q0 = this.q, q1 = this.q = (1 - sm(clamp((rp - 1050) / 1500, 0, 1))) * (1 - .7 * clamp(ld * 1.4, 0, 1)); this.idle.mix(L, R, SL, SR, rp, q0 * g, q1 * g, v8); this.rage.mix(L, R, rp, this.limT, v8, (v8 ? .52 : .46) * g);
+    if (this.next) this.fx = Math.max(0, f0 - n / this.sr / .05); else this.fx = Math.min(1, f0 + n / this.sr / .12); // changing the engine: fade out, swap, fade in
+    if (f0 < 1 || this.fx < 1) for (let i = 0; i < n; i++) { const m = f0 + (this.fx - f0) * (i + 1) / n; L[i] *= m; R[i] *= m; if (SL) { SL[i] *= m; SR[i] *= m; } }
+    if (this.next && this.fx === 0) { this.swap(this.next); this.next = null; }
+  }
+  synth(L, R, SL, SR) { // SL, SR: the explosions once more on their own, for the echo
     if (this.E.notes) return (this.v8 ||= new Scream(this.sr, this.R)).render(this, L, R, SL, SR);
     const E = this.E, O = E.orders, sr = this.sr, n = L.length, ks = 1 - Math.exp(-1 / (sr * .009)), kl = 1 - Math.exp(-1 / (sr * .016)), N = this.N, g = [0, 0, 0, 0, 0, 0, 0];
     for (let i = 0; i < 7; i++) g[i] = G_IDLE[i] + (E.gain[i] - G_IDLE[i]) * Math.max(this.load, .72 * clamp((this.rpm - 1700) / 2300, 0, 1));
@@ -185,7 +224,7 @@ export class Space { // feedback delay network with a slap echo. tun: 0 open roa
   }
   set(o) { if (o.tun !== undefined) this.tunT = o.tun; if (o.city !== undefined) this.cityT = o.city; }
   add(L, R, SL, SR) { // adds the echo to L and R. SL, SR: explosions, which light up a place far more than the engine does
-    const sr = this.sr, n = L.length; this.tun += (this.tunT - this.tun) * Math.min(1, n / sr / .12); this.city += (this.cityT - this.city) * Math.min(1, n / sr / .4); const T = this.tun, c = this.city, rt = 1.7 + 2.7 * T, g = this.D.map(d => Math.pow(10, -3 * d / sr / rt)), dmp = 1 - Math.exp(-TAU * (2300 + 2100 * T) / sr), wet = .04 + .07 * c + .60 * T, wB = .34 + .22 * c + .95 * T, sf = .34 + .26 * T, sw = .03 + .07 * c + .37 * T, sB = .24 + .14 * c + .42 * T, v = this.v, at = 1 - Math.exp(-1 / (.0008 * sr)), rl = Math.exp(-1 / (.055 * sr));
+    const sr = this.sr, n = L.length; this.tun += (this.tunT - this.tun) * Math.min(1, n / sr / .20); this.city += (this.cityT - this.city) * Math.min(1, n / sr / .4); const T = this.tun, c = this.city, rt = 1.7 + 2.7 * T, g = this.D.map(d => Math.pow(10, -3 * d / sr / rt)), dmp = 1 - Math.exp(-TAU * (2300 + 2100 * T) / sr), wet = .04 + .07 * c + .60 * T, wB = .34 + .22 * c + .95 * T, sf = .34 + .26 * T, sw = .03 + .07 * c + .37 * T, sB = .24 + .14 * c + .42 * T, v = this.v, at = 1 - Math.exp(-1 / (.0008 * sr)), rl = Math.exp(-1 / (.055 * sr));
     for (let i = 0; i < n; i++) {
       const bl = SL ? SL[i] : 0, br = SR ? SR[i] : 0; let x = (L[i] + R[i]) * .5 * wet + (bl + br) * .5 * wB; for (let a = 0; a < 2; a++) { const B = this.ap[a], q = B[this.ai[a]], y = q - .6 * x; B[this.ai[a]] = x + .6 * y; this.ai[a] = (this.ai[a] + 1) % B.length; x = y; }
       let s = 0; for (let j = 0; j < 8; j++) { const q = this.b[j][this.i[j]]; this.lp[j] += (q - this.lp[j]) * dmp; this.hp[j] += (this.lp[j] - this.hp[j]) * .016; v[j] = (this.lp[j] - this.hp[j] * (.55 * T + .25)) * g[j]; s += v[j]; } s *= .25;

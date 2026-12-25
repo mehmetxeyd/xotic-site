@@ -5,6 +5,7 @@ import { geom } from './car.js';
 import { fsMat, pass } from './textures.js';
 
 const ADD = { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, depthWrite: false, transparent: true };
+const LATE = `uniform highp sampler2D uDepth;uniform float uMirF;bool behind(){return uMirF<.5&&gl_FragCoord.z>texelFetch(uDepth,ivec2(gl_FragCoord.xy),0).r;}\n`; // rain and sparks are drawn after the frames were blended, or they would be smoothed away. They look up what is in front of them themselves
 const OVER = { ...ADD, blendDst: T.OneMinusSrcAlphaFactor }; // premultiplied, keeps the motion-blur mask in alpha
 
 // ---------- exhaust flames: a ray-marched jet that carries its own combustion history downstream ----------
@@ -73,11 +74,11 @@ export function makeRain(U, scene) {
   const n = 1500, a = new Float32Array(n * 4 * 3), c = new Float32Array(n * 4 * 2), idx = []; for (let i = 0; i < n; i++) { const p = [Math.random(), Math.random(), Math.random()]; for (let j = 0; j < 4; j++) { a.set(p, (i * 4 + j) * 3); c.set([j & 1 ? 1 : -1, j > 1 ? 1 : 0], (i * 4 + j) * 2); } const b = i * 4; idx.push(b, b+1, b+3, b, b+3, b+2); }
   const g = new T.BufferGeometry(); g.setAttribute('aP', new T.BufferAttribute(a, 3)); g.setAttribute('aC', new T.BufferAttribute(c, 2)); g.setIndex(idx);
   const u = { uFall: { value: new T.Vector3() }, uStreak: { value: new T.Vector3() } };
-  const m = raw({ ...U, ...u }, PATH + `in vec3 aP;in vec2 aC;uniform vec3 uFall,uStreak,uCamR,uCX;out vec3 vP;out vec2 vC;out float vF;
+  const m = raw({ ...U, ...u }, PATH + `in vec3 aP;in vec2 aC;uniform vec3 uFall,uStreak,uCamR,uCX,uCY;uniform vec2 uRes;out vec3 vP;out vec2 vC;out float vF;
     void main(){vec3 B=vec3(26.,11.,34.);vec3 o=vec3(uCamR.x-13.,max(uCamR.y-3.,0.),uCamR.z-3.);vec3 p=mod(aP*B+uFall-o,B)+o;vP=p;vC=aC;float d=length(p-uCamR);vF=smoothstep(.5,2.5,d)*smoothstep(34.,12.,d);
-    p+=uStreak*aC.y;vec3 w=roadToWorld(p);w+=normalize(uCX)*aC.x*(.0022+.0011*d*.35);gl_Position=uVP*vec4(w,1.);}`,
-    NOISE + SKY + LIGHT + `in vec3 vP;in vec2 vC;in float vF;uniform float uRain;void main(){vec4 z=zone0(vP.z);if(z.a>.5)discard;vec3 c=uAmb*.9+uSkyHor*.4;float k=lampK(vP.z);vec3 l=lampPos(k,z.a)-vP;c+=z.rgb*62./(dot(l,l)+8.)*.11;
-      for(int i=0;i<8;i++){vec3 q=uPL[i].xyz-vP;c+=uPLC[i]/(dot(q,q)+2.)*.05;}vec3 q=vP-uHead.xyz;c+=uHeadC*smoothstep(.45,.1,abs(q.x/max(q.z,.5)))*step(.5,q.z)*1.1/(1.+q.z*.12);o=vec4(c*vF*uRain*max(1.-min(abs(vC.x),1.)*.6,0.)*.8,0.);}`, { ...ADD, side: T.DoubleSide }, '#define LITE\n');
+    p+=uStreak*aC.y;vec3 w=roadToWorld(p);float wd=.0022+.0011*d*.35,k=max(1.,d*2.*length(uCY)/uRes.y*.6/wd);vF/=k;w+=normalize(uCX)*aC.x*wd*k;gl_Position=uVP*vec4(w,1.);}`,
+    NOISE + SKY + LIGHT + LATE + `in vec3 vP;in vec2 vC;in float vF;uniform float uRain;void main(){vec4 z=zone0(vP.z);if(z.a>.5||behind())discard;vec3 c=uAmb*.9+uSkyHor*.4;float k=lampK(vP.z);vec3 l=lampPos(k,z.a)-vP;c+=z.rgb*62./(dot(l,l)+8.)*.11;
+      for(int i=0;i<8;i++){vec3 q=uPL[i].xyz-vP;c+=uPLC[i]/(dot(q,q)+2.)*.05;}vec3 q=vP-uHead.xyz;c+=uHeadC*smoothstep(.45,.1,abs(q.x/max(q.z,.5)))*step(.5,q.z)*1.1/(1.+q.z*.12);o=vec4(c*vF*uRain*max(1.-min(abs(vC.x),1.)*.6,0.)*.8,0.);}`, { ...ADD, side: T.DoubleSide, depthTest: false }, '#define LITE\n');
   const mesh = new T.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 22; scene.add(mesh); return { mesh, u };
 }
 
@@ -104,7 +105,7 @@ export class Sparks {
   constructor(U, scene, max = 220) {
     this.max = max; this.p = Array.from({ length: max }, () => ({ l: 0 })); this.i = 0;
     const g = new T.InstancedBufferGeometry(); g.setAttribute('aC', new T.BufferAttribute(new Float32Array([-1,0,1,0,1,1,-1,1]), 2)); g.setIndex([0,1,2,0,2,3]); this.A = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.B = new T.InstancedBufferAttribute(new Float32Array(max * 3), 3); g.setAttribute('iA', this.A); g.setAttribute('iB', this.B); this.g = g;
-    const m = raw(U, PATH + `in vec2 aC;in vec4 iA;in vec3 iB;uniform vec3 uCX;out float vL;out vec2 vC;void main(){vL=iA.w;vC=aC;vec3 p=iA.xyz-iB*.022*aC.y;p.y=max(p.y,.02)*uMir;vec3 w=roadToWorld(p)+normalize(uCX)*aC.x*.011;gl_Position=uVP*vec4(w,1.);}`, `in float vL;in vec2 vC;void main(){o=vec4(mix(vec3(1.,.25,.04),vec3(1.,.75,.4),vL)*22.*vL*(1.-clamp(vC.y,0.,1.)*.8),0.);}`, { ...ADD, side: T.DoubleSide });
+    const m = raw(U, PATH + `in vec2 aC;in vec4 iA;in vec3 iB;uniform vec3 uCX;out float vL;out vec2 vC;void main(){vL=iA.w;vC=aC;vec3 p=iA.xyz-iB*.022*aC.y;p.y=max(p.y,.02)*uMir;vec3 w=roadToWorld(p)+normalize(uCX)*aC.x*.011;gl_Position=uVP*vec4(w,1.);}`, LATE + `in float vL;in vec2 vC;void main(){if(behind())discard;o=vec4(mix(vec3(1.,.25,.04),vec3(1.,.75,.4),vL)*22.*vL*(1.-clamp(vC.y,0.,1.)*.8),0.);}`, { ...ADD, side: T.DoubleSide, depthTest: false });
     this.mesh = new T.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 21; scene.add(this.mesh);
   }
   emit(n, x, y, s, vx, vs, spread = 3) { for (; n > 0; n--) { const q = this.p[this.i = (this.i + 1) % this.max]; q.x = x; q.y = y; q.s = s; q.vx = vx + (Math.random() - .5) * spread; q.vy = Math.random() * 3.2; q.vs = vs + (Math.random() - .5) * spread * 1.6; q.l = 1; q.k = 1.2 + Math.random() * 2; } }
@@ -114,7 +115,8 @@ export class Sparks {
 // ---------- soft shadow atlas: two nearest street lamps + moon ----------
 export class Shadows {
   constructor(r, U) {
-    this.r = r; this.U = U; this.S = 512; this.rt = new T.WebGLRenderTarget(this.S * 3, this.S, { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter }); U.uShadow.value = this.rt.texture;
+    this.r = r; this.U = U; this.S = 512; const D = new T.DepthTexture(this.S * 3, this.S, T.UnsignedIntType); D.compareFunction = T.LessEqualCompare; D.minFilter = D.magFilter = T.LinearFilter; // the depth map doubles as a comparison texture, which the graphics chip samples smoothly
+    this.rt = new T.WebGLRenderTarget(this.S * 3, this.S, { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: D }); U.uShadow.value = this.rt.texture; U.uShadowC.value = D;
     const g = geom('low'); this.u = { uM: { value: new T.Matrix4() }, uScale: { value: g.userData.scale } };
     this.mat = new T.RawShaderMaterial({ glslVersion: T.GLSL3, uniforms: this.u, side: T.DoubleSide, vertexShader: `precision highp float;in vec4 aPos;uniform mat4 modelMatrix,uM;uniform float uScale;void main(){gl_Position=uM*(modelMatrix*vec4(aPos.xyz*uScale,1.));}`, fragmentShader: `precision highp float;layout(location=0) out vec4 o;void main(){o=vec4(gl_FragCoord.z);}` });
     this.scene = new T.Scene(); this.cam = new T.Camera(); this.c = [0, 1, 2].map(() => { const m = new T.Mesh(g, this.mat); m.frustumCulled = false; m.matrixAutoUpdate = false; this.scene.add(m); return m; }); this.o = new T.OrthographicCamera(-6, 6, 6, -6, 1, 40);

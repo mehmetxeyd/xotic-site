@@ -27,3 +27,10 @@ THE SOFTWARE.
 == Saira Extra Condensed (fonts/) ==
 
 SIL Open Font License 1.1, see fonts/LICENSE-Saira.txt
+
+== Crash sounds (snd/) ==
+
+"Oculus Audio Pack 01" by Oculus VR, LLC
+(https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/),
+licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Changed: the recordings were cut, repitched, filtered, layered and mixed.
