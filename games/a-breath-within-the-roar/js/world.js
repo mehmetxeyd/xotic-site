@@ -134,7 +134,7 @@ void main(){
   else if(m==17){ alb=vec3(.75,.12,.02); }
   if(bump>0.){ vec3 t=(rk-.5)*bump; vec3 T=normalize(cross(Nr,vec3(0,0,1)+Nr.yzx*.01)); Nr=normalize(Nr+T*t.x*2.+cross(Nr,T)*t.y*2.); N=normalize(vec3(Nr.x*vH.y-Nr.z*vH.x,Nr.y,Nr.x*vH.x+Nr.z*vH.y)); } else Nr=rot3(N,vH);
   alb*=mix(1.,.55,uWet*(1.-me)); rg=mix(rg,rg*.5,uWet); vec3 F0=mix(vec3(.04),alb,me),dif=alb*(1.-me);
-  vec3 c=lampsRoad(vPr,Nr,Vr,dif,rg,F0,1.); vec3 L; vec3 hl=headLight(vW,N,L); c+=dif*hl; if(m==2||m==10||m==16||m==17) c+=hl*(m>=16?1.6:.10);
+  vec3 c=lampsRoad(vPr,Nr,Vr,dif,rg,F0,1.); vec3 L; vec3 hl=headLight(vW,N,L); c+=dif*hl; if(m==2||m==10||m==16||m==17) c+=hl*(m>=16?1.6*smoothstep(2.,10.,length(vW-uHeadPos)):.10);
   float sh=dist<13.?shadowPCSS(vW,N):1.; c+=uKeyCol*sh*brdf(N,V,uKeyDir,dif,rg,F0)*mix(1.,ao,.5);
   // translucency (foliage back-light, snow sub-surface glow)
   if(sssC.x+sssC.y>0.){ float bk=sat((dot(N,uKeyDir)+.6)/1.6); c+=sssC*uKeyCol*(bk*bk*.22+pow(sat(dot(V,-uKeyDir)),4.)*.35); c+=sssC*hl*.10; }
