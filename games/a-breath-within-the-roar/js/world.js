@@ -3,13 +3,13 @@
 G.ROUTES = {
   highway: { id: 0, name: 'Night highway', bike: 'sport', dash: 0, livery: [.012, .12, .42], screenTint: .90, innerTint: .93, dashRefl: .012, phone: true,
     glove: { main: [.022, .022, .025], palm: [.012, .012, .013], armor: [.03, .03, .034], cuff: [.02, .02, .023], sleeve: [.018, .018, .021], sleeveT: 2 },
-    xMin: -9.0, xMax: 10.9, start: 1.85, lanes: [-5.55, -1.85, 1.85, 5.55], len: 15, head: .16, headCol: [.55, .82, 1], lamp: { h: 14, x: [-31, 14.5], col: [.86, .98, 1], p: 330 } },
+    xMin: -9.0, xMax: 10.9, start: 1.85, lanes: [-5.55, -1.85, 1.85, 5.55], len: 15, head: .16, beam: 2.3, headCol: [.55, .82, 1], lamp: { h: 14, x: [-31, 14.5], col: [.86, .98, 1], p: 330 } },
   boulevard: { id: 1, name: 'Sodium boulevard', bike: 'sport', dash: 1, livery: [.02, .03, .30], screenTint: .30, innerTint: .45, dashRefl: 1, phone: false,
     glove: { main: [.022, .021, .021], palm: [.012, .012, .012], armor: [.05, .05, .055], cuff: [.03, .03, .03], sleeve: [.02, .02, .021], sleeveT: 2 },
-    xMin: -4.3, xMax: 5.1, start: -1.8, lanes: [-1.8, 1.8], len: 12, head: 1.25, headCol: [.68, .84, 1.12], lamp: { h: 9, x: [-7.2, 9], col: [1, .52, .24], p: 420 } },
+    xMin: -4.3, xMax: 5.1, start: -1.8, lanes: [-1.8, 1.8], len: 12, head: 1.25, beam: 1.8, headCol: [.68, .84, 1.12], lamp: { h: 9, x: [-7.2, 9], col: [1, .52, .24], p: 420 } },
   mountain: { id: 2, name: 'Mountain pass', bike: 'naked', dash: 2, livery: [.55, .57, .6], screenTint: .3, dashRefl: 0, phone: false,
     glove: { main: [.60, .012, .018], palm: [.02, .02, .022], armor: [.018, .018, .02], cuff: [.40, .010, .014], sleeve: [.014, .014, .017], sleeveT: 8 },
-    xMin: -3.5, xMax: 3.5, start: 1.7, lanes: [1.75], len: 11, head: 1.0, headCol: [.85, .93, 1.05], lamp: { h: 9, x: [-7, 9], col: [0, 0, 0], p: 0 } },
+    xMin: -3.5, xMax: 3.5, start: 1.7, lanes: [1.75], len: 11, head: 1.0, beam: 1.5, headCol: [.85, .93, 1.05], lamp: { h: 9, x: [-7, 9], col: [0, 0, 0], p: 0 } },
 };
 {
 const CH = 100, ST = 4, RW = CH / ST + 1;
@@ -86,9 +86,9 @@ void main(){
   float ao=mix(1.,a.w,.55*(1.-st)); for(int i=0;i<6;i++){ vec3 r=vW-uCarP[i].xyz; vec2 f=uCarD[i].xy; vec2 q=abs(vec2(dot(r.xz,vec2(-f.y,f.x)),dot(r.xz,f)))-vec2(uCarD[i].w>1.5?.06:.72,uCarD[i].z-.35); float d=length(max(q,0.))+min(max(q.x,q.y),0.); ao*=mix(.10,1.,smoothstep(-.35,.75,d)); }
   float caustic=1.+pud*near*(cs.z-1.)*1.35; // light focused through the rippled puddle surface onto the bitumen
   vec3 irr=lampsRoad(vPr,N,V,alb,rgw,F0,mix(1.,sh,uDay>.5?0.:uKeySh*.8));
-  vec2 fp=vec2(abs(vPr.x-uBikeR.x)-1.15,mod(vPr.z-uBikeR.z+500.,1000.)-500.-.35)/vec2(.80,1.55); float fn=texture2D(tNoise,vec2(vPr.x*.11,(vPr.z-uBikeR.z)*.13+uTime*.05)).r; vec3 L; vec3 hl=headLight(vW,vec3(0,1,0),L)+uHeadCol*uHeadI*uHeadI*uHeadI*(1.-uDay)*2.1*exp(-dot(fp,fp))*(.25+1.1*smoothstep(.34,.62,fn)); vec3 c=(irr+alb*hl)*caustic;
+  vec3 hd=vW-uHeadPos,hq=uHeadM*hd; float he=uBeamI>0.&&dot(hd,hd)<40000.?beam(hq):0.; vec3 hl=uHeadCol*uBeamI*he*max(-hd.y,0.)*inversesqrt(dot(hd,hd)+.01)*2.*(.78+.44*smoothstep(.3,.7,texture2D(tNoise,vec2(hq.x,-hq.y)/max(-hq.z,.6)*vec2(.35,.5)).r)); vec3 c=(irr+alb*hl)*caustic;
   c+=uKeyCol*sh*(brdf(N,V,rot3(uKeyDir,vH),alb,rgw,F0))*caustic;
-  c+=w*hl*.55; // retro-reflective glass beads
+  c+=w*uHeadCol*uBeamI*min(he,14.)*.13; // glass beads in the paint throw the light straight back to the lamp, so lines still shine where the tarmac has gone dark
   c+=alb*(ambient(N)+carSpill(vW,N)*3.2)*ao; c*=mix(1.,ao,.6);
   float nv=max(dot(N,V),0.); float F=.02+.98*pow(1.-nv,5.);
   // low-angle asphalt sheen towards lit sky

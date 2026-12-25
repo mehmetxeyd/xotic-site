@@ -75,11 +75,16 @@ input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--hot)}
 @media(pointer:coarse){body[data-state=ride] #touch{display:block}.keys{display:none}#hint{display:none}}
 #touch>*{position:fixed;touch-action:none;user-select:none;-webkit-user-select:none;background:rgba(10,18,24,.35);border:1px solid rgba(160,200,220,.28);display:grid;place-items:center;border-radius:6px;font-size:17px;color:rgba(230,244,250,.8);padding:0}
 #tP{padding:0 14px;width:auto!important}#touch .on{background:rgba(143,214,255,.3)}#tS{left:14px;bottom:18px;width:38vw;height:120px}#tG{right:14px;bottom:18px;width:88px;height:150px}#tB{right:112px;bottom:18px;width:80px;height:100px}#tW{right:112px;bottom:126px;width:80px;height:44px}#tP{right:14px;top:14px;width:52px;height:44px}
-.go{position:sticky;bottom:0;z-index:2}@media(max-height:760px){h1{font-size:46px}.sub{margin:6px 0 10px;font-size:18px}.row{margin:5px 0}#bikes{margin-top:8px;gap:5px}.go{margin-top:8px;min-height:52px}}
+#settings{z-index:4;padding:0 clamp(14px,3vw,36px) clamp(18px,3vw,36px);background:linear-gradient(90deg,rgba(0,2,5,.93),rgba(0,2,5,.80) 520px,rgba(0,2,5,.10) 760px)}body[data-set] #settings{display:block}body[data-set] :is(#menu,#paused){visibility:hidden}#settings>div{width:min(520px,100%)}
+.setTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 -14px 10px;padding:12px 14px 10px;background:#02050a;border-bottom:1px solid var(--line)}.setTop h2{margin:0;font-size:clamp(32px,9vh,48px)}.setTop button{min-width:84px}
+h3{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.mix{display:flex;align-items:center;gap:12px;color:var(--dim)}.mix span{flex:0 0 112px}.mix input{height:36px;min-width:90px}.mix output{flex:0 0 46px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}@media(pointer:coarse){.mix input{height:44px}}
+.row.acts{padding-left:0;align-items:stretch;margin-top:14px}.acts .go{position:static;margin:0;min-height:52px;padding:0 26px}
+.start{position:sticky;bottom:0;z-index:2;display:flex;align-items:stretch;gap:10px;margin-top:14px}.start .go{position:static;margin:0}.start button:not(.go){background:#0a1218}@media(max-height:760px){h1{font-size:46px}.sub{margin:6px 0 10px;font-size:18px}.row{margin:5px 0}#bikes{margin-top:8px;gap:5px}.start{margin-top:8px}.go{min-height:52px}}
 @media(max-width:720px),(max-height:480px){#map{width:138px;height:186px;left:10px;top:10px}}
-@media(max-width:560px),(max-height:660px){#bikes{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(16px,3.2vw,40px));padding-inline:clamp(16px,3.2vw,40px)}#bikes button{flex:0 0 150px}#menu>div:first-child{margin-block:0 auto}}@media(max-height:480px){.go{box-shadow:0 0 0 100vmax #03060c;clip-path:inset(-8px -100vmax -60px -100vmax)}.sub{display:none}h1{font-size:34px}h1 span{display:inline}.row{margin:4px 0}#menu>div:first-child{width:min(640px,100%)}#spec{margin-top:4px}}
+@media(max-width:560px),(max-height:660px){#bikes{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(16px,3.2vw,40px));padding-inline:clamp(16px,3.2vw,40px)}#bikes button{flex:0 0 150px}#menu>div:first-child{margin-block:0 auto}}@media(max-height:480px){.start{background:#03060c;box-shadow:0 0 0 100vmax #03060c;clip-path:inset(-8px -100vmax -60px -100vmax)}.sub{display:none}h1{font-size:34px}h1 span{display:inline}.row{margin:4px 0}#menu>div:first-child{width:min(640px,100%)}#spec{margin-top:4px}}
 @media(max-width:560px){#menu{background:linear-gradient(0deg,rgba(0,2,5,.92),rgba(0,2,5,.4) 75%,transparent)}.row{padding-left:0}.row>span{position:static;transform:none;width:100%;margin-bottom:-4px}}
-@media(max-height:660px),(max-width:560px){.back{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));margin:0;text-shadow:0 1px 8px #000}}@media(max-height:400px){#spec{padding-left:128px}}@media(max-width:400px) and (max-height:600px){#menu:not(.wake) .sub{display:none}h1{font-size:40px}}
+@media(max-height:660px),(max-width:560px){.back{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));margin:0;text-shadow:0 1px 8px #000}}@media(max-height:400px){#spec{padding-left:236px}}@media(max-width:400px) and (max-height:600px){#menu:not(.wake) .sub{display:none}h1{font-size:40px}}
 .pair{display:flex;flex-wrap:wrap;gap:0 20px;margin-block:-8px}@media(max-height:760px){.pair{margin-block:-5px}}@media(max-height:480px){.pair{margin-block:-4px}}@media(min-width:561px){.pair{margin-right:-36px}.pair .row{flex-wrap:nowrap}.pair .row+.row{padding-left:70px}}
 @media(prefers-reduced-motion:reduce){#msg,#hint,#stage::after{transition:none}#menu.wake{animation:none}}
 </style>
@@ -104,23 +109,40 @@ input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--hot)}
 <div id="roomOff"><h2>Ride together</h2><p>Open a room and send the link. No race, just the same road.</p><div class="line"><input id="name" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><button id="open">Open a room</button></div><div class="line"><input id="code" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Room code"><button id="join">Join</button></div></div>
 <div id="roomOn" hidden><h2>Room <b id="roomCode"></b></h2><ul id="roomWho"></ul><p id="roomRule"></p><div class="line"><button id="link">Copy link</button><button id="leave">Leave</button></div></div>
 <p id="roomSay" role="status"></p></div>
-<button class="go" id="go">Ride</button>
+<div class="start"><button class="go" id="go">Ride</button><button data-settings>Settings</button></div>
 </div>
-<div class="keys"><kbd>W</kbd>Throttle<kbd>S</kbd>Brake<kbd>A D</kbd>Lean<kbd>Space</kbd>Hold to wheelie<kbd>F</kbd>Look up at the sky<kbd>R</kbd>Change the weather<kbd>B</kbd>Dream or crisp look<kbd>G</kbd>Map on or off<kbd>V</kbd>Wipe the visor<kbd>M</kbd>Manual gears<kbd>Q E</kbd>Shift down, up<kbd>N</kbd>Day or night (pass)<kbd>H</kbd>Horn<kbd>Esc</kbd>Pause, settings</div>
+<div class="keys"><kbd>W</kbd>Throttle<kbd>S</kbd>Brake<kbd>A D</kbd>Lean<kbd>Space</kbd>Hold to wheelie<kbd>F</kbd>Look up at the sky<kbd>R</kbd>Change the weather<kbd>B</kbd>Dream or crisp look<kbd>G</kbd>Map on or off<kbd>V</kbd>Wipe the visor<kbd>M</kbd>Manual gears<kbd>Q E</kbd>Shift down, up<kbd>N</kbd>Day or night (pass)<kbd>H</kbd>Horn<kbd>L K</kbd>Headlight, high beam<kbd>O</kbd>Settings and sound mix<kbd>Esc</kbd>Pause</div>
 </main>
 <section id="paused" class="panel" aria-label="Paused"><div>
 <h2>Paused</h2>
-<div class="row"><span>Volume</span><input id="vol" type="range" min="0" max="1" step=".02" aria-label="Volume"></div>
+<div class="row"><span>Volume</span><input id="vol" data-vol type="range" min="0" max="1" step=".02" aria-label="Volume"></div>
 <div class="row"><span>Weather</span><button data-k="weather" data-v="clear">Clear</button><button data-k="weather" data-v="cloudy">Cloudy</button><button data-k="weather" data-v="fog">Fog</button><button data-k="weather" data-v="rain">Rain</button></div>
-<div class="row"><span>Look</span><button data-k="look" data-v="dream">Dream</button><button data-k="look" data-v="crisp">Crisp</button></div>
-<div class="row"><span>Traffic</span><button data-k="traffic" data-v="light">Light</button><button data-k="traffic" data-v="normal">Normal</button><button data-k="traffic" data-v="heavy">Heavy</button></div>
-<div class="row"><span>Map</span><button data-k="map" data-v="true">On</button><button data-k="map" data-v="false">Off</button></div>
-<div class="row"><span>Gearbox</span><button data-k="manual" data-v="false">Automatic</button><button data-k="manual" data-v="true">Manual</button></div>
+<div class="row"><span>Headlight</span><button data-k="lamp" data-v="off">Off</button><button data-k="lamp" data-v="low">Low beam</button><button data-k="lamp" data-v="high">High beam</button></div>
+<div class="row acts"><button class="go" id="resume">Ride on</button><button data-settings>Settings</button><button id="quit">Change bike or road</button></div>
+</div></section>
+<section id="settings" class="panel" role="dialog" aria-modal="true" aria-labelledby="setH"><div>
+<div class="setTop"><h2 id="setH">Settings</h2><button id="setX">Done</button></div>
+<div class="row"><span>Headlight</span><button data-k="lamp" data-v="off">Off</button><button data-k="lamp" data-v="low">Low beam</button><button data-k="lamp" data-v="high">High beam</button></div>
+<h3>Sound</h3>
+<div class="row"><span>Volume</span><input type="range" data-vol min="0" max="1" step=".02" aria-label="Volume"></div>
+<div class="row"><span>Presets</span><button data-k="preset" data-v="balanced">Balanced</button><button data-k="preset" data-v="engine">Engine</button><button data-k="preset" data-v="bass">Deep bass</button><button data-k="preset" data-v="wind">Wind</button><button data-k="preset" data-v="rain">Rain</button><button data-k="preset" data-v="traffic">Traffic</button><button data-k="preset" data-v="calm">Calm</button><button data-k="preset" data-v="mine">My mix</button></div>
+<label class="mix"><span>Engine</span><input type="range" min="0" max="200" step="5" data-mix="engine"><output></output></label>
+<label class="mix"><span>Engine bass</span><input type="range" min="0" max="200" step="5" data-mix="bass"><output></output></label>
+<label class="mix"><span>Wind</span><input type="range" min="0" max="200" step="5" data-mix="wind"><output></output></label>
+<label class="mix"><span>Tyres and road</span><input type="range" min="0" max="200" step="5" data-mix="road"><output></output></label>
+<label class="mix"><span>Rain and water</span><input type="range" min="0" max="200" step="5" data-mix="rain"><output></output></label>
+<label class="mix"><span>Traffic</span><input type="range" min="0" max="200" step="5" data-mix="cars"><output></output></label>
+<div class="row"><button id="hear">Listen</button></div>
+<h3>Riding</h3>
 <div class="row"><span>Steering</span><button data-k="steer" data-v="help">Assisted</button><button data-k="steer" data-v="free">Unassisted</button></div>
+<div class="row"><span>Gearbox</span><button data-k="manual" data-v="false">Automatic</button><button data-k="manual" data-v="true">Manual</button></div>
 <div class="row"><span>Wheelie</span><button data-k="assist" data-v="true">Balanced</button><button data-k="assist" data-v="false">No assist</button></div>
+<div class="row"><span>Traffic</span><button data-k="traffic" data-v="light">Light</button><button data-k="traffic" data-v="normal">Normal</button><button data-k="traffic" data-v="heavy">Heavy</button></div>
+<h3>Picture</h3>
+<div class="row"><span>Look</span><button data-k="look" data-v="dream">Dream</button><button data-k="look" data-v="crisp">Crisp</button></div>
+<div class="row"><span>Map</span><button data-k="map" data-v="true">On</button><button data-k="map" data-v="false">Off</button></div>
 <div class="row"><span>Units</span><button data-k="mph" data-v="false">km/h</button><button data-k="mph" data-v="true">mph</button></div>
 <div class="row"><span>Quality</span><button data-k="q" data-v="auto">Auto</button><button data-k="q" data-v="low">Low</button><button data-k="q" data-v="medium">Medium</button><button data-k="q" data-v="high">High</button><button data-k="q" data-v="ultra">Ultra</button></div>
-<div class="row"><button class="go" id="resume">Ride on</button><button id="quit">Change bike or road</button></div>
 </div></section>
 <canvas id="map" aria-label="Map of the road ahead with live traffic"></canvas>
 <div id="tags" aria-hidden="true"></div>

@@ -43,7 +43,8 @@ G.Ride = {
     const eb = (1 - b.thr) * (90 + 620 * Math.pow(b.rpm / (15000 * kk), 1.4)) * GEAR[b.gear] / GEAR[Math.min(3, K.top)] * K.eb * MASS / 272 * smooth(1, 6, b.v);
     const drag = .6 * lerp(K.cda[1], K.cda[0], b.tuck) * b.v * b.v + 60 * smooth(0, 1, b.v), mu = lerp(1.02, .74, this.wetK);
     const bf = b.brk * Math.min(9.2 * mu, 9.6) * MASS * (b.wh > .05 ? .28 : 1) * (K.brake || 1), slope = q.sl * GR * MASS;
-    let a = (F - eb - drag - bf - slope) / (MASS * 1.05); if (b.v < .3 && b.thr < .05) a = Math.max(a, 0);
+    let a = (F - eb - drag - bf - slope) / (MASS * 1.05);
+    if (b.v < .5 && b.thr < .06) a = Math.min(a, -1.4); // no gas and nearly stopped: a foot goes down and the bike stands still, on a slope too
     b.v = Math.max(0, b.v + a * dt); b.axS = damp(b.axS, a, 9, dt); b.tcs = this.wetK > .4 && F / MASS > 7;
 
     // --- wheelie: clutch-up impulse, then torque against gravity about the rear axle ---
@@ -122,13 +123,13 @@ G.Ride = {
     r.rotation.set(pitch + ey * .8, -hd, -b.lean, 'YXZ'); const off = piv.clone().applyEuler(new THREE.Euler(b.wh, 0, 0)); r.position.copy(piv.clone().sub(off).add(V3(ex, heave + ey, 0)).applyEuler(new THREE.Euler(slope, -hd, -b.lean, 'YXZ')));
     const crash = b.crash > 0 ? clamp(b.crash / .8) : 0; if (crash) { r.rotation.z += this.crashY * crash * 1.35; r.rotation.y += this.crashY * crash * .8; }
     // bars: pushed the other way first to start a lean, then turned into the corner; front wheel follows the road under it
-    const sa = clamp(-b.lean * 1.5 / Math.max(b.v * .35, 2) + b.leanV * .05 * smooth(5, 16, b.v), -.35, .35) + (Math.random() - .5) * .0016 * clamp(b.v / 60) + (1 - smooth(1, 6, b.v)) * .05 * n(1.4, 21);
+    const sa = clamp(-b.lean * 1.5 / Math.max(b.v * .35, 2) + b.leanV * .05 * smooth(5, 16, b.v), -.35, .35) + (Math.random() - .5) * .0016 * clamp(b.v / 60) + (1 - smooth(1, 6, b.v)) * smooth(.1, 1.2, b.v) * .05 * n(1.4, 21);
     V.steer.quaternion.setFromAxisAngle(V3(0, .915, .403), sa); if (V.front) { V.front.quaternion.copy(V.steer.quaternion); V.front.position.y = V.front.userData.y + clamp((b.hf || 0) - b.zf - b.dive * .55 + (b.wh > .02 ? -.05 : 0), -.07, .07); }
     V.throttle.rotation.x = b.thr * .42; V.levers.R.rotation.y = -b.brk * .16; V.handR.userData.fingers(clamp(b.brk * 1.1 + (b.thr < .1 && b.v > 8 ? .75 : .0) * (1 - b.brk)));
     const cl = b.whIn && b.wh < .1 ? 1 : (b.shift > .05 && b.blip > 0 ? .8 : b.v < 1 && b.thr < .05 ? 1 : 0); b.cl = damp(b.cl || 0, cl, 16, dt); V.levers.L.rotation.y = -b.cl * .16; V.handL.userData.fingers(b.cl);
     // eye point, relative to the dash. The rider's body soaks up what the springs let through, a little late.
     const tu = b.tuck, eS = V.view.S, eT = V.view.T, buf = Math.pow(b.v / 74, 2) * (naked ? 1.25 : 1), sh = b.shake, gu = this.gust || 0; b.hy = damp(b.hy || 0, heave, 9, dt);
-    const e = V3(n(1.3, 3) * .005 + n(7, 4) * .004 * buf + gu * .012 * buf + b.lean * .05, lerp(eS[1], eT[1], tu) + n(9, 5) * .0035 * buf + b.hy * .8 - b.nod * .06 - b.dive * .16, lerp(eS[2], eT[2], tu) + clamp(b.axS * .0050, -.055, .030) - b.nod * .10);
+    const e = V3(n(1.3, 3) * lerp(.0015, .005, smooth(0, 5, b.v)) + n(7, 4) * .004 * buf + gu * .012 * buf + b.lean * .05, lerp(eS[1], eT[1], tu) + n(9, 5) * .0035 * buf + b.hy * .8 - b.nod * .06 - b.dive * .16, lerp(eS[2], eT[2], tu) + clamp(b.axS * .0050, -.055, .030) - b.nod * .10);
     const pos = e.clone(); pos.z -= 1.0; pos.applyEuler(new THREE.Euler(b.wh * .84, 0, 0)); pos.z += 1.0; pos.applyEuler(new THREE.Euler(slope, -hd, -b.lean * .82, 'YXZ'));
     // the head points where the bike is going, so the road always runs straight under the front wheel, plus a glance into the bend
     const look = clamp(T.at(b.s + 22 + b.v * .5).h - q.h, -.5, .5); this.lookK = damp(this.lookK || 0, this.state === 'ride' && this.keys.KeyF ? 1 : 0, 5, dt); const vib = .00045 * clamp(b.rpm / (9000 * K.k)) * (.4 + b.thr) * run;
@@ -140,7 +141,7 @@ G.Ride = {
     r.updateMatrixWorld(true); // forearms: aim from wrist to elbow
     for (const { fa, hand, H } of V.arms) { const w = H.worldToLocal(hand.localToWorld(V3(0, .021, .150))); const el = (naked ? V3(...V.view.el) : V3(lerp(.47, .43, tu), lerp(1.06, .94, tu), .80)).sub(V.steer.position); fa.position.copy(w); fa.quaternion.setFromUnitVectors(V3(0, 0, 1), el.sub(w).normalize()); }
     // lights that ride with the bike
-    const U = G.U, hp = V3(0, .86, -.66); r.localToWorld(hp); U.uHeadPos.value.copy(hp); const hm = new THREE.Matrix4().extractRotation(r.matrixWorld).transpose(); U.uHeadM.value.setFromMatrix4(hm); const dp = V3(0, 0, .02); V.dash.localToWorld(dp); U.uDashP.value.copy(dp); U.uDashN.value.set(0, 0, 1).transformDirection(V.dash.matrixWorld); if (V.glass) { V.glass.uniforms.uCamO.value.copy(C.position); r.worldToLocal(V.glass.uniforms.uCamO.value); } this.dashW = dp;
+    const U = G.U, hp = V3(0, .86, -.66); r.localToWorld(hp); U.uHeadPos.value.copy(hp); const hm = new THREE.Matrix4().extractRotation(r.matrixWorld).transpose(); U.uHeadM.value.setFromMatrix4(hm); const L = this.opt.lamp, day = this.day ? 0 : 1, ln = b.lean / DEG; this.lampK = damp(this.lampK ?? 1, L === 'off' ? 0 : 1, 22, dt); this.highK = damp(this.highK || 0, L === 'high' ? 1 : 0, 22, dt); if (this.lampK < .004) this.lampK = 0; U.uHeadI.value = day * this.route.head * this.lampK; U.uBeamI.value = day * this.route.beam * this.lampK; U.uHigh.value = this.highK; U.uCorn.value = Math.sign(ln) * smooth(5, 24, Math.abs(ln)); const dp = V3(0, 0, .02); V.dash.localToWorld(dp); U.uDashP.value.copy(dp); U.uDashN.value.set(0, 0, 1).transformDirection(V.dash.matrixWorld); if (V.glass) { V.glass.uniforms.uCamO.value.copy(C.position); r.worldToLocal(V.glass.uniforms.uCamO.value); } this.dashW = dp;
   },
 };
 }
