@@ -30,7 +30,7 @@ const G_LOAD =  [1.05, 1.30, 1.40, 0.75, 0.80, 0.40, 0.22];
 const ENGINES = {
   v12: { voice: { bass: 1.15, boom: 1.4, crack: 1.6, engine: .95 }, cyl: 12, fires: 6, gain: G_LOAD, pipe: [.00345, .00362], orders: [[.5, .85, .9], [1, 1.25, 0], [1.5, .55, 2.1], [2, .30, .7], [3, .80, 1.3], [4.5, .30, 0], [6, .70, .4]] },
   v8: { voice: { boom: 1, engine: 1 }, notes: true },
-  sv: { voice: { boom: .85, engine: 1.35 }, notes: true, howl: true },
+  sv: { voice: { boom: .85, engine: 1.60 }, notes: true, howl: true },
 };
 
 class Blast {
@@ -126,10 +126,10 @@ class Bark { // a V8 shift or lift: rough breath chopped by the firing, with one
 }
 class Woomp { // a gear change of the howling V12: the notes fall away for a moment and the pipes fill the gap with one deep breath
   constructor(sr, a, delay, R) {
-    this.a = a; this.t = -delay; this.dt = 1 / sr; this.side = R(); const k = .88 + .24 * R(); this.f = [41 * k, 66 * k, 104 * k]; this.p = [0, 1.1, 2.3]; this.up = .016; this.hold = .035 + .040 * a; this.dn = .030 + .026 * a; this.life = this.hold + this.dn * 7; this.l1 = this.l2 = this.h = this.w = 0;
+    this.a = a; this.t = -delay; this.dt = 1 / sr; this.side = R(); const k = .88 + .24 * R(); this.f = [41 * k, 66 * k, 104 * k]; this.p = [0, 1.1, 2.3]; this.up = .016; this.hold = .035 + .040 * a; this.dn = .030 + .026 * a; this.life = this.hold + 1; this.l1 = this.l2 = this.h = this.w = 0;
   }
   run(n, am) {
-    const t = this.t; this.t += this.dt; if (t < 0) return 0; const e = t < this.up ? t / this.up : t < this.hold ? 1 : Math.exp(-(t - this.hold) / this.dn), T = TAU * this.dt; this.w += (n - this.w) * .006; const wb = 1 + 7 * this.w; let m = 0;
+    const t = this.t; this.t += this.dt; if (t < 0) return 0; const e = t < this.up ? t / this.up : t < this.hold ? 1 : .74 * Math.exp(-(t - this.hold) / this.dn) + .26 * Math.exp(-(t - this.hold) / .19), T = TAU * this.dt; this.w += (n - this.w) * .006; const wb = 1 + 7 * this.w; let m = 0;
     for (let i = 0; i < 3; i++) { this.p[i] += T * this.f[i] * (1 + .25 * Math.exp(-t / .03)); m += Math.sin(this.p[i]) * [.62, .50, .30][i]; }
     this.l1 += (n - this.l1) * T * 420; this.l2 += (this.l1 - this.l2) * T * 420; this.h += (this.l2 - this.h) * T * 150; return this.a * e * (m * wb * .36 + (this.l2 - this.h) * (.55 + .45 * am) * 2.1);
   }
@@ -181,18 +181,33 @@ class Scream {
   }
 }
 class Howl extends Scream { // the gold V12
-  constructor(sr, R) { super(sr, R, HOWL, 6); this.cd = 14; this.gp = 0; this.gv = 0; this.ga = 0; }
+  constructor(sr, R) { super(sr, R, HOWL, 6); this.cd = 14; this.gp = 0; this.gv = 0; this.ga = 0; this.s = 1931; this.j1 = this.j2 = this.jo = 0; this.sw = new Float64Array(48); this.wob = this.wob.map((_, k) => k === 11 ? .20 : k === 5 ? .26 : k === 23 ? .36 : k === 1 ? .30 : (k + 1) % 6 ? .48 : .40); } // no note of a real engine stands still, not even the loudest
+  rnd() { this.s = (this.s * 1103515245 + 12345) & 0x7fffffff; return this.s / 0x3fffffff - 1; }
   level(k, rpm, ld, cut) {
-    const N = this.N, f = (k + 1) * rpm / 120, p = clamp(Math.log(f / 40) / Math.log(90), 0, 1) * 25, j = Math.min(24, Math.floor(p)), b = N.body[j] + (N.body[j + 1] - N.body[j]) * (p - j), m = N.maj.indexOf(k); let on = N.on[k], off = N.off[k] - clamp(rpm / 1000 - 6, 0, 3) * 1.5;
+    const N = this.N, f = (k + 1) * rpm / 120, p = clamp(Math.log(f / 40) / Math.log(90), 0, 1) * 25, j = Math.min(24, Math.floor(p)), b = N.body[j] + (N.body[j + 1] - N.body[j]) * (p - j), m = N.maj.indexOf(k); let on = N.on[k], off = N.off[k] - clamp(rpm / 1000 - 6, 0, 3) * .4;
     if (m >= 0) { const g = N.grid, r = clamp(rpm, g[0], g[g.length - 1]); let i = 0; while (i < g.length - 2 && r > g[i + 1]) i++; const w = (r - g[i]) / (g[i + 1] - g[i]), A = N.fixOn[m], B = N.fixOff[m]; on += A[i] + (A[i + 1] - A[i]) * w; off += B[i] + (B[i + 1] - B[i]) * w; }
-    const o = Math.log2(f / 62); return off + (on - off) * ld + (8 + 3 * ld) * Math.exp(-1.5 * o * o) + b - (f < 50 ? 18 * Math.log2(50 / f) : 0) - cut * this.cd * clamp((f - 250) / 400, 0, 1) - (f > 5200 ? 10 * Math.log2(f / 5200) : 0);
+    const o = Math.log2(f / 62); return off + (on - off) * ld + this.sw[k] + 1.5 * Math.exp(-1.5 * o * o) + b - (f < 50 ? 18 * Math.log2(50 / f) : 0) - cut * this.cd * clamp((f - 250) / 400, 0, 1) - (f > 5200 ? 10 * Math.log2(f / 5200) : 0);
   }
   render(v, L, R, SL, SR) { // and the gears: straight cut, they sing with the speed of the car, not of the engine
-    this.air = 1.9 + 6 * (1 - clamp(this.load, 0, 1)); this.low = .6; super.render(v, L, R, SL, SR); const sr = this.sr, G = 1.75 * v.V.engine, spd = v.spd || 0, k = 1 - Math.exp(-1 / (sr * .05)), to = Math.pow(10, -31 / 20) * G * clamp((spd - 14) / 45, 0, 1) * (.55 + .45 * this.load);
+    const dt = L.length / this.sr, a = 1 - Math.exp(-dt * TAU * 1.6), b = 1 - Math.exp(-dt * TAU * 9), c = 1 - Math.exp(-dt * TAU * .9), ld = clamp(this.load, 0, 1), hold = v.rpmT; this.j1 += (this.rnd() - this.j1) * a; this.j2 += (this.rnd() - this.j2) * b; for (let k = 0; k < 48; k++) this.sw[k] += (this.rnd() * (k === 11 ? 34 : 44) - this.sw[k]) * c; // the revs waver by a few in a thousand, and every note swells and fades on its own
+    v.rpmT = hold * (1 + clamp((this.rpm - 1500) / 3000, 0, 1) * (.043 * this.j1 + .021 * this.j2)); this.air = 2.7 + (9 + 5 * clamp((this.rpm - 5500) / 2500, 0, 1)) * (1 - ld); this.low = .62 + .16 * ld; super.render(v, L, R, SL, SR); v.rpmT = hold; const sr = this.sr, G = 1.75 * v.V.engine, spd = v.spd || 0, k = 1 - Math.exp(-1 / (sr * .05)), to = Math.pow(10, -31 / 20) * G * clamp((spd - 14) / 45, 0, 1) * (.55 + .45 * this.load);
     for (let i = 0; i < L.length; i++) { this.gv += (spd - this.gv) * k; this.ga += (to - this.ga) * k; this.gp += 12.1 * this.gv / sr; if (this.gp >= 1) this.gp -= 1; const a = TAU * this.gp, y = (Math.sin(a) + .30 * Math.sin(2 * a + 1) + .22 * Math.sin(3 * a + 2)) * this.ga * this.gain; L[i] += y; R[i] += y * .9; }
   }
 }
 
+// The black V12 off the line. Under launch control and in the first metres of a full start one pure note stands above everything, six to the turn, with its octave close behind.
+// Half orders of the crank in dB below that note, as measured on a real one at 5200 rpm: held on the brake (hold) and let go (go)
+const START = { hold: [-57, -24, -29, -13, -35, -20, -37, -21, -20, -20, -22, 0, -16, -29, -14, -15, -23, -14, -27, -18, -17, -18, -18, -8, -15, -17, -22, -26, -27, -22, -27, -30, -28, -28, -23, -23, -22, -25, -26, -27], go: [-57, -42, -29, -42, -35, -35, -37, -27, -20, -20, -22, 0, -16, -29, -14, -22, -23, -19, -27, -24, -17, -18, -18, -3, -15, -25, -22, -26, -27, -22, -27, -30, -28, -28, -23, -15, -22, -25, -26, -27], phase: [1.8, 1.4, 5.6, 0.5, 2.1, 5.3, 2.4, 3.7, 0.2, 1, 5.1, 3.9, 3.7, 5.3, 3.5, 4.4, 0.9, 0.4, 3.6, 5.3, 1.8, 4.2, 0.3, 4.9, 5.6, 0.6, 1.9, 4, 2.7, 5.6, 2.3, 2.7, 0, 5.4, 3.4, 2.8, 2.6, 1.9, 0.3, 2.1] };
+class Launch {
+  constructor(sr) { this.sr = sr; this.s = 4711; this.ph = 0; const A = () => new Float64Array(40); this.a = A(); this.b = A(); this.w = A(); this.v = A(); this.h = this.g = this.p = this.z1 = this.z2 = 0; }
+  rnd() { this.s = (this.s * 1103515245 + 12345) & 0x7fffffff; return this.s / 0x3fffffff - 1; }
+  mix(L, R, rpm, hold, go) { // the engine's own sound makes room for the notes
+    if (hold + go < .002 && this.h + this.g < .002) { this.h = this.g = 0; return; } const sr = this.sr, n = L.length, kh = 1 - Math.exp(-n / sr / .020), h = this.h += (hold - this.h) * kh, g = this.g += (go - this.g) * (1 - Math.exp(-n / sr / (go > this.g ? .010 : .05))), p0 = this.p, p1 = this.p = Math.max(h, g), hi = clamp((rpm - 4600) / 3400, 0, 1); let K = 40; const ta = [], tb = [];
+    for (let k = 0; k < 40; k++) { const f = (k + 1) * rpm / 120; if (f > 7000) { K = Math.min(K, k); ta[k] = tb[k] = 0; continue; } this.w[k] += (this.rnd() - this.w[k]) * .09; this.v[k] += (this.rnd() - this.v[k]) * .09; const q = k === 11 ? .5 : k === 23 ? .8 : 2.2, A = .205 * (h * Math.pow(10, START.hold[k] / 20) + g * 1.25 * Math.pow(10, START.go[k] / 20)) / Math.max(1, h + g) * (k > 11 ? 1 + .25 * g * hi : 1), x = A * (1 + q * this.w[k]), y = A * q * this.v[k], c = Math.cos(START.phase[k]), s = Math.sin(START.phase[k]); ta[k] = x * c - y * s; tb[k] = x * s + y * c; }
+    for (let i = 0; i < n; i++) { const m = (i + 1) / n, own = 1 - .52 * (p0 + (p1 - p0) * m); this.ph += rpm / 120 / sr; if (this.ph >= 1) this.ph -= 1; const th = TAU * this.ph, zr = Math.cos(th), zi = Math.sin(th); let pr = 1, pi = 0, l = 0, r = 0; for (let k = 0; k < K; k++) { const q = pr * zr - pi * zi; pi = pr * zi + pi * zr; pr = q; const y = pr * (this.a[k] + (ta[k] - this.a[k]) * m) - pi * (this.b[k] + (tb[k] - this.b[k]) * m); l += y; r += k % 3 ? y : y * .8 + pi * .2 * this.a[k]; } const z = this.rnd(); this.z1 += (z - this.z1) * .34; this.z2 += (this.z1 - this.z2) * .12; const air = (this.z1 - this.z2) * .15 * (p0 + (p1 - p0) * m) * (.45 + .55 * g); L[i] = L[i] * own + l + air; R[i] = R[i] * own + r + air * .8; }
+    for (let k = 0; k < 40; k++) { this.a[k] = ta[k]; this.b[k] = tb[k]; }
+  }
+}
 export class V12 {
   constructor(sr, seed = 1) {
     this.sr = sr; this.s = seed * 7919 + 1; this.R = () => this.rnd(); this.E = ENGINES.v12; this.V = { ...this.E.voice };
@@ -207,13 +222,20 @@ export class V12 {
   }
   rnd() { this.s = (this.s * 1103515245 + 12345) & 0x7fffffff; return this.s / 0x7fffffff; }
   swap(k) { this.E = ENGINES[k]; this.V = { ...this.E.voice }; this.cyl = 0; this.bangs.length = 0; }
-  set(o) { if (ENGINES[o.engine]) { if (this.run && ENGINES[o.engine] !== this.E) this.next = o.engine; else { this.next = null; if (!this.run) this.swap(o.engine); } } if (o.lim !== undefined) this.limT = o.lim; if (o.hit !== undefined) this.hitT = o.hit; if (o.spd !== undefined) this.spd = o.spd; if (o.voice) Object.assign(this.V, o.voice); if (o.rpm !== undefined) this.rpmT = o.rpm; if (o.load !== undefined) this.loadT = o.load; if (o.cut !== undefined) this.cutT = o.cut; if (o.roar !== undefined) this.roarT = o.roar; if (o.gain !== undefined) this.gainT = o.gain; if (o.bang && this.bangs.length < 14) this.bangs.push(new (this.E.howl ? o.bang < .5 ? Puff : Woomp : this.E.notes ? Bark : o.bang < .66 ? Puff : Blast)(this.sr, o.bang, o.delay || 0, this.R, this.V)); }
+  set(o) { if (ENGINES[o.engine]) { if (this.run && ENGINES[o.engine] !== this.E) this.next = o.engine; else { this.next = null; if (!this.run) this.swap(o.engine); } } if (o.lim !== undefined) this.limT = o.lim; if (o.hit !== undefined) this.hitT = o.hit; if (o.spd !== undefined) this.spd = o.spd; if (o.stage !== undefined) this.stT = o.stage; if (o.scream !== undefined) this.scT = o.scream; if (o.voice) Object.assign(this.V, o.voice); if (o.rpm !== undefined) this.rpmT = o.rpm; if (o.load !== undefined) this.loadT = o.load; if (o.cut !== undefined) this.cutT = o.cut; if (o.roar !== undefined) this.roarT = o.roar; if (o.gain !== undefined) this.gainT = o.gain; if (o.bang && this.bangs.length < 14) this.bangs.push(new (this.E.howl ? o.bang < .5 ? Puff : Woomp : this.E.notes ? Bark : o.bang < .66 ? Puff : Blast)(this.sr, o.bang, o.delay || 0, this.R, this.V)); }
   render(L, R, SL, SR) {
     const n = L.length, f0 = this.fx; this.run = true; this.synth(L, R, SL, SR); const v8 = this.E.notes, howl = this.E.howl, S = howl ? this.sv : v8 ? this.v8 : this, rp = S.rpm, ld = S.load, g = S.gain, sm = x => x * x * (3 - 2 * x);
-    const q0 = this.q, q1 = this.q = v8 && !howl ? 0 : (1 - sm(clamp((rp - 1050) / 1500, 0, 1))) * (1 - .7 * clamp(ld * 1.4, 0, 1)); this.idle.mix(L, R, SL, SR, rp, q0 * g, q1 * g); this.rage.mix(L, R, rp, this.limT, v8, (v8 ? .52 : .60) * g); this.rage.chest(L, R, rp, this.hitT || 0, (v8 ? .20 : .24) * g);
+    if (!v8 && (this.stT > 0 || this.scT > 0 || this.go)) { (this.go ||= new Launch(this.sr)).mix(L, R, rp, (this.stT || 0) * g, (this.scT || 0) * g); }
+    if (this.stT > 0 || this.st > 0) this.growl(L, R, rp);
+    const q0 = this.q, q1 = this.q = v8 && !howl ? 0 : (1 - sm(clamp((rp - 1050) / 1500, 0, 1))) * (1 - .7 * clamp(ld * 1.4, 0, 1)); this.idle.mix(L, R, SL, SR, rp, q0 * g, q1 * g); this.rage.mix(L, R, rp, this.limT, v8, (v8 ? .52 : .60) * g); this.rage.chest(L, R, rp, this.hitT || 0, (v8 && !howl ? .20 : .11) * g);
     if (this.next) this.fx = Math.max(0, f0 - n / this.sr / .05); else this.fx = Math.min(1, f0 + n / this.sr / .12); // changing the engine: fade out, swap, fade in
     if (f0 < 1 || this.fx < 1) for (let i = 0; i < n; i++) { const m = f0 + (this.fx - f0) * (i + 1) / n; L[i] *= m; R[i] *= m; if (SL) { SL[i] *= m; SR[i] *= m; } }
     if (this.next && this.fx === 0) { this.swap(this.next); this.next = null; }
+  }
+  growl(L, R, rpm) { // launch control: it kills the spark for a part of every turn. One bark per turn of the crank, a hard one and a softer one, as measured; the hiss above it goes on
+    const sr = this.sr, n = L.length, k = 1 - Math.exp(-TAU * 2200 / sr), ks = 1 - Math.exp(-1 / (sr * .012)), st = rpm / 60 / sr, w = this.gw ||= [0, 0, 0]; this.st = this.st || 0;
+    for (let i = 0; i < n; i++) { this.st += (this.stT - this.st) * ks; w[2] += st; if (w[2] >= 2) w[2] -= 2; const a = Math.PI * w[2], m = this.st * Math.max(-.86, .62 * Math.cos(2 * a - .67) + .20 * Math.cos(a + 1.22) + .17 * Math.cos(4 * a + .86) + .14 * Math.cos(6 * a - .08)); w[0] += (L[i] - w[0]) * k; w[1] += (R[i] - w[1]) * k; L[i] += w[0] * m; R[i] += w[1] * m; }
+    if (this.stT === 0 && this.st < .001) this.st = 0;
   }
   synth(L, R, SL, SR) { // SL, SR: the explosions once more on their own, for the echo
     if (this.E.howl) return (this.sv ||= new Howl(this.sr, this.R)).render(this, L, R, SL, SR);
