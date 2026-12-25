@@ -34,21 +34,22 @@ export function makeGround(U, scene) {
       if(offr&&(z2.x>.5||z0.a>.5))discard;
       float jit=ign(gl_FragCoord.xy+uFrame*5.588);
       vec4 a=texture(uAsph,vec2(x,S)/3.2),b=texture(uAsph,vec2(S,x)/12.+.31);
-      float tone=texture(uNoise,vec2(x*.05,S/120.)).r,ao=a.a*mix(1.,b.a,.6),rough,film,pud;vec3 n,alb;vec4 sim=vec4(0);
+      float tone=texture(uNoise,vec2(x*.05,S/120.)).r,ao=a.a*mix(1.,b.a,.6),rough,film,pud;vec3 n,alb;vec4 sim=vec4(0);vec2 mi=vec2(0);
       float wet=z1.x,trk=zone3(s).x,px=fw(x),ps=fw(S)+uShut;
       if(!offr){
         n=vec3((a.xy*2.-1.)*.95+(b.xy*2.-1.)*.55,0.).xzy;rough=a.b;
         float lane=mod(xr+9.,3.6)-1.8,rut=exp(-pow((abs(lane)-.86)/.34,2.));
         float pn=texture(uNoise,vec2(x*.041,S/75.)).r+.22*(texture(uNoise,vec2(x*.13,S/16.)).g-.5)+rut*.07;
         pud=smoothstep(.70-wet*.24,.80-wet*.22,pn)*smoothstep(.1,.5,wet);film=wet*(.55+.45*tone);
-        vec2 su=(vec2(x,s)-uSimO.xy)/32.;
+        vec2 su=(vec2(x,s)-uSimO.xy)/32.;mi=n.xz;
         if(all(greaterThan(su,vec2(.01)))&&all(lessThan(su,vec2(.99)))){float e=1./256.;sim=texture(uSim,su);vec2 g=vec2(texture(uSim,su-vec2(e,0)).r-texture(uSim,su+vec2(e,0)).r,texture(uSim,su-vec2(0,e)).r-texture(uSim,su+vec2(0,e)).r);
           float fd=smoothstep(.0,.08,min(min(su.x,1.-su.x),min(su.y,1.-su.y)));film*=1.-.75*sim.a*fd;pud*=1.-.85*sim.a*fd;n.xz=n.xz*mix(1.,.4,film)*(1.-pud*.96)+g*fd*3.2*(.30+pud);}
         else n.xz*=mix(1.,.4,film)*(1.-pud*.96);
+        mi*=mix(1.,.4,film)*(1.-pud*.96);
         // wet tyres carry the rain into a tunnel: narrow tracks where the wheels run, wandering a little and breaking up as they dry
         if(trk>.01&&z0.a>.5){float li=floor((xr+9.)/3.6),w1=(texture(uNoise,vec2(li*.37+.1,S/310.)).r-.5)*1.1,w2=(texture(uNoise,vec2(li*.71+.6,S/190.)).r-.5)*1.7,q1=abs(lane-w1)-.80,q2=abs(lane-w2)-.78;
           float br=smoothstep(.30,.62,texture(uNoise,vec2(x*.9,S/9.)).g*.7+texture(uNoise,vec2(li*.3+.2,S/60.)).r*.5+trk*.75-.42),wd=.4*px*px,st=max(exp(-q1*q1/(.017+wd))*sqrt(.017/(.017+wd)),.7*exp(-q2*q2/(.012+wd))*sqrt(.012/(.012+wd)))*br*smoothstep(0.,.35,trk);film=max(film,st*.95);pud=max(pud,st*.34);n.xz*=1.-.6*st;}
-        if(uRain>.02&&d<38.&&z0.a<.5)n.xz+=rings(vec2(x,S),uT)*uRain*(.10+.32*pud)*smoothstep(38.,12.,d);
+        if(uRain>.02&&d<38.&&z0.a<.5){vec2 rg=rings(vec2(x,S),uT)*uRain*(.10+.32*pud)*smoothstep(38.,12.,d);n.xz+=rg;mi+=rg;}
         alb=vec3(.030,.031,.033)*(.65+.8*tone)*(.6+.55*a.a);
         // lane paint: dashes, solid edges, worn by the aggregate
         float l=0.,lx=abs(mod(xr+9.+1.8,3.6)-1.8),ds=comb(S/12.,0.,.26,ps/12.);
@@ -63,23 +64,30 @@ export function makeGround(U, scene) {
         alb=mix(grass,pave,plaza);rough=mix(.95,mix(c.b,.35,wet*.7),plaza);film=wet*plaza*.55;pud=plaza*wet*smoothstep(.55,.62,tone)*.7;rough=mix(rough,.08,pud);n=mix(n,vec3(0,1,0),pud);ao=c.a;
         if(z2.y>.01)n=normalize(vN+vec3((c.xy*2.-1.)*.6,0.).xzy);
       }
-      n=normalize(vec3(n.x,1.,n.z)*vec3(1.,1.,1.)+(offr?vN*0.:vec3(0)));if(offr&&z2.y>.01)n=normalize(vN+vec3(n.x,0.,n.z)*.5);
+      float cm=mix(exp(-uShut*14.),1.,z0.a);vec2 nr=n.xz-mi*(1.-cm);n.xz-=mi*(1.-cm)*.75;
+      n=normalize(vec3(n.x,1.,n.z));if(offr&&z2.y>.01)n=normalize(vN+vec3(n.x,0.,n.z)*.5);
       // contact occlusion under the nearest cars
       float ca=1.;for(int i=0;i<4;i++){vec4 c=uCA[i];vec2 q=vec2(x,s)-c.xy;q=vec2(c.w*q.x-c.z*q.y,c.z*q.x+c.w*q.y);vec2 e=abs(q)-vec2(.62,1.95);float r=length(max(e,0.))+min(max(e.x,e.y),0.);ca*=mix(.03,1.,smoothstep(-.25,.85,r));}
       vec3 D,Sp;lightAll(vP,n,V,rough,vec3(.04),0.,ao*ca,jit,D,Sp);float k=mix(1.,ca,.72);D*=k;Sp*=k;
+      if(z2.x+z2.z>.02&&z0.a<.5){vec3 q=vec3(x-10.8,x+11.,x+33.3);q=.9/(q*q+.9);D+=railC(S,z2)*(q.x+q.y+q.z)*2.6*(offr?.5:1.);} // the LED strips throw their colour on the road beside them
       // caustics: the aqua tunnel floods the road, and puddles focus lamp light through their own ripples
       if(z1.y>.01){float cz=causticI(vec2(x,S)*.62,uT*1.3,.55);D+=vec3(.30,.95,1.05)*z1.y*cz*.75*ca;}
       if(pud>.05&&!offr){vec2 su=(vec2(x,s)-uSimO.xy)/32.;float e=1./256.,L=0.;if(d<24.){float h=sim.r;L=(texture(uSim,su+vec2(e,0)).r+texture(uSim,su-vec2(e,0)).r+texture(uSim,su+vec2(0,e)).r+texture(uSim,su-vec2(0,e)).r-4.*h);}D*=mix(1.,clamp(1./(abs(1.-L*26.)+.12),.4,3.5),pud*.8);}
       vec3 col=alb*D*.32*1.6+Sp*.30;
       // planar reflection, smeared vertically the way wet asphalt does it
-      float nv=max(dot(n,V),.02),F=.025+.975*pow(1.-clamp(mix(nv,V.y,.5),0.,1.),5.);
+      float open=1.-z0.a,lit=dot(col,vec3(.3,.5,.2)),rl=0.,nv=max(dot(n,V),.02),F=mix(.025,.05,open)+mix(.975,.95,open)*pow(1.-clamp(mix(nv,V.y,.5),0.,1.),mix(5.,3.7,open)); // out in the rain the film of water is thick and mirrors more
       float str=offr?film*.55+pud:mix(.10+.62*film,1.,pud);
-      if(str>.01){vec2 uv=gl_FragCoord.xy/uRes;float r=mix(.42*(1.-.45*film),.03,pud);vec2 of=vec2(n.x*.085,n.z*.05)/(1.+d*.05);
-        float sm=r*.20/(1.+d*.012),lod=r*6.2;vec3 q=vec3(0);float W=0.;for(int i=0;i<7;i++){float f=(float(i)+jit)/7.*2.-1.,w=1.-f*f*.7;q+=reflAt(uv+of+vec2(f*sm*.10,f*sm),lod)*w;W+=w;}
-        col+=min(q/W,vec3(60.))*F*str*mix(1.,ca,.35);}
+      if(str>.01){vec2 uv=gl_FragCoord.xy/uRes;float r=mix(.42*(1.-.45*film),.03,pud);
+        // the grain of the asphalt breaks the mirror image up only as long as you can see the grain. At speed it rushes by too fast for that and just softens the image; what stays are long slow waves in the water
+        if(open>.01&&!offr)nr+=(textureLod(uNoise,vec2(x*.055+uT*.012,S/105.),4.3).rg+.5*textureLod(uNoise,vec2(x*.050+.4,S/170.-uT*.015),3.6).gr-.75)*(.10+.24*pud+.18*film)*open;
+        vec2 of=vec2(nr.x*.085,nr.y*.05)/(1.+d*.05);
+        float sm=r*.20/(1.+d*.012),lod=r*6.2+(1.-cm)*(.55-.2*pud);vec3 q=vec3(0);float W=0.;for(int i=0;i<7;i++){float f=(float(i)+jit)/7.*2.-1.,w=1.-f*f*.7;q+=reflAt(uv+of+vec2(f*sm*.10,f*sm),lod)*w;W+=w;}
+        q/=W;if(open>.01){vec3 g=vec3(0);float G=0.;for(int i=0;i<4;i++){float f=(float(i)+jit)/2.-1.,w=1.-abs(f)*.75;g+=reflAt(uv+of*.6+vec2(0.,f*.12/(1.+d*.018)),2.6)*w;G+=w;}q=mix(q,q*.72+g/G*.62,open*(1.-pud*.75)); // every light pulls a long streak towards you
+          rl=dot(q,vec3(.3,.5,.2));q=max(mix(vec3(rl),q,1.+.40*open),0.)*(1.+.55*open);}
+        q=min(q,vec3(mix(60.,26.,open)))*F*str*mix(1.,ca,.35);col+=q;rl=dot(q,vec3(.3,.5,.2));}
       // road studs answering the headlights
       if(!offr&&x>-11.&&d<140.){float st=stripe(mod(xr+9.+1.8,3.6)-1.8,.055,px)*comb(S/12.,.6246,.6354,ps/12.)*step(abs(xr),9.4);vec3 q=vP-uHead.xyz;float hb=smoothstep(.5,.1,abs(q.x/max(q.z,1.)))*step(2.,q.z);col+=st*hb*uHeadC*vec3(1.,.85,.55)*6./(1.+d*.02);}
-      o=vec4(haze(col,d),1.);
+      o=vec4(haze(col,d),1.+open*rl/(rl+lit+1e-4)); // above 1: how much of this pixel is a mirror image. The later passes let it move like the lights it shows, not like the asphalt
     }`, { side: T.DoubleSide });
   G.road = new T.Mesh(strip(cols, stations(-118, 1500)), road); G.road.renderOrder = 2;
 
@@ -97,7 +105,7 @@ export function makeGround(U, scene) {
       vec3 D,Sp;lightAll(vP,N,V,.55,vec3(.04),0.,smoothstep(-.2,.6,vP.y),0.,D,Sp);vec3 col=alb*D*.32+Sp*.12;
       // reflectors, and LED strips along bridge and neon-district rails
       float rf=comb(S/12.,.4958,.5042,ps/12.)*stripe(vP.y-.70,.05,py)*2.5;col+=rf*(vI>.5&&vI<1.5?vec3(1.,.55,.1):vec3(.9,.1,.1))*uHeadC*1.2/(1.+d*.03);
-      float led=stripe(vP.y-.86,.034,py)*max(z2.x*.9,z2.z)*step(vH,1.4);vec3 lc=mix(vec3(.12,.75,1.),mix(vec3(1.,.08,.45),vec3(.3,.25,1.),step(.5,fract(S/480.))),z2.z);col+=led*lc*3.6;
+      float led=stripe(vP.y-.86,.034,py)*step(vH,1.4);col+=led*railC(S,z2)*4.4;
       o=vec4(haze(col,d),1.);}`, { side: T.DoubleSide }, '#define LITE\n');
   G.bar = new T.Mesh(strip(bx, stations(-118, 1100), cut), bar);
 

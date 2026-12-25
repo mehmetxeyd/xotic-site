@@ -8,9 +8,9 @@ const HF = (w, h, o = {}) => new T.WebGLRenderTarget(Math.max(1, w | 0), Math.ma
 export class Post {
   constructor(r, U) {
     this.r = r; this.U = U; const V = v => ({ value: v });
-    this.u = { tC: V(null), tD: V(null), tV: V(null), tB: V(null), tB2: V(null), uPx: V(new T.Vector2()), uNF: V(new T.Vector2(.1, 2400)), uCX: U.uCX, uCY: U.uCY, uCZ: U.uCZ, uReproj: V(new T.Matrix4()), uExp: V(1), uFlash: V(0), uBloom: V(1), uMB: V(1), uMBL: V(.055), uFade: V(1), uTime: U.uT, uGrade: V(0), uMuzz: V(0),
-      uLW: V(Array.from({ length: 10 }, () => new T.Vector4())), uLC: V(Array.from({ length: 10 }, () => new T.Vector3())), uPLW: V(Array.from({ length: 8 }, () => new T.Vector4())), uPLC: U.uPLC, uFog: V(new T.Vector4()), uFogC: V(new T.Vector3()), uSpray: V([new T.Vector4(), new T.Vector4()]), uSprayP: V([new T.Vector4(), new T.Vector4()]), uVol: U.uVol, uCamR: U.uCamR, uHeading: U.uHeading, uHead: U.uHead, uHeadC: U.uHeadC, uPL: U.uPL, uFrame: U.uFrame, uSteps: V(14), uSprayT: V(0), tH: V(null), uJit: V(new T.Vector2()), uReprojC: V(new T.Matrix4()), uKeep: V(0) }; this.fresh = true;
-    const DEP = `uniform sampler2D tD;uniform vec2 uNF;uniform vec3 uCX,uCY,uCZ;float lin(vec2 u){float z=texture(tD,u).r;return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}\n`;
+    this.u = { tC: V(null), tD: V(null), tV: V(null), tB: V(null), tB2: V(null), uPx: V(new T.Vector2()), uNF: V(new T.Vector2(.1, 2400)), uCX: U.uCX, uCY: U.uCY, uCZ: U.uCZ, uReproj: V(new T.Matrix4()), uExp: V(1), uFlash: V(0), uBloom: V(1), uMB: V(1), uMBL: V(.055), uFade: V(1), uTime: U.uT, uGrade: V(0), uMuzz: V(0), uViv: V(0),
+      uLW: V(Array.from({ length: 10 }, () => new T.Vector4())), uLC: V(Array.from({ length: 10 }, () => new T.Vector3())), uPLW: V(Array.from({ length: 8 }, () => new T.Vector4())), uPLC: U.uPLC, uFog: V(new T.Vector4()), uFogC: V(new T.Vector3()), uSpray: V([new T.Vector4(), new T.Vector4()]), uSprayP: V([new T.Vector4(), new T.Vector4()]), uVol: U.uVol, uCamR: U.uCamR, uHeading: U.uHeading, uHead: U.uHead, uHeadC: U.uHeadC, uPL: U.uPL, uFrame: U.uFrame, uSteps: V(14), uSprayT: V(0), tH: V(null), uJit: V(new T.Vector2()), uReprojC: V(new T.Matrix4()), uKeep: V(0), uTone: V(new T.Vector3(1, 1, 1)) }; this.fresh = true;
+    const DEP = `uniform sampler2D tD;uniform vec2 uNF;uniform vec3 uCX,uCY,uCZ;float lin(vec2 u){float z=texture(tD,u).r;return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}float mir(float a){return smoothstep(.22,.70,a-1.)*55.;}\n`;
     // ---- volumetrics: analytic in-scatter for every lamp + ray-marched tyre spray and headlight beams
     this.vol = fsMat(NOISE + DEP + /* glsl */`precision highp sampler3D;uniform vec2 uPx;uniform vec4 uLW[10];uniform vec3 uLC[10];uniform vec4 uPLW[8];uniform vec3 uPLC[8];uniform vec4 uPL[8];uniform vec4 uFog;uniform vec3 uFogC;uniform vec4 uSpray[2],uSprayP[2];uniform sampler3D uVol;uniform vec3 uCamR;uniform float uHeading,uFrame,uSteps,uSprayT;uniform vec4 uHead;uniform vec3 uHeadC;
       float air(vec3 q,vec3 rd,float T0,float e){float b=dot(q,rd),h=sqrt(max(dot(q,q)-b*b,0.)+e);return (atan((T0-b)/h)+atan(b/h))/h;}
@@ -38,7 +38,7 @@ export class Post {
       void main(){vec2 uv=gl_FragCoord.xy*uPx;vec4 c0=texture(tC,uv);if(uKeep<.5){o=c0;return;}
         vec3 m1=vec3(0),m2=vec3(0),lo=vec3(9.),hi=vec3(-9.),cu=vec3(0);float W=0.,al=1.,ah=0.,zn=2.;vec2 zu=uv,j=uJit/uPx;
         for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 q=vec2(x,y),u=uv+q*uPx;vec4 s=texture(tC,u);vec3 c=f(s.rgb);float w=exp(-2.7*dot(q-j,q-j));cu+=c*w;W+=w;m1+=c;m2+=c*c;lo=min(lo,c);hi=max(hi,c);al=min(al,s.a);ah=max(ah,s.a);if((x+y&1)==0){float z=texture(tD,u).r;if(z<zn){zn=z;zu=u;}}}
-        cu/=W;m1/=9.;vec3 sd=sqrt(max(m2/9.-m1*m1,0.));float d=uNF.x*uNF.y/(uNF.y-zn*(uNF.y-uNF.x)),a=texture(tC,zu).a;
+        cu/=W;m1/=9.;vec3 sd=sqrt(max(m2/9.-m1*m1,0.));float d=uNF.x*uNF.y/(uNF.y-zn*(uNF.y-uNF.x)),a=texture(tC,zu).a;d+=mir(a);
         vec4 P=vec4((uCX*(uv.x*2.-1.)+uCY*(uv.y*2.-1.)+uCZ)*d,1.),h=a<.02?uReprojC*P:uReproj*P;vec2 hu=h.xy/h.w*.5+.5+uJit;if(a>=.02)hu=uv+(hu-uv)*min(a,1.); // our car moves with us, traffic in between
         if(h.w<.05||any(lessThan(hu,vec2(0)))||any(greaterThan(hu,vec2(1)))){o=vec4(g(cu),c0.a);return;}
         // history, sharply resampled (Catmull-Rom in five taps)
@@ -51,11 +51,11 @@ export class Post {
     this.dn = fsMat(`uniform sampler2D tC;uniform vec2 uPx;uniform float uFirst;vec3 S(vec2 u){vec3 c=texture(tC,u).rgb;return uFirst>.5?c/(1.+max(c.r,max(c.g,c.b))*.045):c;}void main(){vec2 u=gl_FragCoord.xy*uPx*2.,e=uPx;u=gl_FragCoord.xy/vec2(textureSize(tC,0)/2);e=1./vec2(textureSize(tC,0));vec3 c=S(u)*.125;c+=(S(u+e*vec2(-1,-1))+S(u+e*vec2(1,-1))+S(u+e*vec2(-1,1))+S(u+e*vec2(1,1)))*.125;c+=(S(u+e*vec2(-2,0))+S(u+e*vec2(2,0))+S(u+e*vec2(0,-2))+S(u+e*vec2(0,2)))*.0625;c+=(S(u+e*vec2(-2,-2))+S(u+e*vec2(2,-2))+S(u+e*vec2(-2,2))+S(u+e*vec2(2,2)))*.03125;if(uFirst>.5){float l=max(c.r,max(c.g,c.b));c*=smoothstep(.10,1.6,l);}o=vec4(c,1.);}`, { tC: V(null), uPx: this.u.uPx, uFirst: V(0) });
     this.up = fsMat(`uniform sampler2D tC,tB;uniform float uK;void main(){vec2 u=gl_FragCoord.xy/vec2(textureSize(tB,0)),e=1./vec2(textureSize(tC,0));vec3 c=texture(tC,u).rgb*4.;c+=(texture(tC,u+vec2(e.x,0)).rgb+texture(tC,u-vec2(e.x,0)).rgb+texture(tC,u+vec2(0,e.y)).rgb+texture(tC,u-vec2(0,e.y)).rgb)*2.;c+=texture(tC,u+e).rgb+texture(tC,u-e).rgb+texture(tC,u+vec2(e.x,-e.y)).rgb+texture(tC,u+vec2(-e.x,e.y)).rgb;o=vec4(texture(tB,u).rgb+c/16.*uK,1.);}`, { tC: V(null), tB: V(null), uK: V(.9) });
     // ---- velocity blur, first of two passes: long steps here, the gaps are filled in the final pass. Cars keep alpha 0 and stay sharp
-    const VEL = `uniform mat4 uReproj;uniform vec2 uJit;uniform float uMB,uMBL,uTime;vec2 vel(vec2 uv,float a){float d=min(lin(uv),900.);vec3 P=(uCX*(uv.x*2.-1.)+uCY*(uv.y*2.-1.)+uCZ)*d;vec4 h=uReproj*vec4(P,1.);if(h.w<.05)return vec2(0);vec2 v=(uv-uJit-(h.xy/h.w*.5+.5))*uMB*a;return v*min(1.,uMBL/max(length(v),1e-5));}
+    const VEL = `uniform mat4 uReproj;uniform vec2 uJit;uniform float uMB,uMBL,uTime;vec2 vel(vec2 uv,float a){float d=min(lin(uv)+mir(a),900.);a=min(a,1.);vec3 P=(uCX*(uv.x*2.-1.)+uCY*(uv.y*2.-1.)+uCZ)*d;vec4 h=uReproj*vec4(P,1.);if(h.w<.05)return vec2(0);vec2 v=(uv-uJit-(h.xy/h.w*.5+.5))*uMB*a;return v*min(1.,uMBL/max(length(v),1e-5));}
       vec3 smear(sampler2D t,vec2 uv,vec2 v,vec3 c,float j){float W=1.;for(int i=0;i<8;i++){vec4 s=textureLod(t,uv+v*((float(i)+j+.5)/8.-.5),0.);float w=smoothstep(.55,.95,s.a)+.35*smoothstep(.3,.5,s.a)*(1.-smoothstep(.6,.9,s.a));c+=s.rgb*w;W+=w;}return c/W;}\n`;
     this.mb = fsMat(NOISE + DEP + `uniform sampler2D tC;uniform vec2 uPx;` + VEL + `void main(){vec2 uv=gl_FragCoord.xy*uPx;vec4 c=textureLod(tC,uv,0.);if(uMB>.01&&c.a>.02){vec2 v=vel(uv,c.a);if(length(v)>.0008)c.rgb=smear(tC,uv,v,c.rgb,ign(gl_FragCoord.xy+uTime*331.)-.5);}o=c;}`, this.u);
     // ---- final: velocity blur from depth reprojection, anamorphic streak, veil, ACES filmic, grade, grain
-    this.fin = fsMat(NOISE + DEP + /* glsl */`uniform sampler2D tC,tB,tB2;uniform vec2 uPx;uniform float uExp,uFlash,uBloom,uFade,uGrade;` + VEL + `
+    this.fin = fsMat(NOISE + DEP + /* glsl */`uniform sampler2D tC,tB,tB2;uniform vec2 uPx;uniform float uExp,uFlash,uBloom,uFade,uViv;uniform vec3 uTone;` + VEL + `
       vec3 aces(vec3 v){v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.);}
       void main(){vec2 uv=gl_FragCoord.xy*uPx;vec2 q=uv-.5;float r2=dot(q,q);vec4 c0=texture(tC,uv);vec3 c=c0.rgb;float vl=0.;
         if(uMB>.01&&c0.a>.02){vec2 v=vel(uv,c0.a);vl=length(v);if(vl>.0008)c=smear(tC,uv,v*.14,c,0.);}
@@ -64,9 +64,11 @@ export class Post {
         // lens: faint chromatic fringe, bloom, horizontal anamorphic streak, veiling glare when the flames go off
         vec2 ca=q*r2*.007;float ck=.6*(1.-smoothstep(.0,.0010,vl));c.r+=clamp(texture(tC,uv+ca).r-c0.r,-c.r*.6,1.5)*ck;c.b+=clamp(texture(tC,uv-ca).b-c0.b,-c.b*.6,1.5)*ck;
         vec3 b=texture(tB,uv).rgb;vec3 st=vec3(0);for(int i=-5;i<=5;i++){float f=float(i);st+=texture(tB2,uv+vec2(f*.034,0.)).rgb*exp(-f*f*.09);}
-        c+=b*.052*uBloom+st*.0060*uBloom*vec3(1.05,.9,1.05);c+=vec3(1.,.36,.09)*uFlash*(.006+.020*exp(-r2*3.));
+        float bl=dot(b,vec3(.3,.5,.2));b=max(mix(vec3(bl),b,1.+.30*uViv),0.);c+=b*(.052+.012*uViv)*uBloom+st*(.0060+.0016*uViv)*uBloom*vec3(1.05,.9,1.05);c+=vec3(1.,.36,.09)*uFlash*(.006+.020*exp(-r2*3.));
         c*=uExp*(1.-smoothstep(.18,.95,r2*1.35)*.62);c=aces(c*1.55);
         float l=dot(c,vec3(.2126,.7152,.0722));vec3 sh=mix(vec3(.90,1.03,1.05),vec3(1.),smoothstep(0.,.45,l));c=pow(max(c*sh,0.),vec3(1.05))*vec3(1.02,1.,.985);c=mix(vec3(l),c,1.10);
+        // out in the open the colours sing: strongest where there is a little colour already, gently towards greys and towards what is nearly pure
+        if(uViv>.001){c*=mix(vec3(1.),uTone,uViv*(1.-smoothstep(.0,.30,l)));float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),s=(mx-mn)/(mx+1e-4),y=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(y),c,1.+uViv*.62*(1.-.72*s));y=dot(c,vec3(.2126,.7152,.0722));c*=mix(1.,.80+.62*smoothstep(0.,.34,y)-.22*smoothstep(.3,1.,y),uViv);}
         c=pow(max(c,0.),vec3(1./2.2));c+=(h21(gl_FragCoord.xy+fract(uTime*7.13)*911.)-.5)*(.008+.008*(1.-l));o=vec4(c*uFade,1.);}`, this.u);
   }
   size(w, h, q) {

@@ -60,7 +60,10 @@ export class Audio {
   }
   frame(e) { // e: per-frame state from the game
     if (!this.ok) return; const t = this.ctx.currentTime, S = (p, v, k = .05) => p.setTargetAtTime(v, t, k);
-    this.eng.set({ rpm: e.rpm * e.dop, load: e.load, cut: e.cut ? 1 : 0, roar: e.roar, lim: e.lim || 0, gain: 1 }); S(this.engG.gain, .95 * e.gain, .03); S(this.engPan.pan, clamp(e.pan, -.8, .8), .03); S(this.engLP.frequency, clamp(20000 * e.gain, 900, 20000), .05);
+    // hit: the roar off the line. stage: held back on the brake, muffled, so that the hit has something to break out of
+    const hit = e.hit || 0, stage = e.stage || 0; this.eng.set({ rpm: e.rpm * e.dop, load: e.load, cut: e.cut ? 1 : 0, roar: e.roar + .9 * hit, lim: Math.max(e.lim || 0, .8 * hit), hit, gain: 1 }); S(this.engG.gain, .95 * e.gain * (1 - .70 * stage) * (1 + .6 * hit), hit > .5 ? .010 : .03);
+    const op = Math.round(hit * 20) / 20; if (this.desk && op !== (this._op || 0)) this.desk.port.postMessage({ open: this._op = op });
+    S(this.engPan.pan, clamp(e.pan, -.8, .8), .03); S(this.engLP.frequency, clamp(20000 * e.gain * (1 - .87 * stage), 900, 20000), hit > .5 ? .012 : .05);
     const r = e.rival; if (r) { this.riv.set({ rpm: r.rpm * r.dop, load: r.load, cut: 0, roar: r.roar, gain: 1 }); const d = r.dist; S(this.rivG.gain, 1.0 / (1 + (d / 7) ** 1.5)); S(this.rivPan.pan, r.pan); S(this.rivLP.frequency, clamp(14000 / (1 + d / 18), 500, 14000)); } else { S(this.rivG.gain, 0, .3); this.riv.set({ rpm: 900, load: 0, roar: 0 }); }
     const v = e.v / 90; S(this.wind.g, .30 * v * v * (e.tunnel ? .5 : 1)); S(this.wind.f, 260 + 900 * v); S(this.road.g, .34 * Math.min(1, v * 1.4)); S(this.wet.g, .16 * e.wet * Math.min(1.2, v * 1.5)); S(this.rain.g, .10 * e.rain * (e.tunnel ? 0 : 1)); S(this.skid.g, .40 * e.skid); const tun = e.tunnel ? 1 : 0, city = Math.round(e.city * 10) / 10; if (this.desk && (tun !== this._tun || city !== this._city)) this.desk.port.postMessage({ tun: this._tun = tun, city: this._city = city });
   }

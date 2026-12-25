@@ -61,6 +61,10 @@ vec4 zoneRow(float s,float r){return textureLod(uZone,vec2((s-uZoneS)/2048.+.5/5
 #define zone1(s) zoneRow(s,.375)   // wetness, caustics, fog, city
 #define zone2(s) zoneRow(s,.625)   // bridge, mountain, neon, palms
 #define zone3(s) zoneRow(s,.875)   // wet tyre tracks
+// LED strips on the rails, colour * strength: pink, violet and cyan take turns in the neon district, the bridge drifts from cyan to violet, the boulevard from coral to teal
+vec3 railC(float S,vec4 z2){float u=S/210.,i=mod(floor(u),3.),k=smoothstep(.96,1.,fract(u));vec3 a=vec3(1.,.07,.45),b=vec3(.34,.20,1.),c=vec3(.06,.72,1.);
+  vec3 n=i<.5?mix(a,b,k):i<1.5?mix(b,c,k):mix(c,a,k),p=mix(vec3(1.,.20,.24),vec3(.05,.80,.70),smoothstep(-.35,.35,sin(S/95.))),br=mix(vec3(.08,.70,1.),vec3(.42,.26,1.),smoothstep(.1,.95,sin(S/130.)));
+  return mix(mix(n,p,smoothstep(.3,.8,z2.w)),br,z2.x)*max(z2.x*.9,z2.z);}
 float lampK(float s){return floor((s+uS0)/20.+.5);}
 vec3 lampPos(float k,float tun){float o=mod(k,2.);return vec3(mix(mix(8.3,-8.3,o),mix(3.6,-3.6,o),tun),mix(9.3,6.25,tun),k*20.-uS0);}
 vec2 shUV(int i,vec2 q){return (clamp(q,.004,.996)+vec2(float(i),0.))*vec2(1./3.,1.);}

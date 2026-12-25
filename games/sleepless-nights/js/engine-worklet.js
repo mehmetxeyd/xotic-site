@@ -96,7 +96,11 @@ class Rumble {
 }
 // On the limiter: the full load of the engine with the flames tearing at the pipes. One broad, steady roar that trembles, laid over the notes
 class Roar {
-  constructor(sr) { this.sr = sr; this.s = 991; this.t = 0; this.v = 0; this.b = [0, 1].map(() => [new BiQuad().bp(88, .8, sr), new BiQuad().bp(300, .7, sr), new BiQuad().bp(850, .8, sr), new BiQuad().lp(2600, sr)]); this.sat = [new Sat(), new Sat()]; this.w = 0; this.x = 0; this.lo = [0, 1].map(() => new BiQuad().bp(58, .9, sr)); this.p = 0; }
+  constructor(sr) { this.sr = sr; this.s = 991; this.t = 0; this.v = 0; this.b = [0, 1].map(() => [new BiQuad().bp(88, .8, sr), new BiQuad().bp(300, .7, sr), new BiQuad().bp(850, .8, sr), new BiQuad().lp(2600, sr)]); this.sat = [new Sat(), new Sat()]; this.w = 0; this.x = 0; this.lo = [0, 1].map(() => new BiQuad().bp(58, .9, sr)); this.p = 0; this.h = this.y = 0; }
+  chest(L, R, rpm, to, g) { // off the line: a short swell from deep in the block, half a turn of the crank at a time. Felt more than heard
+    if (to === 0 && this.h < .001) { this.h = 0; return; } const sr = this.sr, k = 1 - Math.exp(-1 / (sr * (to > this.h ? .022 : .09)));
+    for (let i = 0; i < L.length; i++) { this.h += (to - this.h) * k; this.y += clamp(rpm, 3000, 7400) / 120 / sr; if (this.y >= 1) this.y -= 1; const a = TAU * this.y, s = (Math.sin(a) + .55 * Math.sin(2 * a + .7) + .25 * Math.sin(3 * a + 2)) * this.h * g; L[i] += s; R[i] += s; }
+  }
   rnd() { this.s = (this.s * 1103515245 + 12345) & 0x7fffffff; return this.s / 0x3fffffff - 1; }
   mix(L, R, rpm, to, v8, g) {
     if (to < .002 && this.v < .002) { this.v = 0; return; } const sr = this.sr, n = L.length, k = 1 - Math.exp(-1 / (sr * .045)), ks = 1 - Math.exp(-TAU * 7 / sr), f = rpm / 60 * (v8 ? 2 : 3);
@@ -169,10 +173,10 @@ export class V12 {
   }
   rnd() { this.s = (this.s * 1103515245 + 12345) & 0x7fffffff; return this.s / 0x7fffffff; }
   swap(k) { this.E = ENGINES[k]; this.V = { ...this.E.voice }; this.cyl = 0; this.bangs.length = 0; }
-  set(o) { if (ENGINES[o.engine]) { if (this.run && ENGINES[o.engine] !== this.E) this.next = o.engine; else { this.next = null; if (!this.run) this.swap(o.engine); } } if (o.lim !== undefined) this.limT = o.lim; if (o.voice) Object.assign(this.V, o.voice); if (o.rpm !== undefined) this.rpmT = o.rpm; if (o.load !== undefined) this.loadT = o.load; if (o.cut !== undefined) this.cutT = o.cut; if (o.roar !== undefined) this.roarT = o.roar; if (o.gain !== undefined) this.gainT = o.gain; if (o.bang && this.bangs.length < 14) this.bangs.push(new (this.E.notes ? Bark : o.bang < .66 ? Puff : Blast)(this.sr, o.bang, o.delay || 0, this.R, this.V)); }
+  set(o) { if (ENGINES[o.engine]) { if (this.run && ENGINES[o.engine] !== this.E) this.next = o.engine; else { this.next = null; if (!this.run) this.swap(o.engine); } } if (o.lim !== undefined) this.limT = o.lim; if (o.hit !== undefined) this.hitT = o.hit; if (o.voice) Object.assign(this.V, o.voice); if (o.rpm !== undefined) this.rpmT = o.rpm; if (o.load !== undefined) this.loadT = o.load; if (o.cut !== undefined) this.cutT = o.cut; if (o.roar !== undefined) this.roarT = o.roar; if (o.gain !== undefined) this.gainT = o.gain; if (o.bang && this.bangs.length < 14) this.bangs.push(new (this.E.notes ? Bark : o.bang < .66 ? Puff : Blast)(this.sr, o.bang, o.delay || 0, this.R, this.V)); }
   render(L, R, SL, SR) {
     const n = L.length, f0 = this.fx; this.run = true; this.synth(L, R, SL, SR); const v8 = this.E.notes, rp = v8 ? this.v8.rpm : this.rpm, ld = v8 ? this.v8.load : this.load, g = v8 ? this.v8.gain : this.gain, sm = x => x * x * (3 - 2 * x);
-    const q0 = this.q, q1 = this.q = v8 ? 0 : (1 - sm(clamp((rp - 1050) / 1500, 0, 1))) * (1 - .7 * clamp(ld * 1.4, 0, 1)); this.idle.mix(L, R, SL, SR, rp, q0 * g, q1 * g); this.rage.mix(L, R, rp, this.limT, v8, (v8 ? .52 : .60) * g);
+    const q0 = this.q, q1 = this.q = v8 ? 0 : (1 - sm(clamp((rp - 1050) / 1500, 0, 1))) * (1 - .7 * clamp(ld * 1.4, 0, 1)); this.idle.mix(L, R, SL, SR, rp, q0 * g, q1 * g); this.rage.mix(L, R, rp, this.limT, v8, (v8 ? .52 : .60) * g); this.rage.chest(L, R, rp, this.hitT || 0, (v8 ? .20 : .24) * g);
     if (this.next) this.fx = Math.max(0, f0 - n / this.sr / .05); else this.fx = Math.min(1, f0 + n / this.sr / .12); // changing the engine: fade out, swap, fade in
     if (f0 < 1 || this.fx < 1) for (let i = 0; i < n; i++) { const m = f0 + (this.fx - f0) * (i + 1) / n; L[i] *= m; R[i] *= m; if (SL) { SL[i] *= m; SR[i] *= m; } }
     if (this.next && this.fx === 0) { this.swap(this.next); this.next = null; }
@@ -240,14 +244,15 @@ export class Space { // feedback delay network with a slap echo. tun: 0 open roa
 
 export class Master { // gentle glue that ignores the bass, then a limiter that sees peaks coming
   constructor(sr) {
-    this.sr = sr; const N = this.n = Math.round(.0035 * sr); this.d = [new Float32Array(N), new Float32Array(N)]; this.g = new Float32Array(N).fill(1); this.i = 0; this.sum = N; this.gr = 1; this.c = 0; this.drive = 1.55;
+    this.sr = sr; const N = this.n = Math.round(.0035 * sr); this.d = [new Float32Array(N), new Float32Array(N)]; this.g = new Float32Array(N).fill(1); this.i = 0; this.sum = N; this.gr = 1; this.c = 0; this.drive = 1.55; this.open = this.openT = 0;
     this.qv = new Float64Array(N + 2); this.qk = new Float64Array(N + 2); this.qh = this.qt = this.k = 0; const two = f => [f(), f()]; this.h = two(() => new BiQuad().hp(150, sr)); this.dc = two(() => new BiQuad().hp(22, sr)); this.sh = two(() => new BiQuad().shelf(95, 0, sr));
   }
-  set(o) { if (o.drive !== undefined) this.drive = o.drive; if (o.bass !== undefined) this.sh.forEach(s => s.shelf(95, o.bass, this.sr)); }
+  set(o) { if (o.open !== undefined) this.openT = o.open; if (o.drive !== undefined) this.drive = o.drive; if (o.bass !== undefined) this.sh.forEach(s => s.shelf(95, o.bass, this.sr)); }
   run(L, R) {
     const sr = this.sr, at = 1 - Math.exp(-1 / (sr * .012)), re = 1 - Math.exp(-1 / (sr * .20)), rl = 1 - Math.exp(-1 / (sr * .10)), N = this.n, M = N + 2, V = this.qv, K = this.qk;
+    this.open += (this.openT - this.open) * Math.min(1, L.length / sr / .02); if (this.openT === 0 && this.open < .001) this.open = 0; const pw = -.40 * (1 - .8 * this.open); // open: a launch may be as loud as it wants
     for (let i = 0; i < L.length; i++) {
-      let l = this.sh[0].run(this.dc[0].run(L[i])) * this.drive, r = this.sh[1].run(this.dc[1].run(R[i])) * this.drive; const s = Math.max(Math.abs(this.h[0].run(l)), Math.abs(this.h[1].run(r))); this.c += (s - this.c) * (s > this.c ? at : re); const cg = this.c > .20 ? Math.pow(this.c / .20, -.40) : 1; l *= cg; r *= cg;
+      let l = this.sh[0].run(this.dc[0].run(L[i])) * this.drive, r = this.sh[1].run(this.dc[1].run(R[i])) * this.drive; const s = Math.max(Math.abs(this.h[0].run(l)), Math.abs(this.h[1].run(r))); this.c += (s - this.c) * (s > this.c ? at : re); const cg = this.c > .20 ? Math.pow(this.c / .20, pw) : 1; l *= cg; r *= cg;
       const pk = Math.max(Math.abs(l), Math.abs(r)), want = pk > .94 ? .94 / pk : 1; // the smallest gain needed by anything still inside the delay
       while (this.qt > this.qh && V[(this.qt - 1) % M] >= want) this.qt--; V[this.qt % M] = want; K[this.qt % M] = ++this.k; this.qt++; while (K[this.qh % M] <= this.k - N) this.qh++; const m = V[this.qh % M]; this.gr = m < this.gr ? m : this.gr + (m - this.gr) * rl;
       const j = this.i; this.sum += this.gr - this.g[j]; this.g[j] = this.gr; const a = this.sum / N; L[i] = clamp(this.d[0][j] * a, -.985, .985); R[i] = clamp(this.d[1][j] * a, -.985, .985); this.d[0][j] = l; this.d[1][j] = r; this.i = (j + 1) % N;
