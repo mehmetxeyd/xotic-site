@@ -62,6 +62,10 @@ Every push to `main` deploys.
 - **New Einseifen, bitte! build:** the game's source lives in its own repo
   (`mehmetxeyd/einseifen-bitte`). There is no build step: replace everything in
   `games/einseifen-bitte/` with what is there, except its `README.md`.
+- **New Sleepless Nights build:** the game's source lives in its own repo
+  (`mehmetxeyd/sleepless-nights`). There is no build step: replace everything in
+  `games/sleepless-nights/` with what is there, except its `README.md`, `.gitignore`
+  and `tools/`. The server for driving with others stays here, in `worker/nights.js`.
 - **Canal Escape leaderboard, a rude name:** see the board with
   `curl https://xotic.dev/api/canal/board` (each entry has an `id`), then reset
   that name to "Player 123456" (`"action":"rename"`) or delete the entry
