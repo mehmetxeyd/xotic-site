@@ -23,7 +23,8 @@ Every push to `main` deploys. A branch that adds a new Durable Object fails its 
 | All Flares Up with others (server: one Durable Object) | `worker/flares.js` |
 | Sleepless Nights with others (server: one Durable Object) | `worker/nights.js` |
 | A Breath Within the Roar with others (server: one Durable Object) | `worker/rides.js` |
-| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Einseifen, bitte!, Sleepless Nights, A Breath Within the Roar, Puddle) |
+| Soaring the Skies with others (server: one Durable Object) | `worker/skies.js` |
+| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Einseifen, bitte!, Sleepless Nights, A Breath Within the Roar, Soaring the Skies, Puddle) |
 | Photos and share images | `images/` |
 | Scripts for adding photos, and the Blender scenes behind the game covers (`tools/covers/`) | `tools/` (not published) |
 | Security headers and caching | `_headers` |
@@ -56,6 +57,11 @@ Every push to `main` deploys. A branch that adds a new Durable Object fails its 
 - **New A Breath Within the Roar build:** the game's source lives in its own repo
   (`mehmetxeyd/a-breathe-within-the-roar`). There is no build step: replace everything in
   `games/a-breath-within-the-roar/` with what is there, except its `README.md` and `tools/`.
+- **New Soaring the Skies build:** the game's source lives in its own repo
+  (`mehmetxeyd/soaring-the-skies`). There is no build step: replace everything in
+  `games/soaring-the-skies/` with what is there, except its `README.md` and `tools/`. Keep the
+  `index.html` that is here: it has the page title, the share picture and the link back to Games.
+  If the original's `index.html` changed, copy its body over and put the link back in.
 - **New Canal Escape build:** the game's source lives in its own repo
   (`mehmetxeyd/canal-escape`). Run `npm run build` there and copy everything in
   its `dist/` folder into `games/canal-escape/`.

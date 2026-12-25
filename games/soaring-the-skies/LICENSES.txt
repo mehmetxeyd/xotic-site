@@ -1,0 +1,82 @@
+Soaring the Skies: what it is built on, and whose work that is
+==============================================================
+
+SOUNDS
+All recordings are in the public domain (Creative Commons Zero, CC0 1.0) and come from freesound.org. They were cut, levelled and
+tone-matched for the game by tools/sounds.py. CC0 asks for no credit; the people who recorded them deserve it anyway.
+
+  187734  qubodup            Idle F-22                          idle
+  162445  qubodup            Jet, cockpit and outside           full throttle, Kestrel
+  104883  StoneyJ            Afterburner                        burner, Kestrel
+  189446  qubodup            Jet flyby                          burner, Kestrel and Wraith
+  324370  klangfabrik        F-15 flyover                       full throttle, Wraith
+  395419  hhoffren           F/A-18 air show                    burner, Wraith
+  18524   Technicus          Jet car                            full throttle, Mistral
+  147819  Ears68             F-18 flybys                        burner, Mistral
+  343747  Rudmer_Rotteveel   F-16 flyby                         burner, Mistral
+  829068  JSK_Productions    Afterburner, close, quick onset    the burner lighting
+  437922  craigsmith         Jet interior                       cockpit
+  438632  craigsmith         Steam catapult                     catapult
+  437881  craigsmith         Sonic boom                         sonic boom
+  453679  kyles              Waterfall, heavy spray             spray and rain
+  426075  chris_dagorne      Waves                              sea
+  442773  qubodup            Big water splash                   hitting the water
+  529794  bruno.auzet        Dive                               going under
+  399656  bajko              Thunder blast                      near thunder
+  446753  BlueDelta          Thunder                            far thunder
+  156500  unfa               Big far explosion                  explosion
+  149966  NenadSimic         Muffled distant explosion          explosion
+
+TYPEFACE
+B612 and B612 Mono, Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612).
+SIL Open Font License 1.1, full text in fonts/OFL-B612.txt.
+
+CODE
+three.js r180 (js/vendor), Copyright 2010-2025 Three.js Authors, MIT License (text below).
+
+The aerodynamic surface model in js/flight.js follows Aircraft-Physics by gasgiant (https://github.com/gasgiant/Aircraft-Physics):
+
+MIT License
+
+Copyright (c) 2020 Ivan Pensionerov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+The MIT License (three.js)
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
