@@ -53,7 +53,8 @@
 <section id="poster">
   <a class="back" href="/games">← All games</a>
   <h1><span>Sleepless</span><b>Nights</b></h1>
-  <p class="lede">One black V12, a wet road that never ends, and rivals who want your lane.</p>
+  <p class="lede">One <span id="mine">black V12</span>, a wet road that never ends, and rivals who want your lane.</p>
+  <div class="cars" role="group" aria-label="Pick your car"><button data-car="v12" aria-pressed="true"><b>Black V12</b><span>Wide and violent</span></button><button data-car="v8" aria-pressed="false"><b>Red V8</b><span>High and clean</span></button></div>
   <div class="row"><button id="go" class="main" disabled>Start the engine</button><button id="online" disabled>Drive online</button><button id="skip" disabled>Skip the film</button></div>
   <p class="netline" role="status"></p>
   <p class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive <kbd>Shift</kbd> flames <kbd>Space</kbd> handbrake <kbd>C</kbd> camera</p>
@@ -95,7 +96,7 @@
   <div class="set">
     <label for="vol">Volume</label><input id="vol" type="range" min="0" max="100">
     <label for="gfx">Graphics</label><select id="gfx"><option value="auto">Auto (keeps it smooth)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select>
-    <label for="engs">Engine</label><select id="engs" class="wide"><option value="v12">V12, wide and violent</option><option value="v8">V8, high and raspy</option></select>
+    <label for="engs">Car</label><select id="engs" class="wide"><option value="v12">Black V12, wide and violent</option><option value="v8">Red V8, high and clean</option></select>
     <span>Music</span><button id="mus" aria-pressed="true">On</button>
     <span>Gearbox</span><button id="gbx" aria-pressed="false">Automatic</button>
   </div>

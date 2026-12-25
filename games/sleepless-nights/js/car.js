@@ -114,6 +114,7 @@ export function carMaterial(U, inst, name) {
 }
 
 const WH = [[1, 1.35, .332, .837], [-1, 1.35, .332, .837], [1, -1.35, .356, .870], [-1, -1.35, .356, .870]];
+export const PAINT = { v12: [.0042, .0043, .0050], v8: [.26, .0045, .0065] }; // the two cars to pick from: black, red
 export class Car { // hero-quality car; own = player
   constructor(U, scene, opt = {}) {
     this.root = new T.Group(); scene.add(this.root); this.mats = []; this.wheels = [];
@@ -125,6 +126,7 @@ export class Car { // hero-quality car; own = player
     if (opt.accent) share.uAccent.value.setRGB(...opt.accent); if (opt.paint) share.uPaint.value.setRGB(...opt.paint); if (opt.plate) share.uPlate.value = opt.plate;
     this.x = 0; this.s = 0; this.yaw = 0; this.roll = 0; this.pitch = 0; this.heave = 0; this.steer = 0; this.spin = 0;
   }
+  paint(c) { this.u.uPaint.value.setRGB(...c); }
   lod(low) { this.hi.visible = !low; this.lo.visible = low; }
   place(rel) { // rel: metres ahead of the frame origin
     const r = this.root; r.position.set(this.x, this.heave, rel); r.rotation.set(this.pitch, this.yaw, this.roll, 'YXZ'); // left-handed road space: +yaw turns right
