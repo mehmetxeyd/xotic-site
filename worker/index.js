@@ -6,6 +6,7 @@
 // /api/flares/*   -> All Flares Up with others, a single Durable Object ("FlareRelay", worker/flares.js)
 // /api/nights/*   -> Sleepless Nights with others, a single Durable Object ("NightRelay", worker/nights.js)
 // /api/rides/*    -> A Breath Within the Roar with others, a single Durable Object ("RideRelay", worker/rides.js)
+// /api/skies/*    -> Soaring the Skies with others, a single Durable Object ("SkyRelay", worker/skies.js)
 // /photos/<name>  -> photos.html, with that photo's title and picture for link previews
 //
 // Secrets (Cloudflare dashboard -> xotic-site -> Settings -> Variables and Secrets):
@@ -17,6 +18,7 @@ export { CanalBoard } from './canal.js';
 export { FlareRelay } from './flares.js';
 export { NightRelay } from './nights.js';
 export { RideRelay } from './rides.js';
+export { SkyRelay } from './skies.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -63,6 +65,9 @@ export default {
     }
     if (url.pathname.startsWith('/api/rides/')) {
       return env.RIDES.get(env.RIDES.idFromName('relay')).fetch(request);
+    }
+    if (url.pathname.startsWith('/api/skies/')) {
+      return env.SKIES.get(env.SKIES.idFromName('relay')).fetch(request);
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'not-found' }, 404);
     if (url.pathname.startsWith('/photos/')) {

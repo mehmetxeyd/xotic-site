@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Soaring the Skies. Copyright (c) 2026 Mehmet X. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soaring the Skies: fly a fighter jet from a carrier in your browser — XOTIC</title>
+<meta name="description" content="A free jet fighter flight game in your browser, by Mehmet X. Leave a carrier at dusk or race through the hills at first light, alone or with friends in the same sky, over living water, through real clouds, with recorded engines.">
+<link rel="canonical" href="https://xotic.dev/games/soaring-the-skies/">
+<meta name="theme-color" content="#06070d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XOTIC">
+<meta property="og:title" content="Soaring the Skies">
+<meta property="og:description" content="Off the deck at dusk, afterburner lit, spray behind you. Three jets, any weather, a new map every time, friends on your wing. Free, in your browser.">
+<meta property="og:url" content="https://xotic.dev/games/soaring-the-skies/">
+<meta property="og:image" content="https://xotic.dev/images/soaring-the-skies/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three fighter jets with their afterburners lit fly over the sea into a red sunset.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="fonts/b612-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"><canvas id="c" aria-label="The view from and around your aircraft"></canvas><canvas id="hud" aria-hidden="true"></canvas></div>
+<div id="boot" role="status"><b>Soaring the Skies</b><span id="bootSay">Painting the sky</span><i><u id="bar"></u></i></div>
+<noscript><p style="padding:24px">This game needs JavaScript.</p></noscript>
+
+<main id="menu" class="panel"><div class="col">
+<a class="back" href="/games">← All games</a>
+<h1>Soaring <br>the Skies</h1>
+<p class="sub" id="sub">Headphones on. Leave the deck at dusk, or start over the hills at first light.</p>
+<div class="row"><span id="l1">Start</span><div role="group" aria-labelledby="l1"><button data-k="where" data-v="sea">Carrier</button><button data-k="where" data-v="land">Hills</button></div></div>
+<div class="row"><span id="l2">Aircraft</span><div role="group" aria-labelledby="l2"><button data-k="jet" data-v="kestrel">Kestrel</button><button data-k="jet" data-v="wraith">Wraith</button><button data-k="jet" data-v="mistral">Mistral</button></div></div>
+<p class="note" id="note"></p>
+<div class="row"><span id="l3">Time</span><div role="group" aria-labelledby="l3"><button data-k="time" data-v="dawn">Dawn</button><button data-k="time" data-v="day">Day</button><button data-k="time" data-v="golden">Golden</button><button data-k="time" data-v="sunset">Sunset</button><button data-k="time" data-v="dusk">Dusk</button><button data-k="time" data-v="night">Night</button></div></div>
+<div class="row"><span id="l4">Sky</span><div role="group" aria-labelledby="l4"><button data-k="sky" data-v="clear">Clear</button><button data-k="sky" data-v="broken">Clouds</button><button data-k="sky" data-v="sea">Cloud sea</button><button data-k="sky" data-v="rain">Rain</button><button data-k="sky" data-v="storm">Storm</button></div></div>
+<div class="row"><span id="l5">Engine</span><div role="group" aria-labelledby="l5" id="rev"><button data-rev="0">None</button><button data-rev=".4">Half</button><button data-rev=".8">Full</button><button data-rev="1">Burner</button></div></div>
+<button class="go" id="go">Launch</button>
+</div>
+<div id="room" aria-label="Fly with others">
+<div id="roomOff"><h2>Fly together</h2><p>Open a room and send the link. Up to eight aircraft in the same sky, from the same ship.</p><div class="line"><input id="name" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><button id="open">Open a room</button></div><div class="line"><input id="code" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Room code"><button id="join">Join</button></div></div>
+<div id="roomFar" hidden><h2>Fly together</h2><p>Rooms for up to eight aircraft are on <a href="https://xotic.dev/games/soaring-the-skies/" target="_blank" rel="noopener">xotic.dev</a>.</p></div>
+<div id="roomOn" hidden><h2>Room <b id="roomCode"></b></h2><ul id="roomWho"></ul><p id="roomRule"></p><div class="line"><button id="link">Copy link</button><button id="leave">Leave</button></div></div>
+<p id="roomSay" role="status"></p></div>
+<div class="keys"><kbd>W S</kbd><span>Throttle up, down</span><kbd>1 2 3 4</kbd><span>None, half, full, burner</span><kbd>Mouse</kbd><span>Fly where you point</span><kbd>Arrows</kbd><span>Stick, by hand</span><kbd>A D</kbd><span>Roll</span><kbd>Q E</kbd><span>Rudder</span><kbd>Space</kbd><span>Launch. In the air, hold to let it spin</span><kbd>X</kbd><span>Air brake</span><kbd>C</kbd><span>Behind, cockpit, film</span><kbd data-c="KeyZ">Z</kbd><span>Look left</span><kbd data-c="KeyV">V</kbd><span>Look right</span><kbd>Right mouse</kbd><span>Hold to look around</span><kbd data-c="KeyL">L</kbd><span>Cockpit light</span><kbd>N</kbd><span>Next time of day</span><kbd>R</kbd><span>Next weather</span><kbd>G</kbd><span>Wheels</span><kbd>J</kbd><span>Fly to a friend</span><kbd>Esc</kbd><span>Pause and settings</span></div>
+</main>
+
+<section id="paused" class="panel" aria-label="Paused"><div class="col">
+<h2>Paused</h2>
+<div class="row"><span>Volume</span><input id="vol" type="range" min="0" max="1" step=".02" aria-label="Volume"></div>
+<div class="row"><span>Steering</span><div><button data-k="steer" data-v="mouse">Mouse and keys</button><button data-k="steer" data-v="keys">Keys only</button></div></div>
+<div class="row"><span>Up and down</span><div><button data-k="inv" data-v="false">Normal</button><button data-k="inv" data-v="true">Reversed</button></div></div>
+<div class="row"><span>Motion</span><div><button data-k="calm" data-v="false">Full</button><button data-k="calm" data-v="true">Calm</button></div></div>
+<div class="row"><span>Units</span><div><button data-k="kt" data-v="false">km/h, m</button><button data-k="kt" data-v="true">knots, feet</button></div></div>
+<div class="row"><span>Instruments</span><div><button data-k="hud" data-v="true">On</button><button data-k="hud" data-v="false">Off</button></div></div>
+<div class="row"><span>Cockpit light</span><div><button data-k="lamp" data-v="true">On</button><button data-k="lamp" data-v="false">Off</button></div></div>
+<div class="row"><span>Quality</span><div><button data-k="q" data-v="auto">Auto</button><button data-k="q" data-v="0">Low</button><button data-k="q" data-v="1">Medium</button><button data-k="q" data-v="2">High</button><button data-k="q" data-v="3">Ultra</button></div></div>
+<p class="note" id="perf"></p>
+<div class="ends"><button class="go" id="resume">Fly on</button><button id="again">Start again</button><button id="quit">Back to the menu</button></div>
+</div></section>
+
+<button id="meet" hidden>Fly to <span id="meetN"></span> <kbd>J</kbd></button>
+<div id="msg" role="status"></div>
+<div id="hint"></div>
+<div id="touch" aria-label="Touch controls"><div id="tS"><i></i></div><div id="tT"><i></i><b>Burner</b><b>Full</b><b>Half</b><b>None</b></div><button id="tL">Launch</button><button id="tF">Spin</button><button id="tC">View</button><button id="tZ" aria-label="Look left">‹</button><button id="tV" aria-label="Look right">›</button><button id="tN">Light</button><button id="tP" aria-label="Pause">II</button></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
