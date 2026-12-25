@@ -77,7 +77,7 @@ input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--hot)}
 #tP{padding:0 14px;width:auto!important}#touch .on{background:rgba(143,214,255,.3)}#tS{left:14px;bottom:18px;width:38vw;height:120px}#tG{right:14px;bottom:18px;width:88px;height:150px}#tB{right:112px;bottom:18px;width:80px;height:100px}#tW{right:112px;bottom:126px;width:80px;height:44px}#tP{right:14px;top:14px;width:52px;height:44px}
 .go{position:sticky;bottom:0;z-index:2}@media(max-height:760px){h1{font-size:46px}.sub{margin:6px 0 10px;font-size:18px}.row{margin:5px 0}#bikes{margin-top:8px;gap:5px}.go{margin-top:8px;min-height:52px}}
 @media(max-width:720px),(max-height:480px){#map{width:138px;height:186px;left:10px;top:10px}}
-@media(max-width:560px),(max-height:660px){#bikes{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(16px,3.2vw,40px));padding-inline:clamp(16px,3.2vw,40px)}#bikes button{flex:0 0 150px}#menu>div:first-child{margin-block:0 auto}}@media(max-height:480px){.sub{display:none}h1{font-size:34px}h1 span{display:inline}.row{margin:4px 0}#menu>div:first-child{width:min(640px,100%)}#spec{margin-top:4px}}
+@media(max-width:560px),(max-height:660px){#bikes{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(16px,3.2vw,40px));padding-inline:clamp(16px,3.2vw,40px)}#bikes button{flex:0 0 150px}#menu>div:first-child{margin-block:0 auto}}@media(max-height:480px){.go{box-shadow:0 0 0 100vmax #03060c;clip-path:inset(-8px -100vmax -60px -100vmax)}.sub{display:none}h1{font-size:34px}h1 span{display:inline}.row{margin:4px 0}#menu>div:first-child{width:min(640px,100%)}#spec{margin-top:4px}}
 @media(max-width:560px){#menu{background:linear-gradient(0deg,rgba(0,2,5,.92),rgba(0,2,5,.4) 75%,transparent)}.row{padding-left:0}.row>span{position:static;transform:none;width:100%;margin-bottom:-4px}}
 @media(max-height:660px),(max-width:560px){.back{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));margin:0;text-shadow:0 1px 8px #000}}@media(max-height:400px){#spec{padding-left:128px}}@media(max-width:400px) and (max-height:600px){#menu:not(.wake) .sub{display:none}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){#msg,#hint,#stage::after{transition:none}#menu.wake{animation:none}}
@@ -127,6 +127,7 @@ input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--hot)}
 <script src="js/three.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/sky.js"></script>
+<script src="js/reels.js"></script>
 <script src="js/engine-dsp.js"></script>
 <script src="js/bikes.js"></script>
 <script src="js/map.js"></script>

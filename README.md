@@ -55,7 +55,7 @@ Every push to `main` deploys.
 - **New Hayu build:** see the comment at the top of `games/hayu/index.html`.
 - **New A Breath Within the Roar build:** the game's source lives in its own repo
   (`mehmetxeyd/a-breathe-within-the-roar`). There is no build step: replace everything in
-  `games/a-breath-within-the-roar/` with what is there, except its `README.md`.
+  `games/a-breath-within-the-roar/` with what is there, except its `README.md` and `tools/`.
 - **New Canal Escape build:** the game's source lives in its own repo
   (`mehmetxeyd/canal-escape`). Run `npm run build` there and copy everything in
   its `dist/` folder into `games/canal-escape/`.
