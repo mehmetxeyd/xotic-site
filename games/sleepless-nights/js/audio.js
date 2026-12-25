@@ -47,10 +47,10 @@ export class Audio {
   tone(f0, f1, dur, vol, type = 'sine', to = this.bus) { if (!this.ok) return; const C = this.ctx, t = C.currentTime, o = C.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = C.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(to); o.start(t); o.stop(t + dur + .02); }
   whoosh(pan) { this.shot(1500, 380, .42, .55, pan, .7); }
   crash(a, hard = a > .45, pan = 0) {
-    if (!this.ok) return; const C = this.ctx, t = C.currentTime, k = hard ? 0 : 1, B = this.hits?.[k] || [], g = hard ? 1 + .8 * Math.min(1, a) : .6 + 1.2 * a; let i = 0;
+    if (!this.ok) return; const C = this.ctx, t = C.currentTime, k = hard ? 0 : 1, B = this.hits?.[k] || [], g = hard ? 1 + .8 * Math.min(1, a) : .28 + .60 * a; let i = 0;
     if (B.length) { do i = Math.floor(Math.random() * B.length); while (B.length > 1 && i === this.last[k]); this.last[k] = i; const s = C.createBufferSource(), v = C.createGain(), p = C.createStereoPanner(); s.buffer = B[i].b; s.playbackRate.value = .95 + .10 * Math.random(); v.gain.value = g; p.pan.value = clamp(pan, -.5, .5); s.connect(v); v.connect(p); p.connect(this.bus); s.start(t, B[i].at); }
     else { this.shot(1800, 160, .55, 1.3 * a, 0, .5); this.tone(120, 32, .5, 1.1 * a); } // the files have not arrived yet
-    const d = this.duck.gain; d.cancelScheduledValues(t); d.setTargetAtTime(hard ? .07 : .30, t, .006); d.setTargetAtTime(1, t + (hard ? .28 : .10), hard ? .32 : .13); // the engine steps back for the hit and swells up again behind it
+    const d = this.duck.gain; d.cancelScheduledValues(t); d.setTargetAtTime(hard ? .07 : .55, t, hard ? .006 : .014); d.setTargetAtTime(1, t + (hard ? .28 : .08), hard ? .32 : .16); // the engine steps back for the hit and swells up again behind it
   }
   scrape(a = .3) { if (!this.ok) return; const t = this.ctx.currentTime, g = this.grind.g; g.cancelScheduledValues(t); g.setTargetAtTime(.30 + .35 * a, t, .012); g.setTargetAtTime(0, t + .15, .07); } // one long grind for as long as the metal touches
   boom() { this.tone(92, 27, 2.6, 1.15); this.shot(260, 60, 1.6, .7, 0, .6, 'lowpass'); }
