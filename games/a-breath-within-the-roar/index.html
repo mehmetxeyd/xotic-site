@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- A Breath Within the Roar. Copyright (c) 2026 Mehmet X. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Breath Within the Roar: ride a motorcycle through the night in your browser — XOTIC</title>
+<meta name="description" content="A free motorcycle game in your browser, by Mehmet X. Twelve bikes that each sound like their engine, a motorway, a boulevard and a mountain pass, under stars, moonlit clouds, fog or rain.">
+<link rel="canonical" href="https://xotic.dev/games/a-breath-within-the-roar/">
+<meta name="theme-color" content="#010204">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XOTIC">
+<meta property="og:title" content="A Breath Within the Roar">
+<meta property="og:description" content="Cold air, an empty road, and a quiet place inside the noise. Twelve motorcycles, three roads, one very clear night. Free, in your browser.">
+<meta property="og:url" content="https://xotic.dev/games/a-breath-within-the-roar/">
+<meta property="og:image" content="https://xotic.dev/images/a-breath-within-the-roar/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Riding a motorcycle over a mountain pass at night, both hands on a red handlebar, with the Milky Way over the road.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="fonts/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:300;font-display:swap;src:url(fonts/barlow-condensed-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-italic.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#eef6fa;--dim:#9db4c0;--line:#2a3a44;--hot:#ff4a3a;--ice:#8fd6ff}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#010204;color:var(--ink);font:500 18px/1.4 "Barlow Condensed","Arial Narrow",Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0;min-height:360px}
+#c{width:100%;height:100%;display:block}
+#stage::after{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .12s;pointer-events:none}#stage.busy::after{opacity:1}
+.back{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 4px;color:var(--dim);text-decoration:none;font-weight:600}.back:hover{color:var(--ink)}.back:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+#boot a{color:var(--ice)}
+#boot{position:fixed;inset:0;display:grid;place-items:center;font-size:22px;color:var(--dim);background:#010204;padding:24px;text-align:center}
+body[data-state] #boot{display:none}
+.panel{position:fixed;inset:0;display:none;overflow:auto}
+body[data-state=menu] #menu{display:flex}body[data-state=pause] #paused{display:grid}
+#menu{flex-direction:column;padding:clamp(16px,3.2vw,40px);background:linear-gradient(90deg,rgba(0,2,5,.88),rgba(0,2,5,.45) 46%,transparent 72%)}
+#menu>div:first-child{width:min(500px,100%);margin-block:auto}
+h1{font:italic 800 clamp(44px,5.4vw,70px)/.92 "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:-.015em}h1 span{display:block;font-style:normal;font-weight:300;letter-spacing:.01em;color:#cfe2ec}
+.sub{color:var(--dim);font-size:20px;margin:12px 0 20px;max-width:36ch}
+.row{display:flex;align-items:center;gap:8px 10px;margin:8px 0;flex-wrap:wrap;position:relative;padding-left:84px}.row[hidden]{display:none}
+.row>span{position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--dim)}body:not([data-state=ride]) :is(#msg,#hint){opacity:0!important;transition:none}
+button{font:600 18px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--ink);background:rgba(10,18,24,.72);border:1px solid var(--line);padding:0 15px;min-height:44px;cursor:pointer;border-radius:3px}
+button:hover{border-color:var(--ice)}button:focus-visible,input:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#04080b;border-color:var(--ink)}
+.go{font:italic 800 28px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;background:var(--hot);border-color:var(--hot);color:#120201;min-height:58px;padding:0 34px;margin-top:14px}
+.go:hover{background:#ff6a5a;border-color:#ff6a5a}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;color:var(--dim);font-size:17px;position:absolute;right:clamp(16px,3vw,40px);bottom:clamp(16px,4vw,44px);text-shadow:0 1px 6px #000}@media(max-width:1020px){.keys{position:static;grid-template-columns:auto 1fr auto 1fr;max-width:500px;margin-top:18px}}
+kbd{font:600 16px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:4px 7px;justify-self:start;background:rgba(10,18,24,.6);white-space:nowrap}
+#paused{place-items:center;background:rgba(0,2,4,.72);padding:16px}
+#paused>div{width:min(460px,100%)}h2{font:italic 800 52px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin-bottom:12px}
+input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--hot)}
+#msg,#hint{position:fixed;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .35s;pointer-events:none;text-align:center;text-shadow:0 1px 8px #000}
+#msg{top:12%;font:italic 800 40px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif}#hint{top:22px;color:var(--dim);font-size:19px;width:min(92vw,720px)}#msg.show,#hint.show{opacity:1}
+#map{position:fixed;left:18px;top:18px;width:216px;height:300px;border-radius:12px;display:none;box-shadow:0 0 0 1px rgba(160,200,220,.22),0 8px 28px rgba(0,0,0,.45)}body[data-state=ride] #map:not([hidden]){display:block}
+#bikes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}#bikes button{display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:left;padding:6px 10px;min-height:48px;min-width:0}#bikes b{font:600 18px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif}#bikes span{font:500 14px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bikes [aria-pressed=true] span{color:#33424c}
+#spec{color:var(--ink);font-size:18px;margin-top:10px;min-height:25px}
+@keyframes wake{from{opacity:0;filter:blur(9px)}to{opacity:1;filter:none}}#menu.wake{animation:wake 1.5s ease-out both}
+#touch{display:none}
+@media(pointer:coarse){body[data-state=ride] #touch{display:block}.keys{display:none}#hint{display:none}}
+#touch>*{position:fixed;touch-action:none;user-select:none;-webkit-user-select:none;background:rgba(10,18,24,.35);border:1px solid rgba(160,200,220,.28);display:grid;place-items:center;border-radius:6px;font-size:17px;color:rgba(230,244,250,.8);padding:0}
+#tP{padding:0 14px;width:auto!important}#touch .on{background:rgba(143,214,255,.3)}#tS{left:14px;bottom:18px;width:38vw;height:120px}#tG{right:14px;bottom:18px;width:88px;height:150px}#tB{right:112px;bottom:18px;width:80px;height:100px}#tW{right:112px;bottom:126px;width:80px;height:44px}#tP{right:14px;top:14px;width:52px;height:44px}
+.go{position:sticky;bottom:0;z-index:2}@media(max-height:760px){h1{font-size:46px}.sub{margin:6px 0 10px;font-size:18px}.row{margin:5px 0}#bikes{margin-top:8px;gap:5px}.go{margin-top:8px;min-height:52px}}
+@media(max-width:720px),(max-height:480px){#map{width:138px;height:186px;left:10px;top:10px}}
+@media(max-width:560px),(max-height:660px){#bikes{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(16px,3.2vw,40px));padding-inline:clamp(16px,3.2vw,40px)}#bikes button{flex:0 0 150px}#menu>div:first-child{margin-block:0 auto}}@media(max-height:480px){.sub{display:none}h1{font-size:34px}h1 span{display:inline}.row{margin:4px 0}#menu>div:first-child{width:min(640px,100%)}#spec{margin-top:4px}}
+@media(max-width:560px){#menu{background:linear-gradient(0deg,rgba(0,2,5,.92),rgba(0,2,5,.4) 75%,transparent)}.row{padding-left:0}.row>span{position:static;transform:none;width:100%;margin-bottom:-4px}}
+@media(max-height:660px),(max-width:560px){.back{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));margin:0;text-shadow:0 1px 8px #000}}@media(max-height:400px){#spec{padding-left:128px}}@media(max-width:400px) and (max-height:600px){#menu:not(.wake) .sub{display:none}h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){#msg,#hint,#stage::after{transition:none}#menu.wake{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" aria-label="First-person view from the motorcycle"></canvas></div>
+<div id="boot">Warming up the engine</div>
+<noscript><style>#boot{display:none!important}</style><p style="padding:24px">This game needs JavaScript. <a href="/games" style="color:#8fd6ff">Back to the games</a></p></noscript>
+<main id="menu" class="panel"><div>
+<a class="back" href="/games">← All games</a>
+<h1><span>A breath</span> within the roar</h1>
+<p class="sub" id="sub">Cold air, an empty road, and a quiet place inside the noise. Headphones on.</p>
+<div class="row"><span>Route</span><button data-k="route" data-v="highway">Highway</button><button data-k="route" data-v="boulevard">Boulevard</button><button data-k="route" data-v="mountain">Mountain</button></div>
+<div class="row"><span>Weather</span><button data-k="weather" data-v="clear">Clear</button><button data-k="weather" data-v="cloudy">Cloudy</button><button data-k="weather" data-v="fog">Fog</button><button data-k="weather" data-v="rain">Rain</button></div>
+<div class="row"><span>Look</span><button data-k="look" data-v="dream">Dream</button><button data-k="look" data-v="crisp">Crisp</button></div>
+<div class="row" id="lightRow" hidden><span>Light</span><button data-k="night" data-v="false">Day</button><button data-k="night" data-v="true">Night</button></div>
+<div id="bikes" role="group" aria-label="Bike"></div><p id="spec"></p>
+<button class="go" id="go">Ride</button>
+</div>
+<div class="keys"><kbd>W</kbd>Throttle<kbd>S</kbd>Brake<kbd>A D</kbd>Lean<kbd>Space</kbd>Hold to wheelie<kbd>F</kbd>Look up at the sky<kbd>R</kbd>Change the weather<kbd>B</kbd>Dream or crisp look<kbd>G</kbd>Map on or off<kbd>V</kbd>Wipe the visor<kbd>M</kbd>Manual gears<kbd>Q E</kbd>Shift down, up<kbd>N</kbd>Day or night (pass)<kbd>Esc</kbd>Pause, settings</div>
+</main>
+<section id="paused" class="panel" aria-label="Paused"><div>
+<h2>Paused</h2>
+<div class="row"><span>Volume</span><input id="vol" type="range" min="0" max="1" step=".02" aria-label="Volume"></div>
+<div class="row"><span>Weather</span><button data-k="weather" data-v="clear">Clear</button><button data-k="weather" data-v="cloudy">Cloudy</button><button data-k="weather" data-v="fog">Fog</button><button data-k="weather" data-v="rain">Rain</button></div>
+<div class="row"><span>Look</span><button data-k="look" data-v="dream">Dream</button><button data-k="look" data-v="crisp">Crisp</button></div>
+<div class="row"><span>Traffic</span><button data-k="traffic" data-v="light">Light</button><button data-k="traffic" data-v="normal">Normal</button><button data-k="traffic" data-v="heavy">Heavy</button></div>
+<div class="row"><span>Map</span><button data-k="map" data-v="true">On</button><button data-k="map" data-v="false">Off</button></div>
+<div class="row"><span>Gearbox</span><button data-k="manual" data-v="false">Automatic</button><button data-k="manual" data-v="true">Manual</button></div>
+<div class="row"><span>Wheelie</span><button data-k="assist" data-v="true">Balanced</button><button data-k="assist" data-v="false">No assist</button></div>
+<div class="row"><span>Units</span><button data-k="mph" data-v="false">km/h</button><button data-k="mph" data-v="true">mph</button></div>
+<div class="row"><span>Quality</span><button data-k="q" data-v="auto">Auto</button><button data-k="q" data-v="low">Low</button><button data-k="q" data-v="medium">Medium</button><button data-k="q" data-v="high">High</button><button data-k="q" data-v="ultra">Ultra</button></div>
+<div class="row"><button class="go" id="resume">Ride on</button><button id="quit">Change bike or road</button></div>
+</div></section>
+<canvas id="map" aria-label="Map of the road ahead with live traffic"></canvas>
+<div id="msg" role="status"></div>
+<div id="hint">W throttle, S brake, A and D lean, hold Space to wheelie, Esc to pause</div>
+<div id="touch"><div id="tS">Lean</div><button id="tG">Gas</button><button id="tB">Brake</button><button id="tW">Wheelie</button><button id="tP">Pause</button></div>
+<script src="js/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/engine-data.js"></script>
+<script src="js/bikes.js"></script>
+<script src="js/map.js"></script>
+<script src="js/bike.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

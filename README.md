@@ -21,7 +21,7 @@ Every push to `main` deploys.
 | Links to a single photo, `/photos/<name>` | `worker/index.js` (`photoPage`) |
 | Canal Escape leaderboard (server: one Durable Object) | `worker/canal.js` |
 | All Flares Up with others (server: one Durable Object) | `worker/flares.js` |
-| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Einseifen, bitte!, Puddle) |
+| Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Einseifen, bitte!, A Breath Within the Roar, Puddle) |
 | Photos and share images | `images/` |
 | Scripts for adding photos, and the Blender scenes behind the game covers (`tools/covers/`) | `tools/` (not published) |
 | Security headers and caching | `_headers` |
@@ -61,6 +61,9 @@ Every push to `main` deploys.
 - **New Einseifen, bitte! build:** the game's source lives in its own repo
   (`mehmetxeyd/einseifen-bitte`). There is no build step: replace everything in
   `games/einseifen-bitte/` with what is there, except its `README.md`.
+- **New A Breath Within the Roar build:** the game's source lives in its own repo
+  (`mehmetxeyd/a-breathe-within-the-roar`). There is no build step: replace everything in
+  `games/a-breath-within-the-roar/` with what is there, except its `README.md`.
 - **Canal Escape leaderboard, a rude name:** see the board with
   `curl https://xotic.dev/api/canal/board` (each entry has an `id`), then reset
   that name to "Player 123456" (`"action":"rename"`) or delete the entry
