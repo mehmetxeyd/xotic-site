@@ -18,7 +18,7 @@ const u = v => ({ value: v });
 G.U = {
   uTime: u(0), uWet: u(0), uRain: u(0), uDay: u(0), uStreak: u(0),
   uLampH: u(14), uLampSp: u(50), uLampX: u(new THREE.Vector2(-30, 14.5)), uLampI: u(new Float32Array(20).fill(1)), uLampCol: u(new THREE.Color(1, 1, 1)),
-  uLp: u(Array.from({ length: 8 }, () => new THREE.Vector4(0, 100, 0, 0))), uKeyIdx: u(0), uKeySh: u(1),
+  uLp: u(Array.from({ length: 8 }, () => new THREE.Vector4(0, 100, 0, 0))), uLv: u(Array.from({ length: 16 }, () => new THREE.Vector4(0, 100, 0, 0))), uLvO: u(0), uLvA: u(0), uRun: u(0), uRunV: u(0), uBead: u(0), uSpl: u(0), uDashK: u(.12), uKeyIdx: u(0), uKeySh: u(1),
   uKeyDir: u(V3(0, 1, 0)), uKeyCol: u(new THREE.Color(0, 0, 0)), uShM: u(new THREE.Matrix4()), tShadow: u(null), uShSoft: u(.05),
   uAmbS: u(new THREE.Color()), uAmbG: u(new THREE.Color()), uFogCol: u(new THREE.Color()), uFogD: u(.0004), uFogH: u(400), uFogGlow: u(0),
   uHeadPos: u(V3()), uHeadM: u(new THREE.Matrix3()), uHeadCol: u(new THREE.Color(.8, .9, 1)), uHeadI: u(.1),
@@ -29,6 +29,8 @@ G.U = {
   uSunDir: u(V3(.4, .6, -.5)), uSkyZen: u(new THREE.Color()), uSkyHor: u(new THREE.Color()), uRoute: u(0),
 };
 
+// the baked noise, read on the page: channel k at u, v (repeats)
+G.noise = (u, v, k = 0) => { const d = G.noiseD, n = G.noiseN; if (!d) return 0; const x = mod(u, 1) * n - .5, y = mod(v, 1) * n - .5, i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = (p, q) => d[(mod(q, n) * n + mod(p, n)) * 4 + k] / 255; return lerp(lerp(a(i, j), a(i + 1, j), f), lerp(a(i, j + 1), a(i + 1, j + 1), f), g); };
 const GL = {};
 GL.common = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2D;
@@ -145,6 +147,8 @@ G.bakeTextures = (r) => {
   };
   const nrm = (hf, s, k) => `void main(){float e=1./${s}.;float h=${hf}(vUv),a=${hf}(vUv+vec2(e,0)),b=${hf}(vUv+vec2(0,e));vec3 n=normalize(vec3((h-a)*${k},(h-b)*${k},1.));gl_FragColor=vec4(n.xy*.5+.5,`;
   G.U.tNoise.value = mk(512, `void main(){float c=voro(vUv+.03*vec2(fb(vUv,8.,3.,4),fb(vUv,8.,9.,4)),7.,5.).y;gl_FragColor=vec4(fb(vUv,4.,1.,6),fb(vUv,8.,31.,6),vn(vUv*128.,128.,3.),c);}`);
+  // the same noise for the page, so that the tyres can find the puddles the eye sees
+  try { const n = 256, t = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false }), m = G.fsMat('uniform sampler2D t; void main(){ gl_FragColor=texture2D(t,vUv); }', { t: { value: G.U.tNoise.value } }), d = new Uint8Array(n * n * 4); G.pass(r, m, t); r.readRenderTargetPixels(t, 0, 0, n, n, d); r.setRenderTarget(null); G.noiseN = n; G.noiseD = d; m.dispose(); t.dispose(); } catch (e) { G.noiseD = null; }
   // asphalt: bound aggregate stones in bitumen; roughness = z, AO = w
   G.U.tAsph.value = mk(1024, `float hf(vec2 u){vec3 v=voro(u,96.,2.),w=voro(u+.37,170.,8.);float st=smoothstep(.62,.1,v.x)*(.45+.55*v.z);return st*.62+smoothstep(.6,.1,w.x)*.26*w.z+fb(u,24.,4.,4)*.4;}
    ${nrm('hf', 1024, '7.')} mix(.92,.62,smoothstep(.35,.95,h)),smoothstep(.08,.72,h));}`, 16);

@@ -21,14 +21,17 @@ G.Ride = {
     const b = this.b, K = this.bk, GEAR = K.gear, kk = K.k, kmh = b.v * 3.6; let rt = Math.max(kmh * GEAR[b.gear], K.idle);
     const slip = b.gear === 1 ? smooth(17, 7, b.v) : 0; rt = lerp(rt, Math.max(rt, K.idle + b.thr * 8200 * kk), slip); // clutch slipping away from a stop
     if (b.whIn && b.thr > .3 && b.wh < .12 && b.v < 45) rt += 1300 * kk;
-    if (b.blip > 0) { rt += 900 * kk; b.blip -= dt; }
+    if (b.blip > 0) { if (b.blip < .15) rt += 750 * kk; b.blip -= dt; }
     if (b.rpm > K.limit) b.limT = .05; b.limT = Math.max(0, (b.limT || 0) - dt);
     b.rpm = damp(b.rpm, Math.min(rt, K.limit * 1.0075), b.shift > 0 ? 30 : 45, dt); b.shift = Math.max(0, b.shift - dt); b.cut = Math.max(0, b.cut - dt);
     if (this.opt.manual && this.state === 'ride') return;
-    const up = b.thr > .85 ? K.up[b.gear] : (7600 + 7000 * b.thr) * kk, dn = (b.thr > .85 ? 10300 : b.brk > .15 ? 8600 : 5200 + 2500 * b.thr) * kk;
+    const sp = K.kind === 'sport'; // a sports four is kept on the boil: up at two thirds of its revs even when cruising, down again well before it goes flat
+    // it goes by how you have held the throttle for the last moment, so tapping it to keep a speed does not send it hunting between two gears
+    b.thrA = damp(b.thrA ?? b.thr, b.thr, b.thr > (b.thrA ?? 0) ? 4.5 : 2.5, dt); const full = b.thr > .85 && b.thrA > .85, th = Math.max(b.thr, b.thrA);
+    const up = full ? K.up[b.gear] : (sp ? 9500 + 5300 * th : 7600 + 7000 * th) * kk, dn = (full ? 10300 : b.brk > .15 ? (sp ? 9200 : 8600) : sp ? 6700 + 2400 * b.thrA : 5200 + 2500 * b.thrA) * kk;
     if (b.shift <= 0 && b.wh < .04) {
       if (b.gear < K.top && b.rpm > up && b.thr > .12) this.shiftTo(b.gear + 1);
-      else if (b.gear > 1 && b.rpm < dn && kmh * GEAR[b.gear - 1] < (b.thr > .85 ? 14300 : 12600) * kk) this.shiftTo(b.gear - 1);
+      else if (b.gear > 1 && b.rpm < dn && (b.gear > 2 || !sp || b.v < 11 || full) && kmh * GEAR[b.gear - 1] < (full ? 14300 : sp ? 13000 : 12600) * kk) this.shiftTo(b.gear - 1);
     }
   },
 
@@ -72,7 +75,7 @@ G.Ride = {
     for (const [lim, s] of [[R.xMax, 1], [R.xMin, -1]]) if ((b.x - lim) * s > 0) { const vl = b.v * Math.sin(b.psi) * s; b.x = lim; if (vl > (id === 2 ? 4.3 : 5.6)) this.crash('Into the barrier'); else if (vl > 0) { b.psi *= -.25; b.leanV *= .2; b.lean *= .6; b.v *= 1 - .010 * vl; b.scrape = Math.min(1, b.scrape + .5 + vl * .15); b.shake += .10 + vl * .10; } }
     // --- traffic contact and near misses ---
     for (const c of this.world.cars) { const d = c.s - b.s, L = G.CARS[c.type].len; if (Math.abs(d) < L + .95 && Math.abs(c.x - b.x) < G.CARS[c.type].hw + .33 && riding && !(this.safeT > 0) && !(d < 0 && c.dir > 0 && b.v < (c.cv || c.v))) { this.crash(c.dir < 0 ? 'Head-on' : 'Hit traffic'); break; }
-      const side = Math.sign(d); if (c.sd !== undefined && c.sd !== side && Math.abs(d) < 12) { const rel = Math.abs(b.v - (c.cv || c.v) * c.dir), gap = Math.abs(c.x - b.x); if (gap < 9 && rel > 7) { const k = clamp(rel / 45) * clamp(1.25 - gap / 9); this.audio?.pass(clamp((c.x - b.x) / 4, -1, 1), k, c.type === 2); b.shake += .35 * k * (gap < 2.6 ? 1 : .3); b.leanV += (c.x > b.x ? -1 : 1) * .10 * k * (c.type === 2 ? 1.8 : 1) * clamp(1 - gap / 6); } } c.sd = side; }
+      const side = Math.sign(d); if (c.sd !== undefined && c.sd !== side && Math.abs(d) < 12) { const rel = Math.abs(b.v - (c.cv || c.v) * c.dir), gap = Math.abs(c.x - b.x); if (gap < 9 && rel > 7 && this.time - (c.passT ?? -9) > 1) { c.passT = this.time; const k = clamp(rel / 45) * clamp(1.25 - gap / 9); this.audio?.pass(clamp((c.x - b.x) / 4, -1, 1), k, c.type === 2); b.shake += .35 * k * (gap < 2.6 ? 1 : .3); if (this.wetK > .5 && gap < 6) this.R.visor.burst(this.R.asp, k * (c.type === 2 ? .9 : .4) * clamp(1.3 - gap / 6), Math.sign(c.x - b.x)); b.leanV += (c.x > b.x ? -1 : 1) * .10 * k * (c.type === 2 ? 1.8 : 1) * clamp(1 - gap / 6); } } c.sd = side; }
 
     // --- suspension: each wheel follows the tarmac, the chassis floats above on its springs ---
     const hf = b.wh > .02 ? b.zf : road(b.s + HALF, b.x, id), hr = road(b.s - HALF, b.x, id), wn = 13.5, wr = 11.5;
@@ -86,6 +89,24 @@ G.Ride = {
     const nk = this.bike.naked, tk = smooth(nk ? 14 : 24, nk ? 32 : 44, b.v) * smooth(.25, .85, b.thr) * (1 - b.brk) * (b.wh > .08 ? 0 : 1); b.tuck = damp(b.tuck, tk, tk > b.tuck ? 2.1 : 2.9, dt);
     if (K.boost) { if (b.thr > .7) b.bst = 1; else if (b.thr < .25 && b.bst) { b.bst = 0; if (b.rpm > K.limit * .45) this.audio?.chirp(); } }
     let un = 0; for (const f of this.world.feat) if (id === 0 && f.idx > 0 && f.idx % 17 === 12) un = Math.max(un, smooth(16, 4, Math.abs(f.idx * 100 + 50 - b.s))); b.under = un;
+  },
+
+  // everything wet that depends on how you ride: the falling rain, the wind on the visor, puddles under the wheels and the spray of the others
+  water(dt) {
+    const b = this.b, R = this.R, U = G.U, C = R.cam, vis = R.visor, id = this.route.id, t = this.time, q = this.world.track.at(b.s), h = q.h + b.psi, sh = Math.sin(h), ch = Math.cos(h), W = this.wetK, asp = R.asp || 1.78;
+    // rain in the air, counted in boxes travelled (right, down, forward); the wind across the road swings about
+    const ru = R.rainM.uniforms, o = ru.uOff.value, bx = ru.uBox.value, side = 1.3 * Math.sin(t * .3) + 1.5 * Math.sin(t * .47 + 1) * Math.sin(t * .19) + .9 * (this.gust || 0), on = b.v + .8; ru.uVel.value.set(ch * side - sh * on, -8.6, sh * side + ch * on);
+    o.set(mod(o.x - side * dt / bx.x, 4096), mod(o.y + 8.6 * dt / bx.y, 4096), mod(o.z + on * dt / bx.z, 4096)); ru.uCen.value.set(sh * 8, 3, -ch * 8); ru.uFw.value.set(sh, -ch); ru.uPxW.value = 1.1 * R.ty / R.IH * 2;
+    // where the air comes from as the rider sees it, and which way a drop weighs: straight down, plus outwards in a bend
+    C.updateMatrixWorld(); const D = this.fwd ||= V3(), F = vis.F, k = Math.hypot(asp, 1), e = 1 - Math.exp(-dt * 7); D.set(sh, q.sl, -ch).multiplyScalar(60).add(C.position); const p = R.K ? R.project(D) : { x: 0, y: .25 }; F.x += (clamp(p.x * k, -.7 * asp, .7 * asp) - F.x) * e; F.y += (clamp(p.y * k, -.3, .9) - F.y) * e;
+    D.set(-ch * (b.latG || 0), -1, -sh * (b.latG || 0)).transformDirection(C.matrixWorldInverse); F.gx = D.x; F.gy = D.y;
+    U.uSpl.value *= Math.exp(-dt * 3.4); vis.spray = 0; if (W < .4 || !(this.state === 'ride')) return;
+    // your own wheel in a deep puddle (the shallow ones only hiss): the deeper and longer it is, the more there is to throw
+    const wet = (x, s) => G.puddle(x, s, id), s1 = b.s + HALF, now = b.wh < .05 ? wet(b.x, s1) : 0; if (now > .72 && !(this.pud > .72) && b.v > 5 && t - (this.pudT ?? -9) > 2) { const big = smooth(.70, .84, (Math.max(now, wet(b.x, s1 + 1.2)) + wet(b.x, s1 + 2.6)) / 2), z = W * smooth(3, 40, b.v) * (.42 + .58 * big); this.pudT = t; this.audio?.splash(z, .1 * Math.sin(t * 7)); U.uSpl.value = Math.max(U.uSpl.value, z); b.shake += .10 * z; vis.burst(asp, .55 * z); } this.pud = now;
+    // the others: their wheels find the same puddles, and close behind them you ride in their spray
+    for (const c of this.world.cars) { const ds = c.s - b.s, dx = c.x - b.x, cv = c.cv || c.v, ad = Math.abs(ds); if (ad > 45) { c.pud = 1; continue; } const big = c.type === 2, w = Math.max(wet(c.x - .75, c.s), wet(c.x + .75, c.s)), d = Math.hypot(ds, dx);
+      if (w > .72 && !(c.pud > .72) && t - (c.pudT ?? -9) > 2.4) { const z = W * smooth(4, 28, cv) * (big ? 1.25 : .85) * Math.pow(3 / Math.max(d, 3), .9); c.pudT = t; if (z > .05) this.audio?.splash(z, clamp(dx / (ad * .5 + 2.2), -1, 1) * .9, 0); if (d < 7) vis.burst(asp, .5 * z, Math.sign(dx)); } c.pud = w;
+      if (ds > 2) vis.spray += (c.dir > 0 ? 1 : .5) * (big ? 1.7 : 1) * smooth(6, 28, cv) * Math.exp(-ad / 13) * Math.exp(-dx * dx / 5); }
   },
 
   camera(dt) {
