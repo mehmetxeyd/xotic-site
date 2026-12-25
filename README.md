@@ -22,6 +22,7 @@ Every push to `main` deploys.
 | Canal Escape leaderboard (server: one Durable Object) | `worker/canal.js` |
 | All Flares Up with others (server: one Durable Object) | `worker/flares.js` |
 | Sleepless Nights with others (server: one Durable Object) | `worker/nights.js` |
+| A Breath Within the Roar with others (server: one Durable Object) | `worker/rides.js` |
 | Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Einseifen, bitte!, Sleepless Nights, A Breath Within the Roar, Puddle) |
 | Photos and share images | `images/` |
 | Scripts for adding photos, and the Blender scenes behind the game covers (`tools/covers/`) | `tools/` (not published) |

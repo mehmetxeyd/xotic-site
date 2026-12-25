@@ -30,6 +30,5 @@ SIL Open Font License 1.1, see fonts/LICENSE-BarlowCondensed.txt
 
 Everything else is made by the game's own code while you play: the roads, the
 bikes, the sky, the weather and every sound. There are no recordings in the game.
-The Ice 600 is computed from the strength of each engine harmonic, measured on a
-recording of a real bike; the other eleven engines are worked out from their
-firing order. The bikes and their names are made up.
+Each engine is simulated from its own cylinders, valves, firing order and pipe
+lengths. The bikes and their names are made up.

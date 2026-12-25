@@ -74,7 +74,7 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 # A Breath Within the Roar (three.js game): runs under the site-wide CSP above and
-# makes no outside requests. Always revalidate, so a new build shows up right away.
+# makes no outside requests; its rooms use this site's own WebSocket. Always revalidate, so a new build shows up right away.
 /games/a-breath-within-the-roar/*
   Cache-Control: public, max-age=0, must-revalidate
 

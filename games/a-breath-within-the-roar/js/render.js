@@ -30,7 +30,7 @@ void main(){ vec3 P=wp(vUv); vec4 c=uInv*vec4(0.,0.,-1.,1.); vec3 C=c.xyz/c.w; f
 // past their own silhouettes, and the gather in COMP weighs samples by depth so near things smear over far ones, not the reverse.
 const VEL = `uniform sampler2D tMain,tDepth; uniform mat4 uPW,uPC; uniform vec4 uPD,uIw; uniform float uMB,uAr,uMx;
 float vlen(vec2 v){ return length(v*vec2(1.,uAr)); }
-vec2 vel(vec2 u,float a,float z){ vec4 cl=vec4(u*2.-1.,z*2.-1.,1.); vec4 p=a<.5?uPC*cl:uPW*cl+uPD*(dot(uIw,cl)*max(a-.55,0.)/.45); if(p.w<=0.) return vec2(0); vec2 v=(u-(p.xy/p.w*.5+.5))*uMB; return v*min(1.,(a<.5?.03:uMx)/max(vlen(v),1e-6)); }
+vec2 vel(vec2 u,float a,float z){ vec4 cl=vec4(u*2.-1.,z*2.-1.,1.); vec4 p=a<.5?uPC*cl:uPW*cl+uPD*(dot(uIw,cl)*max(a-.55,0.)/.45); if(p.w<=0.) return vec2(0); vec2 v=(u-(p.xy/p.w*.5+.5))*uMB; return v*min(1.,(a<.5?.012:uMx)/max(vlen(v),1e-6)); }
 `;
 const TILE = VEL + `uniform vec2 uTs; void main(){ vec2 m=vec2(0); float b=0.; for(int j=0;j<6;j++) for(int i=0;i<6;i++){ vec2 u=vUv+(vec2(float(i),float(j))-2.5)/6.*uTs; vec2 v=vel(u,texture2D(tMain,u).a,texture2D(tDepth,u).x); float l=vlen(v); if(l>b){ b=l; m=v; } } gl_FragColor=vec4(m,0.,1.); }`;
 const NEIGH = `uniform sampler2D t; uniform vec2 px; void main(){ vec2 m=vec2(0); float b=0.; for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++){ vec2 v=texture2D(t,vUv+vec2(float(i),float(j))*px).xy; float l=dot(v,v)*(1.-.04*float(i*i+j*j)); if(l>b){ b=l; m=v; } } gl_FragColor=vec4(m,0.,1.); }`;
