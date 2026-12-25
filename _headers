@@ -63,6 +63,11 @@
 /games/all-flares-up/*
   Cache-Control: public, max-age=0, must-revalidate
 
+# Sleepless Nights (three.js game): runs under the site-wide CSP above. Driving with others uses
+# this site's own WebSocket. Always revalidate, so a new build shows up right away.
+/games/sleepless-nights/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Einseifen, bitte! (three.js game): runs under the site-wide CSP above and makes
 # no outside requests. Always revalidate, so a new build shows up right away.
 /games/einseifen-bitte/*
