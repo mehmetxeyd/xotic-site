@@ -24,12 +24,12 @@ const FORMANTS = [[330, 1.2], [560, 1.5], [1150, 2.6], [1700, 3.2], [2230, 3.0],
 //                330   560   1150  1700  2230  3200  5200
 const G_IDLE =  [0.25, 0.10, 0.75, 0.60, 1.30, 0.70, 0.45];
 const G_LOAD =  [1.05, 1.30, 1.40, 0.75, 0.80, 0.40, 0.22];
-// Two engines. fires: cylinders per crank turn. bank: how much weaker one bank is, which gives a flat-plane V8 its rasp an octave under the scream.
+// fires: cylinders per crank turn
 // orders: engine order, weight, phase
-// voice: bass is the engine orders you feel, boom the deep part of an explosion, crack its sharp edge. soft: small pops are puffs of gas and the engine howls on off the throttle; without it they are hard cracks with quiet in between
+// voice: bass is the engine orders you feel, boom the deep part of an explosion, crack its sharp edge
 const ENGINES = {
-  v12: { voice: { bass: 1.15, boom: 1.4, crack: 1.6, engine: .95, soft: 1 }, cyl: 12, fires: 6, bank: 1, pulse: 1, gain: G_LOAD, pipe: [.00345, .00362], orders: [[.5, .85, .9], [1, 1.25, 0], [1.5, .55, 2.1], [2, .30, .7], [3, .80, 1.3], [4.5, .30, 0], [6, .70, .4]] },
-  v8: { voice: { bass: 1, boom: 1, crack: 1, engine: .84, soft: 0 }, cyl: 8, fires: 4, bank: .74, pulse: 1.3, gain: [0.55, 0.95, 2.10, 1.75, 1.55, 0.80, 0.40], pipe: [.00268, .00291], orders: [[.5, .60, .9], [1, 1.10, 0], [1.5, .35, 2.1], [2, 1.05, .7], [3, .30, 1.3], [4, .80, 0], [6, .40, .4]] },
+  v12: { voice: { bass: 1.15, boom: 1.4, crack: 1.6, engine: .95 }, cyl: 12, fires: 6, gain: G_LOAD, pipe: [.00345, .00362], orders: [[.5, .85, .9], [1, 1.25, 0], [1.5, .55, 2.1], [2, .30, .7], [3, .80, 1.3], [4.5, .30, 0], [6, .70, .4]] },
+  v8: { voice: { boom: 1, engine: 1 }, notes: true },
 };
 
 class Blast {
@@ -42,7 +42,7 @@ class Blast {
   run(n, n2) { // n, n2: white noise
     const t = this.t; this.t += this.dt; if (t < 0) return 0; const u = t / this.T0, big = this.big;
     this.p += ((u < 9 ? (1 - u) * Math.exp(-.95 * u) : 0) - this.p) * this.rise; // Friedlander wave
-    let m = 0; const gl = 1 + .32 * Math.exp(-t / .016); this.rg += (n2 - this.rg) * .016; const rough = this.rg * 9; for (let i = 0; i < 5; i++) { this.ph[i] += TAU * this.f[i] * gl * this.dt; m += this.g[i] * Math.sin(this.ph[i]) * Math.exp(-t / this.tau[i]) * (i < 2 || !this.V.soft ? 1 : .25 + rough); } // above the bass the pipe must not ring a clear note: that is what a dropped spanner sounds like
+    let m = 0; const gl = 1 + .32 * Math.exp(-t / .016); this.rg += (n2 - this.rg) * .016; const rough = this.rg * 9; for (let i = 0; i < 5; i++) { this.ph[i] += TAU * this.f[i] * gl * this.dt; m += this.g[i] * Math.sin(this.ph[i]) * Math.exp(-t / this.tau[i]) * (i < 2 ? 1 : .25 + rough); } // above the bass the pipe must not ring a clear note: that is what a dropped spanner sounds like
     this.fl += (n2 - this.fl) * .02; m *= 1 + 3.2 * this.fl; // the ringing gas flutters, or it would be a drum
     const fc = 520 + this.fc0 * Math.exp(-t / (.006 + .012 * big)), g = 1 - Math.exp(-TAU * fc * this.dt); this.l1 += (n - this.l1) * g; this.l2 += (this.l1 - this.l2) * g;
     const ns = this.l2 * (Math.exp(-t / this.nt) * 3.4 + Math.exp(-t / (.020 + .030 * big)) * (1.1 + 2.5 * big) + .16 * big * Math.exp(-t / .16));
@@ -64,6 +64,65 @@ class Puff { // the small ones after you lift: not an explosion but a gulp of bu
   }
 }
 
+// The V8 is built the other way round: not from explosions but from its notes. A flat-plane V8 is nearly pure tone, so 48 half orders of the crank
+// (0.5, 1, 1.5 ... 24) are summed, each as loud as measured on a real one, flat out (on) and off the throttle (off), then coloured by the car's body.
+// Levels in dB; body: 26 points evenly spread over the octaves from 40 to 3600 Hz (the lowest six lifted by 3 to 5 dB: a camera microphone loses them).
+const NOTES = {
+  on: [-23.5, -29.0, -34.7, -18.4, -33.1, -31.9, -39.9, -19.5, -34.6, -37.1, -42.0, -35.4, -43.1, -43.6, -44.1, -29.9, -42.7, -47.7, -49.2, -40.4, -49.5, -51.7, -52.5, -39.8, -52.8, -57.2, -56.3, -50.9, -57.2, -58.5, -55.8, -48.2, -59.0, -60.4, -61.4, -56.2, -62.8, -62.5, -61.1, -55.5, -62.7, -66.3, -66.1, -65.8, -69.2, -68.8, -65.0, -63.5],
+  off: [-23.9, -31.6, -36.9, -17.9, -35.6, -42.4, -38.2, -27.0, -38.2, -47.3, -49.9, -44.2, -50.0, -49.1, -51.7, -36.7, -52.9, -56.4, -56.1, -53.2, -62.2, -57.0, -54.1, -51.6, -61.7, -65.3, -68.1, -61.1, -64.9, -63.7, -63.8, -62.0, -67.6, -69.6, -72.2, -67.6, -72.7, -70.9, -69.9, -64.5, -72.6, -72.4, -77.3, -72.8, -75.1, -77.3, -78.3, -74.5],
+  body: [-6, -7.5, -9.4, -11.5, -12, -11.3, -9.1, -6.5, -5.1, 0.5, 3.1, -1, -1.9, -0.4, 1.3, 1.1, 1.5, 6.9, 5.6, 6, 9.2, 10, 16.4, 13.6, 16, 18.4],
+  // the four firing notes (orders 2, 4, 8, 12) at 3000, 4000 ... 8000, 8600 rpm: what the lines above miss
+  fixOn: [[3, 3, 3, -1, 0.7, -0, 0.5], [0.7, 0.7, 0.7, 3.3, -1.7, 0.8, -3.1], [4.4, 4.4, 4.4, 3, 3.9, -6.4, -2.1], [3.1, 3.1, 3.1, 1.5, 4, -2.7, 0.9]],
+  fixOff: [[4.5, 5.8, -0.1, -0.1, -0.1, -0.1, -0.1], [8.6, 4.4, -0.8, -0.8, -0.8, -0.8, -0.8], [-3.8, -2.5, 0.3, 0.3, 0.3, 0.3, 0.3], [4.5, -0.3, 2, 2, 2, 2, 2]],
+  phase: [0.68, 1.49, 2.12, 1.74, 1.17, 2.79, 3.06, 1.03, 4.78, 0.63, 3.06, 3.21, 2.7, 3.74, 6.19, 1.48, 5.21, 1.58, 5.04, 0.24, 6.16, 6.03, 2.36, 2.38, 1.34, 5.3, 5.66, 4.39, 2.71, 5.23, 0.52, 0.98, 3.88, 0.67, 3.91, 2.19, 0.99, 3.66, 4.53, 1.08, 5.47, 4.54, 3.33, 5.17, 1.15, 4.06, 4.58, 1.45], // chosen so that the peaks stay low: loud without being squashed
+};
+class Bark { // a V8 shift or lift: rough breath chopped by the firing, with one deep push under it. No crack, no ring
+  constructor(sr, a, delay, R) {
+    this.a = a; this.t = -delay; this.dt = 1 / sr; this.side = R(); this.hold = .018 + .040 * a * (.7 + .6 * R()); this.dn = .020 + .022 * a; this.life = Math.max(this.hold + this.dn * 7, .16); this.fc = 900 + 3300 * a * (.8 + .4 * R());
+    this.l1 = this.l2 = this.h = 0; this.th = .27 * Math.min(1.2, a) ** 2; this.f = 44 + 10 * R(); this.p = 0;
+  }
+  run(n, am) {
+    const t = this.t; this.t += this.dt; if (t < 0) return 0; const e = t < .007 ? t / .007 : t < this.hold ? 1 : Math.exp(-(t - this.hold) / this.dn), g = 1 - Math.exp(-TAU * this.fc * (.45 + .55 * e) * this.dt);
+    this.l1 += (n - this.l1) * g; this.l2 += (this.l1 - this.l2) * g; this.h += (this.l2 - this.h) * .022; this.p += TAU * this.f * (1 - 1.6 * t) * this.dt; const u = t / .13;
+    return this.a * (this.l2 - this.h) * e * am * .34 + (u < 1 ? this.th * Math.sin(this.p) * Math.sin(Math.PI * Math.sqrt(u)) : 0);
+  }
+}
+class Scream {
+  constructor(sr, R) {
+    const A = () => new Float64Array(48); this.sr = sr; this.R = R; this.rpm = this.rpm1 = 900; this.load = this.load1 = 0; this.cut = 0; this.gain = 1; this.roar = 0; this.ph = 0; this.be = 0; this.ring = 0; this.dc = 0;
+    this.w = [A(), A(), A(), A()]; this.c = [A(), A(), A(), A()]; this.to = [A(), A(), A(), A()]; this.f1 = A().map((_, k) => Math.min(1, k / 20) * 1.1 * Math.sin(k * 3.7 + 1)); // how far the right ear is off
+    this.wob = A().map((_, k) => k === 3 ? .11 : k === 7 ? .20 : (k + 1) % 4 ? .42 : .28); // the firing notes stand still, the ones between them flicker
+    this.n = [0, 1].map(() => ({ a: 0, b: 0, h: 0, m: 0, o: 0, k: 0 })); this.nz2 = new BiQuad().bp(420, .6, sr); this.rb = new BiQuad().bp(78, .75, sr); this.sX = new Sat(); this.sY = new Sat();
+  }
+  level(k, rpm, ld, cut) { // of one half order, in dB
+    const f = (k + 1) * rpm / 120, p = clamp(Math.log(f / 40) / Math.log(90), 0, 1) * 25, j = Math.min(24, Math.floor(p)), b = NOTES.body[j] + (NOTES.body[j + 1] - NOTES.body[j]) * (p - j), m = k === 3 ? 0 : k === 7 ? 1 : k === 15 ? 2 : k === 23 ? 3 : -1; let on = NOTES.on[k], off = NOTES.off[k] - 3 - clamp(rpm / 1000 - 5.5, 0, 3) * (1.3 + 2.6 * clamp((f - 300) / 500, 0, 1)); // nobody coasts at 8000 on the reference: stay as calm as at 5500
+    if (m >= 0) { const q = clamp((rpm - 3000) / 1000, 0, 5.6), i = Math.min(5, Math.floor(q)), w = Math.min(1, i === 5 ? (q - 5) / .6 : q - i), A = NOTES.fixOn[m], B = NOTES.fixOff[m]; on += A[i] + (A[i + 1] - A[i]) * w; off += B[i] + (B[i + 1] - B[i]) * w; }
+    const o = Math.log2(f / 64); // the rumble: whatever falls around 64 Hz is lifted well above what a camera hears, that part is felt more than heard
+    return off + (on - off) * ld + (10 + 3 * ld) * Math.exp(-1.5 * o * o) + b + (1 - clamp((rpm - 900) / 2200, 0, 1)) * (1 + 14 * clamp(Math.log2(f / 70) / 3, 0, 1)) - (f < 58 ? 22 * Math.log2(58 / f) : 0) - cut * 22 * clamp((f - 300) / 500, 0, 1) - (f > 3600 ? 12 * Math.log2(f / 3600) : 0);
+  }
+  render(v, L, R, SL, SR) {
+    const sr = this.sr, n = L.length, G = 1.75 * v.V.engine, rnd = this.R, ks = 1 - Math.exp(-1 / (sr * .009)), kl = 1 - Math.exp(-1 / (sr * .012)), ld = Math.pow(clamp(this.load, 0, 1), .8), rp = this.rpm, [w0, w1, w2, w3] = this.w, [a, b, c, d] = this.c, [ta, tb, tc, td] = this.to; let K = 48;
+    for (let k = 0; k < 48; k++) {
+      if ((k + 1) * rp / 120 > 7000) { K = Math.min(K, k); ta[k] = tb[k] = tc[k] = td[k] = 0; continue; }
+      w0[k] += (rnd() * 2 - 1 - w0[k]) * .10; w1[k] += (rnd() * 2 - 1 - w1[k]) * .10; w2[k] += (rnd() * 2 - 1 - w2[k]) * .10; w3[k] += (rnd() * 2 - 1 - w3[k]) * .10;
+      const A = G * Math.pow(10, this.level(k, rp, ld, this.cut) / 20), q = this.wob[k] * (1.35 - .35 * ld) * 7.4, x = 1 + q * w0[k], y = q * w1[k], x2 = x + q * .5 * w2[k], y2 = y + q * .5 * w3[k], f = NOTES.phase[k], g = f + this.f1[k], cf = Math.cos(f), sf = Math.sin(f), cg = Math.cos(g), sg = Math.sin(g);
+      ta[k] = A * (x * cf - y * sf); tb[k] = A * (x * sf + y * cf); tc[k] = A * (x2 * cg - y2 * sg); td[k] = A * (x2 * sg + y2 * cg);
+    }
+    const kr = rp / 1000, nOn = -32 + 3.6 * (kr - 8), nT = G * Math.pow(10, (Math.min(nOn - 13, Math.max(-52, -46 + 6 * (kr - 5.3))) * (1 - ld) + nOn * ld - 18 * this.cut) / 20) * 6.6, fa = 1 - Math.exp(-TAU * (1500 + 1300 * ld + 230 * kr) / sr), nM = G * Math.pow(10, (-39 + 5 * (1 - clamp((rp - 900) / 2200, 0, 1)) + 7 * ld - 12 * this.cut) / 20) * 9, gM = 1 - Math.exp(-TAU * (500 + 1100 * ld) / sr);
+    for (let i = 0; i < n; i++) {
+      this.rpm1 += (v.rpmT - this.rpm1) * ks; this.rpm += (this.rpm1 - this.rpm) * ks; this.load1 += (v.loadT - this.load1) * kl; this.load += (this.load1 - this.load) * kl; this.cut += (v.cutT - this.cut) * kl * 2; this.roar += (v.roarT - this.roar) * kl; this.gain += (v.gainT - this.gain) * kl;
+      this.ph += this.rpm / 120 / sr; if (this.ph >= 1) this.ph -= 1; const th = TAU * this.ph, zr = Math.cos(th), zi = Math.sin(th), m = (i + 1) / n; let pr = 1, pi = 0, l = 0, r = 0;
+      for (let k = 0; k < K; k++) { const q = pr * zr - pi * zi; pi = pr * zi + pi * zr; pr = q; l += pr * (a[k] + (ta[k] - a[k]) * m) - pi * (b[k] + (tb[k] - b[k]) * m); r += pr * (c[k] + (tc[k] - c[k]) * m) - pi * (d[k] + (td[k] - d[k]) * m); }
+      const s4 = Math.cos(th * 4), am = .30 + 1.4 * s4 * s4, x0 = rnd() * 2 - 1, x1 = rnd() * 2 - 1;
+      for (let s = 0; s < 2; s++) { const N = this.n[s], x = s ? x1 : x0; N.a += (x - N.a) * fa; N.b += (N.a - N.b) * fa; N.h += (N.b - N.h) * .20; N.m += (x - N.m) * gM; N.o += (N.m - N.o) * gM; N.k += (N.o - N.k) * .016; const q = ((N.b - N.h) * nT + (N.o - N.k) * nM) * am; if (s) r += q; else l += q; }
+      if (this.roar > .002) { const q = this.nz2.run(x1) * this.roar * .62 + this.rb.run(x0) * this.roar * .5; l += q; r += q * .92; }
+      let e0 = 0, e1 = 0; const B = v.bangs; for (let j = B.length - 1; j >= 0; j--) { const o = B[j], y = o.run(rnd() * 2 - 1, am) * G; if (o.t > 0 && o.t < .004) this.ring = Math.max(this.ring, Math.min(1, o.a)); e0 += y * (1.08 - .16 * o.side); e1 += y * (.92 + .16 * o.side); if (o.t > o.life) B.splice(j, 1); }
+      this.ring *= 1 - 1 / (sr * .16); const q = this.ring * .55; e0 = this.sX.run(e0) * v.V.boom; e1 = this.sY.run(e1) * v.V.boom; L[i] = (l + e0) * this.gain; R[i] = (r + e1) * this.gain; if (SL) { SL[i] = (l * q + e0) * this.gain; SR[i] = (r * q + e1) * this.gain; } // the notes around a shift go into the echo with it: that is what comes back from the walls
+    }
+    a.set(ta); b.set(tb); c.set(tc); d.set(td);
+  }
+}
+
 export class V12 {
   constructor(sr, seed = 1) {
     this.sr = sr; this.s = seed * 7919 + 1; this.R = () => this.rnd(); this.E = ENGINES.v12; this.V = { ...this.E.voice };
@@ -77,22 +136,23 @@ export class V12 {
     this.oj = this.E.orders.map(() => 0); this.op = this.E.orders.map(() => 0); this.om = this.E.orders.map(() => 0); this.od = this.E.orders.map(() => 0); this.ow = this.E.orders.map(() => 0); this.x0 = this.x1 = 0; this.bd = [new BiQuad().bp(240, .55, sr), new BiQuad().bp(255, .55, sr)]; this.bangs = []; this.gn = 0; this.gg = 1; this.wob = 0; this.be = 0;
   }
   rnd() { this.s = (this.s * 1103515245 + 12345) & 0x7fffffff; return this.s / 0x7fffffff; }
-  set(o) { if (ENGINES[o.engine]) { this.E = ENGINES[o.engine]; this.V = { ...this.E.voice }; this.cyl = 0; } if (o.voice) Object.assign(this.V, o.voice); if (o.rpm !== undefined) this.rpmT = o.rpm; if (o.load !== undefined) this.loadT = o.load; if (o.cut !== undefined) this.cutT = o.cut; if (o.roar !== undefined) this.roarT = o.roar; if (o.gain !== undefined) this.gainT = o.gain; if (o.bang && this.bangs.length < 14) this.bangs.push(new (this.V.soft && o.bang < .66 ? Puff : Blast)(this.sr, o.bang, o.delay || 0, this.R, this.V)); }
+  set(o) { if (ENGINES[o.engine]) { this.E = ENGINES[o.engine]; this.V = { ...this.E.voice }; this.cyl = 0; this.bangs.length = 0; } if (o.voice) Object.assign(this.V, o.voice); if (o.rpm !== undefined) this.rpmT = o.rpm; if (o.load !== undefined) this.loadT = o.load; if (o.cut !== undefined) this.cutT = o.cut; if (o.roar !== undefined) this.roarT = o.roar; if (o.gain !== undefined) this.gainT = o.gain; if (o.bang && this.bangs.length < 14) this.bangs.push(new (this.E.notes ? Bark : o.bang < .66 ? Puff : Blast)(this.sr, o.bang, o.delay || 0, this.R, this.V)); }
   render(L, R, SL, SR) { // SL, SR: the explosions once more on their own, for the echo
+    if (this.E.notes) return (this.v8 ||= new Scream(this.sr, this.R)).render(this, L, R, SL, SR);
     const E = this.E, O = E.orders, sr = this.sr, n = L.length, ks = 1 - Math.exp(-1 / (sr * .009)), kl = 1 - Math.exp(-1 / (sr * .016)), N = this.N, g = [0, 0, 0, 0, 0, 0, 0];
-    for (let i = 0; i < 7; i++) g[i] = G_IDLE[i] + (E.gain[i] - G_IDLE[i]) * Math.max(this.load, .72 * this.V.soft * clamp((this.rpm - 1700) / 2300, 0, 1));
+    for (let i = 0; i < 7; i++) g[i] = G_IDLE[i] + (E.gain[i] - G_IDLE[i]) * Math.max(this.load, .72 * clamp((this.rpm - 1700) / 2300, 0, 1));
     // bass: whichever engine orders fall between 40 and 130 Hz right now carry the weight, so it never thins out as the revs climb
     const hz = this.rpm / 60; for (let j = 0; j < O.length; j++) { const f = O[j][0] * hz, o = Math.log2(Math.max(f, 1) / 70); const last = this.om[j]; this.oj[j] += (this.rnd() * 2 - 1 - this.oj[j]) * .20; this.op[j] += (this.rnd() * 2 - 1 - this.op[j]) * .12; this.ow[j] = O[j][1] * Math.exp(-o * o * 1.15); const m = this.ow[j] * (.70 + 2.5 * this.oj[j]); this.om[j] = m; this.od[j] = (m - last) / n; } // no two combustions are alike: the deep notes churn instead of humming like an organ
     for (let i = 0; i < n; i++) {
       this.rpm1 += (this.rpmT - this.rpm1) * ks; this.rpm += (this.rpm1 - this.rpm) * ks; this.load1 += (this.loadT - this.load1) * kl; this.load += (this.load1 - this.load) * kl; this.cut += (this.cutT - this.cut) * kl; this.roar += (this.roarT - this.roar) * kl; this.gain += (this.gainT - this.gain) * kl; // two poles: 60 updates a second must not be heard as steps
-      const ld = this.load, rp = this.rpm, ov = this.V.soft * (1 - ld) * clamp((rp - 1700) / 2300, 0, 1), lx = Math.max(ld, .60 * ov), // off the throttle at high revs the engine still howls, it is only pulled along
+      const ld = this.load, rp = this.rpm, ov = (1 - ld) * clamp((rp - 1700) / 2300, 0, 1), lx = Math.max(ld, .60 * ov), // off the throttle at high revs the engine still howls, it is only pulled along
          hi = Math.min(1, rp / 8500), white = this.rnd() * 2 - 1; this.wob += (white - this.wob) * .0006;
       const inc = rp / 60 * E.fires / sr * (1 + this.wob * (.5 - .35 * hi)); this.phase += inc; this.rev += rp / 60 / sr; if (this.rev >= 2) this.rev -= 2;
       let x0 = 0, x1 = 0;
       if (this.phase >= 1) { // a cylinder fires
         this.phase -= 1; const c = this.cyl; this.cyl = (c + 1) % E.cyl;
         if (ov > 0 && this.gn-- <= 0) { this.gn = 1 + Math.floor(this.rnd() * 5); this.gg = this.rnd() < .45 ? 1 + .7 * this.rnd() : .45 + .4 * this.rnd(); } // off the throttle whole groups of cylinders light late or not at all: the gurgle
-        const rough = .10 + .30 * ld * (1 - .45 * hi), a = (.42 + .58 * ld) * (1 + ov * (this.gg - 1)) * (1 + this.va[c] * rough + (this.rnd() - .5) * (.16 + .30 * ld)) * (1 - .78 * this.cut) * E.pulse * (c & 1 ? E.bank : 1);
+        const rough = .10 + .30 * ld * (1 - .45 * hi), a = (.42 + .58 * ld) * (1 + ov * (this.gg - 1)) * (1 + this.va[c] * rough + (this.rnd() - .5) * (.16 + .30 * ld)) * (1 - .78 * this.cut);
         const fr = Math.min(1, this.phase / inc); if (c & 1) { x1 = a * fr; this.x1 = a * (1 - fr); } else { x0 = a * fr; this.x0 = a * (1 - fr); } // between two samples, or the pitch would buzz
       } else { x0 = this.x0; x1 = this.x1; this.x0 = this.x1 = 0; }
       const tau = (.00095 - .00062 * lx) * (1.15 - .45 * hi), k = Math.exp(-1 / (tau * sr)), k1 = 1 - k, P = this.p, scale = 46 * Math.pow(tau / .0005, .55);
