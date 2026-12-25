@@ -87,6 +87,9 @@ void main(){
 #endif
   if(bead<=0.)Nc=m==PAINT?normalize(vN)*(FF?1.:-1.):N;
   vec3 F0=mix(vec3(.04),alb,me),D,S;lightAll(vP,N,V,ro,F0,gSSS>0.?.3:0.,vAO,jit,D,S);
+#ifndef INST
+  if(m==PAINT)D=mix(D,vec3(max(D.r,max(D.g,D.b)))*.85,.62*smoothstep(.02,.2,paint.g)); // a light paint keeps its own colour next to its red tail lights, or gold would look like the red car from behind
+#endif
   float nv=max(dot(Nc,V),0.),fr=pow(1.-nv,5.);
   vec3 col=alb*(1.-me)*D*.32+S*.32;
   vec3 R=reflect(-V,Nc);
@@ -114,7 +117,7 @@ export function carMaterial(U, inst, name) {
 }
 
 const WH = [[1, 1.35, .332, .837], [-1, 1.35, .332, .837], [1, -1.35, .356, .870], [-1, -1.35, .356, .870]];
-export const PAINT = { v12: [.0042, .0043, .0050], v8: [.26, .0045, .0065] }; // the two cars to pick from: black, red
+export const PAINT = { v12: [.0042, .0043, .0050], v8: [.26, .0045, .0065], sv: [.60, .27, .016] }; // the cars to pick from: black, red, gold
 export class Car { // hero-quality car; own = player
   constructor(U, scene, opt = {}) {
     this.root = new T.Group(); scene.add(this.root); this.mats = []; this.wheels = [];

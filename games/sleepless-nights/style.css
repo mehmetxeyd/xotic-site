@@ -21,7 +21,7 @@ button.main{background:var(--ink);color:#0a0c0f}button.main:hover{background:#ff
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:12px}
-.cars{display:flex;gap:10px}.cars button{display:grid;justify-items:start;align-content:center;gap:1px;min-height:62px;padding:8px 22px 9px 16px;text-align:left;border-left:4px solid transparent;background:rgba(243,245,247,.08)}.cars b{font-size:22px;line-height:1.1}.cars span{font-size:17px;font-weight:400;color:#c9d0d6}.cars button[aria-pressed=true]{background:rgba(243,245,247,.2);border-color:var(--red)}@media(max-height:460px){.cars button{min-height:48px;padding-block:4px}.cars span{display:none}}
+.cars{display:flex;gap:10px}.cars button{display:grid;justify-items:start;align-content:center;gap:1px;min-height:62px;padding:8px 22px 9px 16px;text-align:left;border-left:4px solid transparent;background:rgba(243,245,247,.08)}.cars b{font-size:22px;line-height:1.1}.cars span{font-size:17px;font-weight:400;color:#c9d0d6}.cars button[aria-pressed=true]{background:rgba(243,245,247,.2);border-color:var(--red)}@media(max-width:480px){.cars{gap:8px}.cars button{padding-inline:9px 9px;white-space:nowrap}.cars b{font-size:20px}.cars span{font-size:15px}}@media(max-height:460px){.cars button{min-height:48px;padding-block:4px}.cars span{display:none}}
 
 #load{background:var(--ground);display:grid;place-content:center;gap:14px;width:100%}
 #load p{color:var(--dim);font-size:20px}.rail{width:min(320px,70vw);height:3px;background:#1b2026}.rail i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
