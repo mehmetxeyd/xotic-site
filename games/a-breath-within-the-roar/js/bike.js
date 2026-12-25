@@ -66,22 +66,33 @@ void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vP); vec2 uv=vUv; v
   vec3 c=texture2D(map,uv).rgb; c=pow(c,vec3(2.2))*uGain*uTint; vec3 R=reflect(-V,N); float f=.04+.96*pow(1.-max(dot(N,V),0.),5.);
   c+=(skyRef(R,.05)+lampGlint(vP,R,.06))*f; gl_FragColor=vec4(c,0.); }`;
 const GLASS_FS = GL.common + GL.env + BEADS + /* glsl */`
-varying vec3 vP,vN,vO,vOn; varying vec2 vUv; uniform sampler2D map; uniform vec3 uCamO,uDc,uDx,uDy; uniform vec2 uDs; uniform float uTintA,uDashR,uGain,uInner; uniform vec3 uLiv,uTint;
+varying vec3 vP,vN,vO,vOn; varying vec2 vUv; uniform sampler2D map; uniform vec3 uCamO,uDc,uDx,uDy; uniform vec2 uDs; uniform float uTintA,uDashR,uGain,uInner,uRun,uRunV,uBead,uDashK,uLvA,uDropK; uniform vec3 uLiv,uTint;
+vec3 dashSoft(vec2 q){ vec3 r=vec3(0); for(int i=0;i<7;i++){ float t=float(i)*2.4,k=.016*sqrt(float(i)); vec2 u=q+vec2(cos(t),sin(t)*1.5)*k; r+=pow(textureLod(map,u,2.2).rgb,vec3(2.2))*step(0.,min(min(u.x,u.y),min(1.-u.x,1.-u.y))); } return r/7.; } // the screen is curved and the eye looks past it at the road, so its mirror image is never sharp
+// Rain on the outside of the screen, p in metres (y up from the nose), e = how near the top edge (0..1). The wind keeps it almost dry: a few beads the size of a pinhead, most of them
+// caught along the top edge where the air breaks away, and here and there one that is driven up the screen (or runs down it at rest) with a hair-thin wet scratch behind it. Returns slope.xy, cover; w = scratch.
+vec4 screenRain(vec2 p,float e){ vec4 r=vec4(0); float fw=length(fwidth(p));
+  { float S=150.; vec2 q=p*S,i=floor(q),f=fract(q)-.5; float b=h12(i*1.7+5.),lf=b*97.7+uBead*.6,n=mod(floor(lf),61.),a=h12(i+n*vec2(3.7,9.1)),b2=h12(i*1.3+n*vec2(7.9,2.3)+2.),life=fract(lf); vec2 d=f-(vec2(b2,h12(vec2(a,b2)*91.))-.5)*.5; float R=(.12+.22*a*a)*smoothstep(0.,.05,life)*smoothstep(1.,.93,life)*step(1.-mix(.035,.30,e*e),b2),l=length(d),g=fw*S*.75; float m=smoothstep(R+g*.5,R*.55-g*.5,l)*step(.01,R)*smoothstep(1.3,.4,g); r.xyz=vec3(d/max(R,.02),1.)*m; }
+  { float W=.021,Ly=.17; vec2 q=p; q.x/=1.+.9*max(p.y,0.); float ix=floor(q.x/W),hx=h12(vec2(ix,3.)); float y=(q.y-uRun*(.7+.9*hx))/Ly+hx*9.; float iy=floor(y),fy=fract(y),h=h12(vec2(ix*3.1,iy)); if(h>.86){ float sg=uRunV<0.?-1.:1.; if(sg<0.) fy=1.-fy;
+    float cx=((h-.86)/.14-.5)*.6*W+(sin(q.y*70.+ix*2.)+.5*sin(q.y*163.+ix))*.0008,dx=(fract(q.x/W)-.5)*W-cx,dy=(fy-.80)*Ly*sg,R=.0012+.0008*hx,g=fw*.75; vec2 d=vec2(dx,dy*(sg*dy>0.?1.:.6)); float m=smoothstep(R+g*.5,R*.5-g*.5,length(d));
+    float br=smoothstep(.50,.70,texture2D(tNoise,vec2(ix*.37,q.y*9.)).r+fy*.25),tw=R*.45; r.w=smoothstep(tw+g,0.,abs(dx))*step(fy,.80)*smoothstep(.15,.6,fy)*br*min(1.,tw/g+.3); r.xyz=mix(r.xyz,vec3(d/R,1.),m); } }
+  return r; }
 void main(){
-  if(uInner>.5){ // inside face of the screen: mirror image of the instruments, upside down and bowed by the curvature
-    float x=vUv.x*2.-1.; vec2 q=vec2(.5+x*.56,.06+vUv.y*1.02-.30*x*x*(1.-vUv.y*.4)); vec3 r=vec3(0); if(all(greaterThan(q,vec2(0)))&&all(lessThan(q,vec2(1)))) r=pow(textureLod(map,q,.6).rgb,vec3(2.2))+pow(textureLod(map,q+vec2(.010,.022),1.6).rgb,vec3(2.2))*.30;
-    gl_FragColor=vec4(r*uGain*uTint*uDashR*(.16+.20*vUv.y),mix(uTintA,.97,smoothstep(.25,.85,vUv.y))); return; }
+  if(uInner>.5){ // inside face of the screen: a faint, soft mirror image of the instruments, upside down and bowed by the curvature
+    float x=vUv.x*2.-1.; vec2 q=vec2(.5+x*.56,.06+vUv.y*1.02-.30*x*x*(1.-vUv.y*.4));
+    gl_FragColor=vec4(dashSoft(q)*uGain*uTint*uDashR*uDashK*(.16+.20*vUv.y),mix(uTintA,.97,smoothstep(.25,.85,vUv.y))); return; }
   vec3 N=normalize(vN),V=normalize(cameraPosition-vP); vec3 no=normalize(vOn),vo=normalize(uCamO-vO); if(dot(N,V)<0.) N=-N; if(dot(no,vo)<0.) no=-no;
-  float al=uTintA; vec3 bd=vec3(0);
-  if(uWet>.05){ vec2 p=vec2(vUv.x*.42,vUv.y*.4); bd=beads(p,1.6); float k=bd.z*sat(uWet*1.4); N=normalize(N+vec3(bd.x,bd.y,0)*.6*k); no=normalize(no+vec3(bd.x,bd.y,0)*.5*k); al=mix(al,min(al+.12,1.),k); }
+  float al=uTintA; vec4 bd=vec4(0); float wk=sat(uWet*1.6)*sat(uRain*2.+.25);
   float nv=max(dot(N,V),0.),F=.045+.955*pow(1.-nv,5.); vec3 R=reflect(-V,N); vec3 c=(skyRef(R,.03)+lampGlint(vP,R,.05))*F;
-  // true mirror image of the dash in the inside of the screen
-  vec2 q0=vec2((vUv.x-.5)*1.5+.5+(vo.x)*.35,1.-(vUv.y-.16-vo.y*.10)/.60); q0+=bd.xy*.05*bd.z*sat(uWet); if(all(greaterThan(q0,vec2(0)))&&all(lessThan(q0,vec2(1)))){ vec3 rf=pow(textureLod(map,q0,1.2).rgb,vec3(2.2))+pow(textureLod(map,q0+vec2(.012,.02),2.).rgb,vec3(2.2))*.35; c+=rf*uGain*uTint*uDashR*.05; }
+  // mirror image of the dash in the main sweep of the screen
+  vec2 q0=vec2((vUv.x-.5)*1.5+.5+(vo.x)*.35,1.-(vUv.y-.16-vo.y*.10)/.60); if(all(greaterThan(q0,vec2(-.05)))&&all(lessThan(q0,vec2(1.05)))) c+=dashSoft(q0)*uGain*uTint*uDashR*uDashK*.05;
   // painted decals low on the screen edges
   float e=smoothstep(.86,.9,abs(vUv.x*2.-1.))*smoothstep(.02,.05,vUv.y); vec2 q=vec2(vUv.y*7.,abs(vUv.x*2.-1.)*22.); float st=step(.32,fract(q.x*.7+q.y*.35))*step(.12,fract(q.x*2.1));
   vec3 dc=uLiv*st; vec3 li=lampSum(vP,N,V,dc,.4,vec3(.04),1.)+dc*ambient(N)+uKeyCol*brdf(N,V,uKeyDir,dc,.4,vec3(.04))+dc*uDashC*.12; c=mix(c,c+li,e); al=max(al,e*.97);
-  float rim=smoothstep(.035,.0,vUv.y); al=max(al,rim); 
-  c+=bd.z*sat(uWet)*F*.2*uLampCol*.0002;
+  float rim=smoothstep(.035,.0,vUv.y); al=max(al,rim);
+  if(wk>.01){ bd=screenRain(vec2((vUv.x-.5)*.44,(1.-vUv.y)*.40),smoothstep(.45,.03,vUv.y)); /* the surface is laid out from its top edge down; p.y counts up from the nose */ vec3 Tx=normalize(vec3(1,0,0)-N*N.x),Ty=cross(N,Tx); if(Ty.y<0.) Ty=-Ty; float k=bd.z*wk;
+    vec3 tl=Tx*bd.x+Ty*bd.y,go=normalize(-V-tl*1.25),nb=normalize(N+tl*.85),rb=reflect(-V,nb); // each drop is a tiny strong lens: through it the lamps and sky stand upside down
+    vec3 road=(uAmbS+uAmbG)*.10+uFogCol*.5+uHeadCol*uHeadI*.006*exp(-abs(go.y+.18)*7.)*sat(-go.z); vec3 lp=vec3(0); for(int i=0;i<8;i++){ vec3 o=uLp[i].xyz-vP; float r2=dot(o,o); o*=inversesqrt(r2); float s=max(dot(o,go),0.),s2=max(dot(o,rb),0.); lp+=uLampCol*uLp[i].w*(exp((s-1.)*20.)*.034+exp((s2-1.)*90.)*.022)/(1.+r2*.0011); } lp+=(lampGlint(vP,go,.24)*5.+uLampCol*uLvA*.00065); lp*=uDropK;
+    vec3 w=mix(road,skyRef(go,.12),smoothstep(-.06,.10,go.y))*.9+lp+uKeyCol*.10*pow(max(dot(rb,uKeyDir),0.),30.); w*=1.-.35*smoothstep(.55,1.,length(bd.xy)); c=mix(c,w,k); al=mix(al,max(al,.62),k); c+=(lampGlint(vP,R,.30)*1.2+uLampCol*uLvA*.00016+uAmbS*.03)*bd.w*(1.-k)*wk; }
   gl_FragColor=vec4(c,al); }`;
 
 // ------- geometry helpers -------
@@ -243,7 +254,7 @@ G.buildBike = bike => {
     const rim = a => [.208 * Math.sin(a), 1.035 + .178 * Math.pow(Math.max(Math.cos(a), 0), .82), .022 - .03 * Math.abs(Math.sin(a))];
     const wsF = (u, v) => { const a = (u * 2 - 1) * 1.5, r = rim(a), k = Math.pow(v, .9); const n = [.165 * Math.sin(a), .985 + .045 * Math.cos(a), -.46 + .16 * Math.pow(Math.abs(Math.sin(a)), 2)]; return [lerp(r[0], n[0], k), lerp(r[1], n[1], k) + .052 * Math.sin(Math.PI * v) * (.35 + .65 * Math.cos(a)), lerp(r[2], n[2], k)]; };
     const gm = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: GLASS_FS, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
-      uniforms: { ...G.U, map: { value: scr.t }, uCamO: { value: V3() }, uDc: { value: V3(...D.p) }, uDx: { value: V3(1, 0, 0) }, uDy: { value: V3(0, Math.cos(D.tilt), -Math.sin(D.tilt)) }, uDs: { value: new THREE.Vector2(D.w, D.h) }, uTintA: { value: route.screenTint }, uDashR: { value: route.dashRefl }, uGain: { value: gain }, uTint: { value: new THREE.Color(...tint) }, uLiv: { value: new THREE.Color(...route.livery) } } });
+      uniforms: { ...G.U, map: { value: scr.t }, uCamO: { value: V3() }, uDc: { value: V3(...D.p) }, uDx: { value: V3(1, 0, 0) }, uDy: { value: V3(0, Math.cos(D.tilt), -Math.sin(D.tilt)) }, uDs: { value: new THREE.Vector2(D.w, D.h) }, uTintA: { value: route.screenTint }, uDashR: { value: route.dashRefl }, uDropK: { value: route.screenTint > .5 ? 3.8 : .55 }, uGain: { value: gain }, uTint: { value: new THREE.Color(...tint) }, uLiv: { value: new THREE.Color(...route.livery) } } });
     gm.uniforms.uInner = { value: 0 }; const gi = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: GLASS_FS, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, uniforms: { ...gm.uniforms, uInner: { value: 1 }, uTintA: { value: route.innerTint } } });
     const inF = (u, v) => { const r = rim((u * 2 - 1) * 1.5); return [r[0] * .985, lerp(r[1] - .003, Math.min(1.012, r[1] - .003), v), r[2] - .004 - .15 * Math.sin(v * Math.PI / 2)]; }; const wi = mount(new THREE.Mesh(planeAttrs(surf(inF, 40, 14)), gi)); wi.renderOrder = 6; root.add(wi);
     const ws = mount(new THREE.Mesh(planeAttrs(surf(wsF, 48, 24)), gm)); ws.renderOrder = 5; root.add(ws); V.glass = gm;

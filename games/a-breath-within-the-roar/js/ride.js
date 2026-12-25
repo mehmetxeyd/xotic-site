@@ -21,14 +21,17 @@ G.Ride = {
     const b = this.b, K = this.bk, GEAR = K.gear, kk = K.k, kmh = b.v * 3.6; let rt = Math.max(kmh * GEAR[b.gear], K.idle);
     const slip = b.gear === 1 ? smooth(17, 7, b.v) : 0; rt = lerp(rt, Math.max(rt, K.idle + b.thr * 8200 * kk), slip); // clutch slipping away from a stop
     if (b.whIn && b.thr > .3 && b.wh < .12 && b.v < 45) rt += 1300 * kk;
-    if (b.blip > 0) { rt += 900 * kk; b.blip -= dt; }
+    if (b.blip > 0) { if (b.blip < .15) rt += 750 * kk; b.blip -= dt; }
     if (b.rpm > K.limit) b.limT = .05; b.limT = Math.max(0, (b.limT || 0) - dt);
     b.rpm = damp(b.rpm, Math.min(rt, K.limit * 1.0075), b.shift > 0 ? 30 : 45, dt); b.shift = Math.max(0, b.shift - dt); b.cut = Math.max(0, b.cut - dt);
     if (this.opt.manual && this.state === 'ride') return;
-    const up = b.thr > .85 ? K.up[b.gear] : (7600 + 7000 * b.thr) * kk, dn = (b.thr > .85 ? 10300 : b.brk > .15 ? 8600 : 5200 + 2500 * b.thr) * kk;
+    const sp = K.kind === 'sport'; // a sports four is kept on the boil: up at two thirds of its revs even when cruising, down again well before it goes flat
+    // it goes by how you have held the throttle for the last moment, so tapping it to keep a speed does not send it hunting between two gears
+    b.thrA = damp(b.thrA ?? b.thr, b.thr, b.thr > (b.thrA ?? 0) ? 4.5 : 2.5, dt); const full = b.thr > .85 && b.thrA > .85, th = Math.max(b.thr, b.thrA);
+    const up = full ? K.up[b.gear] : (sp ? 9500 + 5300 * th : 7600 + 7000 * th) * kk, dn = (full ? 10300 : b.brk > .15 ? (sp ? 9200 : 8600) : sp ? 6700 + 2400 * b.thrA : 5200 + 2500 * b.thrA) * kk;
     if (b.shift <= 0 && b.wh < .04) {
       if (b.gear < K.top && b.rpm > up && b.thr > .12) this.shiftTo(b.gear + 1);
-      else if (b.gear > 1 && b.rpm < dn && kmh * GEAR[b.gear - 1] < (b.thr > .85 ? 14300 : 12600) * kk) this.shiftTo(b.gear - 1);
+      else if (b.gear > 1 && b.rpm < dn && (b.gear > 2 || !sp || b.v < 11 || full) && kmh * GEAR[b.gear - 1] < (full ? 14300 : sp ? 13000 : 12600) * kk) this.shiftTo(b.gear - 1);
     }
   },
 
@@ -40,7 +43,8 @@ G.Ride = {
     const eb = (1 - b.thr) * (90 + 620 * Math.pow(b.rpm / (15000 * kk), 1.4)) * GEAR[b.gear] / GEAR[Math.min(3, K.top)] * K.eb * MASS / 272 * smooth(1, 6, b.v);
     const drag = .6 * lerp(K.cda[1], K.cda[0], b.tuck) * b.v * b.v + 60 * smooth(0, 1, b.v), mu = lerp(1.02, .74, this.wetK);
     const bf = b.brk * Math.min(9.2 * mu, 9.6) * MASS * (b.wh > .05 ? .28 : 1) * (K.brake || 1), slope = q.sl * GR * MASS;
-    let a = (F - eb - drag - bf - slope) / (MASS * 1.05); if (b.v < .3 && b.thr < .05) a = Math.max(a, 0);
+    let a = (F - eb - drag - bf - slope) / (MASS * 1.05);
+    if (b.v < .5 && b.thr < .06) a = Math.min(a, -1.4); // no gas and nearly stopped: a foot goes down and the bike stands still, on a slope too
     b.v = Math.max(0, b.v + a * dt); b.axS = damp(b.axS, a, 9, dt); b.tcs = this.wetK > .4 && F / MASS > 7;
 
     // --- wheelie: clutch-up impulse, then torque against gravity about the rear axle ---
@@ -61,7 +65,10 @@ G.Ride = {
     const grip = lerp(id === 2 ? 1.18 : 1.05, .70, this.wetK), ml = Math.atan(grip * (K.lean || 1));
     this.gust = damp(this.gust || 0, vnoise(this.time * .9, 41) + .6 * vnoise(this.time * 2.7, 7), 6, dt); // one gust pushes the bike, the rider's head and the wind noise
     const wob = (1 - smooth(2, 9, b.v)) * .020 * vnoise(this.time * 1.6, 5) + this.gust * .010 * smooth(18, 62, b.v);
-    const lt = b.v < .4 ? -.045 : clamp(Math.atan(yaw * vv / GR), -ml, ml) + wob;
+    let lt = b.v < .4 ? -.045 : clamp(Math.atan(yaw * vv / GR), -ml, ml) + wob;
+    // Unassisted: the bars tip the bike and that is all. Hold a side and it goes down further, let go and it slowly stands up again by itself, still
+    // heading wherever it now points. Nothing follows the bend or straightens the line for you; at speed it is heavier to turn in, as wheels that spin fast are.
+    if (riding && this.opt.steer === 'free') { const full = Math.min(ml, lerp(52, 36, fast) * DEG) * (b.wh > .08 ? .35 : 1) * smooth(.4, 6, b.v), on = Math.abs(b.st) > .06; b.tip = damp(b.tip ?? b.lean, b.st * full, on ? lerp(2.5, 1.6, fast) / heavy : lerp(2.2, 1.7, fast), dt); if (b.v >= .4) lt = b.tip + wob * 1.5; } else b.tip = b.lean;
     const w = lerp(8.6, 5.9, fast) / heavy, rm = lerp(2.5, 1.35, fast) / heavy;
     b.leanV = clamp(b.leanV + ((lt - b.lean) * w * w - 2 * w * .96 * b.leanV) * dt, -rm, rm); b.lean += b.leanV * dt;
     const yr = b.v < .4 ? 0 : Math.tan(b.lean) * GR / vv; b.psi = clamp(b.psi + (yr - kap * b.v * Math.cos(b.psi)) * dt, -.9, .9);
@@ -72,7 +79,7 @@ G.Ride = {
     for (const [lim, s] of [[R.xMax, 1], [R.xMin, -1]]) if ((b.x - lim) * s > 0) { const vl = b.v * Math.sin(b.psi) * s; b.x = lim; if (vl > (id === 2 ? 4.3 : 5.6)) this.crash('Into the barrier'); else if (vl > 0) { b.psi *= -.25; b.leanV *= .2; b.lean *= .6; b.v *= 1 - .010 * vl; b.scrape = Math.min(1, b.scrape + .5 + vl * .15); b.shake += .10 + vl * .10; } }
     // --- traffic contact and near misses ---
     for (const c of this.world.cars) { const d = c.s - b.s, L = G.CARS[c.type].len; if (Math.abs(d) < L + .95 && Math.abs(c.x - b.x) < G.CARS[c.type].hw + .33 && riding && !(this.safeT > 0) && !(d < 0 && c.dir > 0 && b.v < (c.cv || c.v))) { this.crash(c.dir < 0 ? 'Head-on' : 'Hit traffic'); break; }
-      const side = Math.sign(d); if (c.sd !== undefined && c.sd !== side && Math.abs(d) < 12) { const rel = Math.abs(b.v - (c.cv || c.v) * c.dir), gap = Math.abs(c.x - b.x); if (gap < 9 && rel > 7) { const k = clamp(rel / 45) * clamp(1.25 - gap / 9); this.audio?.pass(clamp((c.x - b.x) / 4, -1, 1), k, c.type === 2); b.shake += .35 * k * (gap < 2.6 ? 1 : .3); b.leanV += (c.x > b.x ? -1 : 1) * .10 * k * (c.type === 2 ? 1.8 : 1) * clamp(1 - gap / 6); } } c.sd = side; }
+      const side = Math.sign(d); if (c.sd !== undefined && c.sd !== side && Math.abs(d) < 12) { const rel = Math.abs(b.v - (c.cv || c.v) * c.dir), gap = Math.abs(c.x - b.x); if (gap < 9 && rel > 7 && this.time - (c.passT ?? -9) > 1) { c.passT = this.time; const k = clamp(rel / 45) * clamp(1.25 - gap / 9); this.audio?.pass(clamp((c.x - b.x) / 4, -1, 1), k, c.type === 2); b.shake += .35 * k * (gap < 2.6 ? 1 : .3); if (this.wetK > .5 && gap < 6) this.R.visor.burst(this.R.asp, k * (c.type === 2 ? .9 : .4) * clamp(1.3 - gap / 6), Math.sign(c.x - b.x)); b.leanV += (c.x > b.x ? -1 : 1) * .10 * k * (c.type === 2 ? 1.8 : 1) * clamp(1 - gap / 6); } } c.sd = side; }
 
     // --- suspension: each wheel follows the tarmac, the chassis floats above on its springs ---
     const hf = b.wh > .02 ? b.zf : road(b.s + HALF, b.x, id), hr = road(b.s - HALF, b.x, id), wn = 13.5, wr = 11.5;
@@ -88,6 +95,24 @@ G.Ride = {
     let un = 0; for (const f of this.world.feat) if (id === 0 && f.idx > 0 && f.idx % 17 === 12) un = Math.max(un, smooth(16, 4, Math.abs(f.idx * 100 + 50 - b.s))); b.under = un;
   },
 
+  // everything wet that depends on how you ride: the falling rain, the wind on the visor, puddles under the wheels and the spray of the others
+  water(dt) {
+    const b = this.b, R = this.R, U = G.U, C = R.cam, vis = R.visor, id = this.route.id, t = this.time, q = this.world.track.at(b.s), h = q.h + b.psi, sh = Math.sin(h), ch = Math.cos(h), W = this.wetK, asp = R.asp || 1.78;
+    // rain in the air, counted in boxes travelled (right, down, forward); the wind across the road swings about
+    const ru = R.rainM.uniforms, o = ru.uOff.value, bx = ru.uBox.value, side = 1.3 * Math.sin(t * .3) + 1.5 * Math.sin(t * .47 + 1) * Math.sin(t * .19) + .9 * (this.gust || 0), on = b.v + .8; ru.uVel.value.set(ch * side - sh * on, -8.6, sh * side + ch * on);
+    o.set(mod(o.x - side * dt / bx.x, 4096), mod(o.y + 8.6 * dt / bx.y, 4096), mod(o.z + on * dt / bx.z, 4096)); ru.uCen.value.set(sh * 4.4, 1.6, -ch * 4.4); ru.uFw.value.set(sh, -ch); ru.uPxW.value = .62 * R.ty / R.IH * 2;
+    // where the air comes from as the rider sees it, and which way a drop weighs: straight down, plus outwards in a bend
+    C.updateMatrixWorld(); const D = this.fwd ||= V3(), F = vis.F, k = Math.hypot(asp, 1), e = 1 - Math.exp(-dt * 7); D.set(sh, q.sl, -ch).multiplyScalar(60).add(C.position); const p = R.K ? R.project(D) : { x: 0, y: .25 }; F.x += (clamp(p.x * k, -.7 * asp, .7 * asp) - F.x) * e; F.y += (clamp(p.y * k, -.3, .9) - F.y) * e;
+    D.set(-ch * (b.latG || 0), -1, -sh * (b.latG || 0)).transformDirection(C.matrixWorldInverse); F.gx = D.x; F.gy = D.y;
+    U.uSpl.value *= Math.exp(-dt * 3.4); vis.spray = 0; if (W < .4 || !(this.state === 'ride')) return;
+    // your own wheel in a deep puddle (the shallow ones only hiss): the deeper and longer it is, the more there is to throw
+    const wet = (x, s) => G.puddle(x, s, id), s1 = b.s + HALF, now = b.wh < .05 ? wet(b.x, s1) : 0; if (now > .72 && !(this.pud > .72) && b.v > 5 && t - (this.pudT ?? -9) > 2) { const big = smooth(.70, .84, (Math.max(now, wet(b.x, s1 + 1.2)) + wet(b.x, s1 + 2.6)) / 2), z = W * smooth(3, 40, b.v) * (.42 + .58 * big); this.pudT = t; this.audio?.splash(z, .1 * Math.sin(t * 7)); U.uSpl.value = Math.max(U.uSpl.value, z); b.shake += .10 * z; vis.burst(asp, .55 * z); } this.pud = now;
+    // the others: their wheels find the same puddles, and close behind them you ride in their spray
+    for (const c of this.world.cars) { const ds = c.s - b.s, dx = c.x - b.x, cv = c.cv || c.v, ad = Math.abs(ds); if (ad > 45) { c.pud = 1; continue; } const big = c.type === 2, w = Math.max(wet(c.x - .75, c.s), wet(c.x + .75, c.s)), d = Math.hypot(ds, dx);
+      if (w > .72 && !(c.pud > .72) && t - (c.pudT ?? -9) > 2.4) { const z = W * smooth(4, 28, cv) * (big ? 1.25 : .85) * Math.pow(3 / Math.max(d, 3), .9); c.pudT = t; if (z > .05) this.audio?.splash(z, clamp(dx / (ad * .5 + 2.2), -1, 1) * .9, 0); if (d < 7) vis.burst(asp, .5 * z, Math.sign(dx)); } c.pud = w;
+      if (ds > 2) vis.spray += (c.dir > 0 ? 1 : .5) * (big ? 1.7 : 1) * smooth(6, 28, cv) * Math.exp(-ad / 13) * Math.exp(-dx * dx / 5); }
+  },
+
   camera(dt) {
     const b = this.b, V = this.bike, naked = V.naked, R = this.R, id = this.route.id, T = this.world.track, q = T.at(b.s, b.x); b.pos.set(q.x, q.y, q.z);
     const slope = Math.atan(q.sl), t = this.time, hd = q.h + b.psi, n = (f, s) => vnoise(t * f, s), K = this.bk, rf = b.rpm / K.limit, run = b.crash ? 0 : 1;
@@ -98,13 +123,13 @@ G.Ride = {
     r.rotation.set(pitch + ey * .8, -hd, -b.lean, 'YXZ'); const off = piv.clone().applyEuler(new THREE.Euler(b.wh, 0, 0)); r.position.copy(piv.clone().sub(off).add(V3(ex, heave + ey, 0)).applyEuler(new THREE.Euler(slope, -hd, -b.lean, 'YXZ')));
     const crash = b.crash > 0 ? clamp(b.crash / .8) : 0; if (crash) { r.rotation.z += this.crashY * crash * 1.35; r.rotation.y += this.crashY * crash * .8; }
     // bars: pushed the other way first to start a lean, then turned into the corner; front wheel follows the road under it
-    const sa = clamp(-b.lean * 1.5 / Math.max(b.v * .35, 2) + b.leanV * .05 * smooth(5, 16, b.v), -.35, .35) + (Math.random() - .5) * .0016 * clamp(b.v / 60) + (1 - smooth(1, 6, b.v)) * .05 * n(1.4, 21);
+    const sa = clamp(-b.lean * 1.5 / Math.max(b.v * .35, 2) + b.leanV * .05 * smooth(5, 16, b.v), -.35, .35) + (Math.random() - .5) * .0016 * clamp(b.v / 60) + (1 - smooth(1, 6, b.v)) * smooth(.1, 1.2, b.v) * .05 * n(1.4, 21);
     V.steer.quaternion.setFromAxisAngle(V3(0, .915, .403), sa); if (V.front) { V.front.quaternion.copy(V.steer.quaternion); V.front.position.y = V.front.userData.y + clamp((b.hf || 0) - b.zf - b.dive * .55 + (b.wh > .02 ? -.05 : 0), -.07, .07); }
     V.throttle.rotation.x = b.thr * .42; V.levers.R.rotation.y = -b.brk * .16; V.handR.userData.fingers(clamp(b.brk * 1.1 + (b.thr < .1 && b.v > 8 ? .75 : .0) * (1 - b.brk)));
     const cl = b.whIn && b.wh < .1 ? 1 : (b.shift > .05 && b.blip > 0 ? .8 : b.v < 1 && b.thr < .05 ? 1 : 0); b.cl = damp(b.cl || 0, cl, 16, dt); V.levers.L.rotation.y = -b.cl * .16; V.handL.userData.fingers(b.cl);
     // eye point, relative to the dash. The rider's body soaks up what the springs let through, a little late.
     const tu = b.tuck, eS = V.view.S, eT = V.view.T, buf = Math.pow(b.v / 74, 2) * (naked ? 1.25 : 1), sh = b.shake, gu = this.gust || 0; b.hy = damp(b.hy || 0, heave, 9, dt);
-    const e = V3(n(1.3, 3) * .005 + n(7, 4) * .004 * buf + gu * .012 * buf + b.lean * .05, lerp(eS[1], eT[1], tu) + n(9, 5) * .0035 * buf + b.hy * .8 - b.nod * .06 - b.dive * .16, lerp(eS[2], eT[2], tu) + clamp(b.axS * .0050, -.055, .030) - b.nod * .10);
+    const e = V3(n(1.3, 3) * lerp(.0015, .005, smooth(0, 5, b.v)) + n(7, 4) * .004 * buf + gu * .012 * buf + b.lean * .05, lerp(eS[1], eT[1], tu) + n(9, 5) * .0035 * buf + b.hy * .8 - b.nod * .06 - b.dive * .16, lerp(eS[2], eT[2], tu) + clamp(b.axS * .0050, -.055, .030) - b.nod * .10);
     const pos = e.clone(); pos.z -= 1.0; pos.applyEuler(new THREE.Euler(b.wh * .84, 0, 0)); pos.z += 1.0; pos.applyEuler(new THREE.Euler(slope, -hd, -b.lean * .82, 'YXZ'));
     // the head points where the bike is going, so the road always runs straight under the front wheel, plus a glance into the bend
     const look = clamp(T.at(b.s + 22 + b.v * .5).h - q.h, -.5, .5); this.lookK = damp(this.lookK || 0, this.state === 'ride' && this.keys.KeyF ? 1 : 0, 5, dt); const vib = .00045 * clamp(b.rpm / (9000 * K.k)) * (.4 + b.thr) * run;
@@ -116,7 +141,7 @@ G.Ride = {
     r.updateMatrixWorld(true); // forearms: aim from wrist to elbow
     for (const { fa, hand, H } of V.arms) { const w = H.worldToLocal(hand.localToWorld(V3(0, .021, .150))); const el = (naked ? V3(...V.view.el) : V3(lerp(.47, .43, tu), lerp(1.06, .94, tu), .80)).sub(V.steer.position); fa.position.copy(w); fa.quaternion.setFromUnitVectors(V3(0, 0, 1), el.sub(w).normalize()); }
     // lights that ride with the bike
-    const U = G.U, hp = V3(0, .86, -.66); r.localToWorld(hp); U.uHeadPos.value.copy(hp); const hm = new THREE.Matrix4().extractRotation(r.matrixWorld).transpose(); U.uHeadM.value.setFromMatrix4(hm); const dp = V3(0, 0, .02); V.dash.localToWorld(dp); U.uDashP.value.copy(dp); U.uDashN.value.set(0, 0, 1).transformDirection(V.dash.matrixWorld); if (V.glass) { V.glass.uniforms.uCamO.value.copy(C.position); r.worldToLocal(V.glass.uniforms.uCamO.value); } this.dashW = dp;
+    const U = G.U, hp = V3(0, .86, -.66); r.localToWorld(hp); U.uHeadPos.value.copy(hp); const hm = new THREE.Matrix4().extractRotation(r.matrixWorld).transpose(); U.uHeadM.value.setFromMatrix4(hm); const L = this.opt.lamp, day = this.day ? 0 : 1, ln = b.lean / DEG; this.lampK = damp(this.lampK ?? 1, L === 'off' ? 0 : 1, 22, dt); this.highK = damp(this.highK || 0, L === 'high' ? 1 : 0, 22, dt); if (this.lampK < .004) this.lampK = 0; U.uHeadI.value = day * this.route.head * this.lampK; U.uBeamI.value = day * this.route.beam * this.lampK; U.uHigh.value = this.highK; U.uCorn.value = Math.sign(ln) * smooth(5, 24, Math.abs(ln)); const dp = V3(0, 0, .02); V.dash.localToWorld(dp); U.uDashP.value.copy(dp); U.uDashN.value.set(0, 0, 1).transformDirection(V.dash.matrixWorld); if (V.glass) { V.glass.uniforms.uCamO.value.copy(C.position); r.worldToLocal(V.glass.uniforms.uCamO.value); } this.dashW = dp;
   },
 };
 }

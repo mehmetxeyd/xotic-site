@@ -57,6 +57,20 @@ all the same:
   motorcycle dirt bike motocross onboard idle start
     accelerate fast.wav, by kyles                     https://freesound.org/s/450020/
 
+== Tyre and water recordings (sounds/road.mp3) ==
+
+Made the same way, from recordings on freesound.org that are also Creative Commons Zero 1.0:
+
+  single car drives by on a wet country road field recording,
+    by Garuda1982                                     https://freesound.org/s/613963/
+  Zsd_Long Wet Car Bys_Schuylkill County_FSP4824.wav,
+    by ericstrausser                                  https://freesound.org/s/114175/
+  Cars and trucks passing by on a wet road            https://freesound.org/s/648786/
+  Cars - going by at 45 MPH - no rain.wav,
+    by jodybruchon                                    https://freesound.org/s/433868/
+  traffic single car passing.wav, by gecop            https://freesound.org/s/545034/
+  Water Puddle Splash, by cookies+policy              https://freesound.org/s/563021/
+
 The titles are the recordists' own. The bikes in the game and their names are made up,
 and no maker named above has anything to do with it.
 

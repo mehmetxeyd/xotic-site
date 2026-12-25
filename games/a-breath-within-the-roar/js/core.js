@@ -18,10 +18,10 @@ const u = v => ({ value: v });
 G.U = {
   uTime: u(0), uWet: u(0), uRain: u(0), uDay: u(0), uStreak: u(0),
   uLampH: u(14), uLampSp: u(50), uLampX: u(new THREE.Vector2(-30, 14.5)), uLampI: u(new Float32Array(20).fill(1)), uLampCol: u(new THREE.Color(1, 1, 1)),
-  uLp: u(Array.from({ length: 8 }, () => new THREE.Vector4(0, 100, 0, 0))), uKeyIdx: u(0), uKeySh: u(1),
+  uLp: u(Array.from({ length: 8 }, () => new THREE.Vector4(0, 100, 0, 0))), uLv: u(Array.from({ length: 16 }, () => new THREE.Vector4(0, 100, 0, 0))), uLvO: u(0), uLvA: u(0), uRun: u(0), uRunV: u(0), uBead: u(0), uSpl: u(0), uDashK: u(.12), uKeyIdx: u(0), uKeySh: u(1),
   uKeyDir: u(V3(0, 1, 0)), uKeyCol: u(new THREE.Color(0, 0, 0)), uShM: u(new THREE.Matrix4()), tShadow: u(null), uShSoft: u(.05),
   uAmbS: u(new THREE.Color()), uAmbG: u(new THREE.Color()), uFogCol: u(new THREE.Color()), uFogD: u(.0004), uFogH: u(400), uFogGlow: u(0),
-  uHeadPos: u(V3()), uHeadM: u(new THREE.Matrix3()), uHeadCol: u(new THREE.Color(.8, .9, 1)), uHeadI: u(.1),
+  uHeadPos: u(V3()), uHeadM: u(new THREE.Matrix3()), uHeadCol: u(new THREE.Color(.8, .9, 1)), uHeadI: u(.1), uBeamI: u(.5), uHigh: u(0), uCorn: u(0),
   uBikeR: u(V3()), uBikeH: u(new THREE.Vector2(0, 1)),
   uDashP: u(V3()), uDashN: u(V3(0, 0, 1)), uDashC: u(new THREE.Color(.3, .5, .7)),
   uCarP: u(Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 9999, 0))), uCarD: u(Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 1, 1))),
@@ -29,11 +29,13 @@ G.U = {
   uSunDir: u(V3(.4, .6, -.5)), uSkyZen: u(new THREE.Color()), uSkyHor: u(new THREE.Color()), uRoute: u(0),
 };
 
+// the baked noise, read on the page: channel k at u, v (repeats)
+G.noise = (u, v, k = 0) => { const d = G.noiseD, n = G.noiseN; if (!d) return 0; const x = mod(u, 1) * n - .5, y = mod(v, 1) * n - .5, i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = (p, q) => d[(mod(q, n) * n + mod(p, n)) * 4 + k] / 255; return lerp(lerp(a(i, j), a(i + 1, j), f), lerp(a(i, j + 1), a(i + 1, j + 1), f), g); };
 const GL = {};
 GL.common = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2D;
 #define PI 3.14159265
-uniform float uFogH; uniform float uTime,uWet,uRain,uDay,uStreak,uLampH,uLampSp,uKeySh,uShSoft,uFogD,uHeadI,uRoute;
+uniform float uFogH; uniform float uTime,uWet,uRain,uDay,uStreak,uLampH,uLampSp,uKeySh,uShSoft,uFogD,uHeadI,uBeamI,uHigh,uCorn,uRoute;
 uniform vec2 uLampX,uBikeH; uniform float uLampI[20];
 uniform vec3 uLampCol,uKeyDir,uKeyCol,uAmbS,uAmbG,uFogCol,uHeadPos,uHeadCol,uBikeR,uDashP,uDashN,uDashC,uSunDir,uSkyZen,uSkyHor;
 uniform vec4 uLp[8],uCarP[6],uCarD[6]; uniform int uKeyIdx;
@@ -64,19 +66,38 @@ float shadowPCSS(vec3 P,vec3 N){
   for(int i=0;i<14;i++){float r=sqrt((float(i)+.5)/14.),t=float(i)*2.39996+a;
     s+=step(c.z-.0012,textureLod(tShadow,c.xy+vec2(cos(t),sin(t))*r*w,0.).x);}
   float f=smoothstep(.495,.44,max(e.x,e.y)); return mix(1.,s/14.,f); }
-// ---- headlight: projected two-lobe LED beam with cut-off line ----
+// ---- headlight, measured off night riding footage. It is bolted to the bike, so it dives under braking, lifts on the gas, points at the
+// sky in a wheelie and rolls with the lean. q is the point seen from the lamp (x right, y up, -z ahead). What comes back is the light that
+// falls on a surface facing the lamp: strength in that direction over the distance squared.
+float beam(vec3 q){
+  float f=-q.z,u=abs(q.x),v=-q.y,r2=dot(q,q)+.35,I=0.;
+  if(f>.05){ float x=q.x/f,s=v/f; // sideways and down, as slopes
+    // low beam: a soft oval some 15 degrees to each side, strongest just under a flat cut-off, so the road looks evenly lit from 3 to 20 m although far away gets less
+    float t=sqrt(max(s,0.)*max(s,0.)+.0020),w=mix(.20,.30,smoothstep(.02,.12,s));
+    float a=exp(-x*x/(w*w))*(1.+.10*uHigh)+.25*exp(-x*x*200.)+.03*exp(-x*x);
+    I=1.48/(t*t*t*(pow(.126/t,1.6)+pow(t/.126,1.6)))*a*mix(.035,1.,smoothstep(-.006,.018,s));
+    // high beam: a narrow lobe straight ahead with no cut-off
+    I+=uHigh*(4700.*exp(-x*x*38.-(s+.004)*(s+.004)*600.)+800.*exp(-x*x*7.-s*s*22.));
+    // cornering light: lean over and the lamp on that side fills in the bend
+    float k=clamp(uCorn*sign(q.x),0.,1.); if(k>0.){ vec2 g=vec2(u/f-.85,s-.24)/vec2(.55,.17); I+=k*13.*exp(-dot(g,g))*smoothstep(-.02,.05,s); } }
+  // the wings: light that leaves the lamp sideways, cut off by the edge of the fairing in one straight line, with a fainter band above it
+  if(v>.02&&f>-.1*u){ float n=u+v,e1=(.81*v+.36*u-f)/n,e2=(1.02*v+.53*u-f)/n,k=clamp(uCorn*sign(q.x),0.,1.);
+    I+=(smoothstep(-.012,.022,e1)+.24*smoothstep(-.02,.03,e2)+.16*exp(-e2*e2*2200.))*smoothstep(.45,1.0,u/v)*smoothstep(-.1,.2,f/u)*3.4*(1.+.5*k); }
+  return I/r2; }
 vec3 headLight(vec3 P,vec3 N,out vec3 L){
+  vec3 d=P-uHeadPos; float r=length(d); L=-d/max(r,.01); if(uBeamI<=0.) return vec3(0);
+  float e=beam(uHeadM*d); return uHeadCol*uBeamI*(.62*e/(1.+.12*e))*pow(max(dot(N,L),0.),.6); }
+// the same lamp in the air: what mist and falling rain catch of it
+vec3 headHaze(vec3 P,vec3 N,out vec3 L){
   vec3 d=P-uHeadPos; vec3 q=uHeadM*d; float f=-q.z,r=length(d); L=-d/max(r,.01);
   if(f<.02||uHeadI<=0.) return vec3(0);
   float az=q.x/f,el=q.y/f;
   float cut=smoothstep(.05+.03*sat(az*2.),-.05,el);
   float I=exp(-az*az*1.5)*.55+exp(-pow(abs(az)-.55,2.)*9.)*.45+exp(-az*az*24.)*.9*smoothstep(-.45,-.02,el);
   float bl=texture2D(tNoise,vec2(az*.35,el*.5)).r; I*=.45+1.1*smoothstep(.3,.7,bl);
-  I*=mix(.02,1.,cut);
+  I*=mix(.02,1.,cut); I+=uHigh*1.5*exp(-az*az*22.-el*el*70.);
   vec3 c=uHeadCol*uHeadI*I/(1.+r*r*.0022)*pow(max(dot(N,L),0.),.38)*3.;
   return c; }
-// daytime-running-light flood spilling on to the road beside the fairing
-vec3 drlFlood(vec3 P){ vec3 q=uHeadM*(P-uHeadPos); vec2 d=vec2(abs(q.x)-.95,q.z+.55)/vec2(.95,1.9); float n=texture2D(tNoise,q.xz*vec2(.16,.10)).r; return uHeadCol*uHeadI*uHeadI*1.5*exp(-dot(d,d))*smoothstep(.30,.66,n)*step(q.y,-.3); }
 vec3 lampSum(vec3 P,vec3 N,vec3 V,vec3 alb,float rg,vec3 F0,float sh){
   vec3 c=vec3(0);
   for(int i=0;i<8;i++){vec3 d=uLp[i].xyz-P;float r2=dot(d,d);vec3 L=d*inversesqrt(r2);
@@ -145,6 +166,8 @@ G.bakeTextures = (r) => {
   };
   const nrm = (hf, s, k) => `void main(){float e=1./${s}.;float h=${hf}(vUv),a=${hf}(vUv+vec2(e,0)),b=${hf}(vUv+vec2(0,e));vec3 n=normalize(vec3((h-a)*${k},(h-b)*${k},1.));gl_FragColor=vec4(n.xy*.5+.5,`;
   G.U.tNoise.value = mk(512, `void main(){float c=voro(vUv+.03*vec2(fb(vUv,8.,3.,4),fb(vUv,8.,9.,4)),7.,5.).y;gl_FragColor=vec4(fb(vUv,4.,1.,6),fb(vUv,8.,31.,6),vn(vUv*128.,128.,3.),c);}`);
+  // the same noise for the page, so that the tyres can find the puddles the eye sees
+  try { const n = 256, t = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false }), m = G.fsMat('uniform sampler2D t; void main(){ gl_FragColor=texture2D(t,vUv); }', { t: { value: G.U.tNoise.value } }), d = new Uint8Array(n * n * 4); G.pass(r, m, t); r.readRenderTargetPixels(t, 0, 0, n, n, d); r.setRenderTarget(null); G.noiseN = n; G.noiseD = d; m.dispose(); t.dispose(); } catch (e) { G.noiseD = null; }
   // asphalt: bound aggregate stones in bitumen; roughness = z, AO = w
   G.U.tAsph.value = mk(1024, `float hf(vec2 u){vec3 v=voro(u,96.,2.),w=voro(u+.37,170.,8.);float st=smoothstep(.62,.1,v.x)*(.45+.55*v.z);return st*.62+smoothstep(.6,.1,w.x)*.26*w.z+fb(u,24.,4.,4)*.4;}
    ${nrm('hf', 1024, '7.')} mix(.92,.62,smoothstep(.35,.95,h)),smoothstep(.08,.72,h));}`, 16);

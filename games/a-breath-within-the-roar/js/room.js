@@ -62,7 +62,7 @@ G.Room = class {
   riding() { return [...this.others.values()].filter(r => !r.away && r.q); }
   near() { let b = null; for (const r of this.riding()) { const d = Math.abs(r.s - this.g.b.s); if (!b || d < Math.abs(b.s - this.g.b.s)) b = r; } return b; }
   meet(r = this.near()) { // put this bike on the road just behind someone, at their speed, in the same lane but staggered
-    const g = this.g; if (!r) return false; const L = g.route.lanes; let x = L.reduce((a, l) => Math.abs(l - r.x) < Math.abs(a - r.x) ? l : a, L[0]); x += r.x > x ? -.9 : .9; const s = Math.max(20, r.s - 13), far = Math.abs(s - g.b.s) > 60; Object.assign(g.b, { s, x: clamp(x, g.route.xMin + .5, g.route.xMax - .5), v: Math.max(r.v, 6), psi: 0, lean: 0, leanV: 0, st: 0, axS: 0, wh: 0, whV: 0 }); const K = g.bk, k = g.b.v * 3.6; let n = 1; while (n < K.top && k * K.gear[n] > K.limit * .55) n++; g.b.gear = n; g.b.rpm = Math.max(k * K.gear[n], K.idle);
+    const g = this.g; if (!r) return false; const L = g.route.lanes; let x = L.reduce((a, l) => Math.abs(l - r.x) < Math.abs(a - r.x) ? l : a, L[0]); x += r.x > x ? -.9 : .9; const s = Math.max(20, r.s - 13), far = Math.abs(s - g.b.s) > 60; Object.assign(g.b, { s, x: clamp(x, g.route.xMin + .5, g.route.xMax - .5), v: Math.max(r.v, 6), psi: 0, lean: 0, leanV: 0, tip: 0, st: 0, axS: 0, wh: 0, whV: 0 }); const K = g.bk, k = g.b.v * 3.6; let n = 1; while (n < K.top && k * K.gear[n] > K.limit * .55) n++; g.b.gear = n; g.b.rpm = Math.max(k * K.gear[n], K.idle);
     if (far) { g.world.jump(s); g.R.first = true; g.fade = 0; } const q = g.world.track.at(s, g.b.x); g.b.pos.set(q.x, q.y, q.z); g.safeT = 4; return true; }
 
   tick(dt) { // the others: carry on at their last speed and ease towards what they say
