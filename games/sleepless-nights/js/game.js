@@ -10,20 +10,26 @@ const laneX = (l, u) => LANES[l] + (l === 4 ? -.15 + u : l === 0 ? .15 - u : (u 
 const hash = (n, l, i) => { let h = Math.imul(n | 0, 374761393) ^ Math.imul(l * 7 + i + 1, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 
 export class Engine { // rev counter, gearbox, combustion events. The same rpm value drives needle, sound and flames.
-  constructor(seed) { this.R = rng(seed); this.rpm = 900; this.gear = 1; this.load = 0; this.shiftT = 0; this.cut = false; this.pops = 0; this.popT = 0; this.events = []; this.manual = false; this.lim = 0; }
+  constructor(seed) { this.R = rng(seed); this.rpm = 900; this.gear = 1; this.load = 0; this.shiftT = 0; this.cut = false; this.pops = 0; this.popT = 0; this.events = []; this.manual = false; this.lim = 0; this.q = []; this.blip = 0; this.up = false; this.brk = 0; this.snd = 0; this.soft = true; } // soft follows the engine sound picked in the menu, see voice in engine-worklet.js
   fire(a) { this.events.push(a); }
-  shift(d, v) { const g = clamp(this.gear + d, 1, 7); if (g === this.gear) return; if (d < 0 && v / TOP[g - 1] > 1.04) return; this.gear = g; this.shiftT = d > 0 ? .085 : .13; if (d > 0 && this.load > .55) this.fire(.75 + .5 * this.R()); else if (d < 0 && this.rpm > 2800) { this.fire(.45 + .4 * this.R()); this.pops = Math.max(this.pops, .35); } }
+  volley(a, t = 0) { // hard: a short one, the big one, then what is left. soft: one bark, then the leftover fuel puffs out, slower and slower
+    const R = this.R; if (!this.soft) { this.q.push([t, a * (.42 + .2 * R())], [t + .024 + .018 * R(), a * (.92 + .18 * R())]); if (R() < .8) this.q.push([t + .062 + .03 * R(), a * (.5 + .3 * R())]); if (R() < .4) this.q.push([t + .118 + .05 * R(), a * (.3 + .3 * R())]); return; }
+    if (R() < .5) this.q.push([t - .03, a * (.3 + .2 * R())]); this.q.push([t, a * (.70 + .32 * R())]); let g = .05 + .03 * R(), at = t; for (let i = 0, n = 1 + Math.floor(R() * 3); i < n; i++) { at += g; g *= 1.25 + .5 * R(); this.q.push([at, a * (.26 + .30 * R())]); }
+  }
+  shift(d, v) { const g = clamp(this.gear + d, 1, 7); if (g === this.gear) return; if (d < 0 && v / TOP[g - 1] > 1.04) return; this.gear = g; this.up = d > 0; this.shiftT = d > 0 ? .06 : .19; if (d > 0 && this.load > .55) { this.q.push([.004, 1.05 + .25 * this.R()], [.024 + .012 * this.R(), .7 + .3 * this.R()]); if (this.R() < .5) this.q.push([.055 + .03 * this.R(), .35 + .3 * this.R()]); } else if (d < 0 && this.rpm > 2600) { this.blip = 1; this.volley(clamp(v / TOP[g - 1] * 1.25, .55, 1.12), this.soft ? .15 : .085); this.pops = Math.max(this.pops, .55); this.popT = .30; } }
   update(dt, v, thr, mode) { // mode: 'free' (clutch in), 'drive'
     this.events.length = 0; this.cut = false; const drive = v / TOP[this.gear - 1] * 8350; let tgt;
     if (mode === 'free') { tgt = thr > .05 ? 900 + thr * 8600 : 900; const k = thr > .05 ? 6.5 : 2.4; this.rpm = damp(this.rpm, tgt, k, dt); if (mode === 'free' && this.twoStep && thr > .5 && this.rpm > 5600) { this.rpm = 5600 - 900 * this.R(); this.cut = true; if (this.R() < dt * 17) this.fire(.5 + .7 * this.R()); } }
     else {
-      const slip = this.gear === 1 ? 900 + thr * 4300 : 900; tgt = Math.max(drive, slip, 900); if (this.shiftT > 0) { this.shiftT -= dt; this.rpm = damp(this.rpm, tgt, 34, dt); } else this.rpm = damp(this.rpm, tgt, 26, dt);
-      if (!this.manual) { if (drive > 8380 && this.gear < 7) this.shift(1, v); else if (this.gear > 1) { const lower = v / TOP[this.gear - 2] * 8350; if (lower < (thr > .9 ? 7200 : thr > .2 ? 5200 : 4300)) this.shift(-1, v); } }
+      const slip = this.gear === 1 ? 900 + thr * 4300 : 900; tgt = Math.max(drive, slip, 900); if (this.shiftT > 0) { this.shiftT -= dt; this.rpm = damp(this.rpm, this.up ? tgt : Math.min(tgt * (this.soft ? 1.085 : 1.045), REDLINE - (this.soft ? 40 : 60)), this.up ? 34 : this.soft ? 24 : 19, dt); } else this.rpm = damp(this.rpm, tgt, 26, dt);
+      if (!this.manual) { if (drive > 8380 && this.gear < 7) this.shift(1, v); else if (this.gear > 1 && this.shiftT <= 0) { const lower = v / TOP[this.gear - 2] * 8350; if (lower < (thr > .9 ? 7200 : this.brk > .4 ? 7000 : thr > .2 ? 5200 : 4600)) this.shift(-1, v); } }
       this.wheelspin = this.gear === 1 && thr > .8 && v < 16;
     }
     if (this.rpm > REDLINE) { this.rpm = REDLINE - 250 * this.R(); this.cut = true; if (this.R() < dt * 14) this.fire(.35 + .5 * this.R()); }
-    const ld = this.shiftT > 0 ? 0 : thr; if (this.load - ld > .25 && this.rpm > 4200 && this.shiftT <= 0) this.pops = Math.max(this.pops, .9 + 1.1 * this.R()); this.load = damp(this.load, ld, ld > this.load ? 22 : 30, dt);
-    if (this.pops > 0) { this.pops -= dt; this.popT -= dt; if (this.popT <= 0) { this.fire((.22 + .62 * this.R() ** 1.5) * clamp(this.rpm / 6500, .4, 1.1)); this.popT = .045 + .19 * this.R(); } if (thr > .4) this.pops = 0; }
+    const ld = this.shiftT > 0 ? 0 : thr; if (this.load - ld > .25 && this.rpm > 4200 && this.shiftT <= 0) { this.pops = Math.max(this.pops, .9 + 1.1 * this.R()); this.popT = Math.min(this.popT, .03); } this.load = damp(this.load, ld, ld > this.load ? (this.up ? 45 : 24) : 30, dt);
+    if (this.pops > 0) { this.pops -= dt; this.popT -= dt; if (this.popT <= 0) { const h = clamp(this.rpm / 6500, .4, 1.1), S = this.soft, n = 1 + Math.floor(this.R() * (S ? 3.2 : 3.4)); let t = 0; for (let i = 0; i < n; i++) { this.q.push([t, (!S ? .18 + .72 * this.R() ** 2.2 : this.R() < .1 ? .75 + .2 * this.R() : .20 + .40 * this.R() ** 1.4) * h]); t += S ? .038 + .070 * this.R() : .022 + .038 * this.R(); } this.popT = t + .05 + (S ? .30 : .26) * this.R() ** 1.4; } if (thr > .4) this.pops = 0; }
+    for (let i = this.q.length - 1; i >= 0; i--) if ((this.q[i][0] -= dt) <= 0) { this.fire(this.q[i][1]); this.q.splice(i, 1); }
+    this.blip = this.shiftT > 0 && !this.up ? this.blip : damp(this.blip, 0, this.soft ? 13 : 16, dt); this.snd = Math.max(this.load, this.blip * (this.soft ? 1 : .85)); // what the exhaust sounds like: a blip is loud although it drives nothing
   }
 }
 
@@ -60,7 +66,7 @@ export class Game {
     p.thr = damp(p.thr, inp.thr, 14, dt); p.brake = damp(p.brake, inp.brk, 14, dt); p.hand = inp.hand;
     e.manual = inp.manual; const free = !live; e.twoStep = free; if (inp.up) e.shift(1, p.v); if (inp.dn) e.shift(-1, p.v);
     p.boost = live && inp.boost && p.heat > .01 && p.thr > .3 && p.v > 8; if (p.boost) p.heat = Math.max(0, p.heat - dt * .17);
-    e.update(dt, p.v, p.thr, free ? 'free' : 'drive');
+    e.brk = p.brake; e.update(dt, p.v, p.thr, free ? 'free' : 'drive');
     if (live) {
       const wetGrip = 1 - .10 * z.wet, tq = clamp(.55 + .6 * Math.sin(clamp(e.rpm / 8700, 0, 1) * 2.5), .5, 1.1), pw = (p.boost ? 640 : 395) * tq * e.load * (e.cut ? .3 : 1); let a = Math.min(12.2 * wetGrip * (p.boost ? 1.2 : 1), pw / Math.max(p.v, 6)) - .000385 * p.v * p.v - .25 - (1 - e.load) * (1.1 + e.rpm / 8700 * 2.6 * (p.v > 8 ? 1 : .2)); a -= p.brake * 14.5 * wetGrip + (p.hand ? 6.5 : 0) + Math.abs(p.slip) * 5; a -= o.g * 9.8; p.acc = a; p.v = clamp(p.v + a * dt, 0, 120);
     } else { p.v = 0; p.acc = 0; }
