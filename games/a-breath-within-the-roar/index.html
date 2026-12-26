@@ -70,7 +70,13 @@ input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--hot)}
 #roomWho{list-style:none;padding:0;margin:4px 0;display:grid;gap:2px}#roomWho b,#crew b{font-weight:600;margin-right:8px}#roomWho span,#crew span{color:var(--dim)}button:disabled{opacity:.45;cursor:default}button:disabled:hover{border-color:var(--line)}
 #tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags div{position:absolute;left:0;top:0;display:none;white-space:nowrap;font-size:17px;line-height:1.1;text-align:center;text-shadow:0 0 5px #000,0 1px 2px #000;will-change:transform}#tags div.on{display:block}#tags span{display:block;font-size:14px;color:rgba(230,244,250,.8)}
 #crew{position:fixed;right:18px;top:18px;list-style:none;margin:0;padding:0;text-align:right;text-shadow:0 1px 6px #000;display:none;font-size:18px}#meet{position:fixed;right:18px;bottom:22px;display:none}body[data-state=ride] :is(#crew,#meet:not([hidden])){display:block}body:not([data-state=ride]) #tags{display:none}@media(pointer:coarse){#crew{top:66px}#meet{bottom:auto;top:12px;right:50%;transform:translateX(50%)}#meet kbd{display:none}}
-@media(min-width:1021px){#room{position:absolute;right:clamp(16px,3vw,40px);top:clamp(16px,3vw,40px);width:340px;margin:0;border:1px solid var(--line);border-radius:4px;padding:14px 16px;background:rgba(1,4,8,.74)}#menu .keys{grid-template-columns:auto 1fr auto 1fr;column-gap:12px;width:440px}}
+#board{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}#board[hidden],#board [hidden]{display:none!important}#board h2{font:600 16px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:var(--dim);margin:0 0 5px}#lbLists{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+#board ol{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:17px;line-height:1.2}#board li{display:flex;gap:7px;min-width:0}#board i{font-style:normal;color:var(--dim);min-width:9px}#board b{font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#board li span{white-space:nowrap;font-variant-numeric:tabular-nums}#board .me :is(b,span){color:var(--ice);font-weight:700}
+#board p{color:var(--dim);font-size:16px}#board p a{color:var(--ice)}#lbSay:empty{display:none!important}#lbSay{color:#ffb9a8!important;margin-top:4px}#lbFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;color:var(--dim);font-size:16px}#lbFoot button{min-height:36px;font-size:16px;padding:0 12px;margin-left:auto}
+#run{position:fixed;left:18px;top:18px;display:none;font-size:17px;line-height:1.2;color:rgba(230,244,250,.85);text-shadow:0 1px 6px #000;pointer-events:none;font-variant-numeric:tabular-nums}#run b{font-weight:600}#run span{color:rgba(230,244,250,.6);margin-left:4px}#run.best span{color:var(--ice)}body[data-state=ride] #run{display:block}body:has(#map:not([hidden])) #run{left:20px;top:326px}
+.allKeys>div{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 12px;color:var(--dim);font-size:17px}#lbSet b{margin-right:6px;font-weight:600}@media(pointer:coarse){.allKeys{display:none}#lbFoot button{min-height:44px}}@media(max-width:560px){.allKeys>div{grid-template-columns:auto 1fr}}
+@media(max-width:1020px){#side{display:flex;flex-direction:column}#board{order:-1}#board li:nth-child(n+4):not(.me){display:none}}
+@media(max-height:800px){body:has(#roomOn:not([hidden])) #board li:nth-child(n+4):not(.me){display:none}}@media(max-height:700px){body:has(#roomWho li:nth-child(6)) #menu .keys{display:none}}@media(min-width:1021px){#side{position:absolute;right:clamp(16px,3vw,40px);top:clamp(16px,3vw,40px);width:360px;display:grid;gap:10px}#room,#board{margin:0;border:1px solid var(--line);border-radius:4px;padding:12px 16px;background:rgba(1,4,8,.74)}#menu .keys{grid-template-columns:auto 1fr auto 1fr;column-gap:12px;width:440px}}
 #touch{display:none}
 @media(pointer:coarse){body[data-state=ride] #touch{display:block}.keys{display:none}#hint{display:none}}
 #touch>*{position:fixed;touch-action:none;user-select:none;-webkit-user-select:none;background:rgba(10,18,24,.35);border:1px solid rgba(160,200,220,.28);display:grid;place-items:center;border-radius:6px;font-size:17px;color:rgba(230,244,250,.8);padding:0}
@@ -81,7 +87,7 @@ h3{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:1
 .mix{display:flex;align-items:center;gap:12px;color:var(--dim)}.mix span{flex:0 0 112px}.mix input{height:36px;min-width:90px}.mix output{flex:0 0 46px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}@media(pointer:coarse){.mix input{height:44px}}
 .row.acts{padding-left:0;align-items:stretch;margin-top:14px}.acts .go{position:static;margin:0;min-height:52px;padding:0 26px}
 .start{position:sticky;bottom:0;z-index:2;display:flex;align-items:stretch;gap:10px;margin-top:14px}.start .go{position:static;margin:0}.start button:not(.go){background:#0a1218}@media(max-height:760px){h1{font-size:46px}.sub{margin:6px 0 10px;font-size:18px}.row{margin:5px 0}#bikes{margin-top:8px;gap:5px}.start{margin-top:8px}.go{min-height:52px}}
-@media(max-width:720px),(max-height:480px){#map{width:138px;height:186px;left:10px;top:10px}}
+@media(max-width:720px),(max-height:480px){#map{width:138px;height:186px;left:10px;top:10px}#run,body:has(#map:not([hidden])) #run{left:12px;font-size:16px}#run{top:10px}body:has(#map:not([hidden])) #run{top:202px}}
 @media(max-width:560px),(max-height:660px){#bikes{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(16px,3.2vw,40px));padding-inline:clamp(16px,3.2vw,40px)}#bikes button{flex:0 0 150px}#menu>div:first-child{margin-block:0 auto}}@media(max-height:480px){.start{background:#03060c;box-shadow:0 0 0 100vmax #03060c;clip-path:inset(-8px -100vmax -60px -100vmax)}.sub{display:none}h1{font-size:34px}h1 span{display:inline}.row{margin:4px 0}#menu>div:first-child{width:min(640px,100%)}#spec{margin-top:4px}}
 @media(max-width:560px){#menu{background:linear-gradient(0deg,rgba(0,2,5,.92),rgba(0,2,5,.4) 75%,transparent)}.row{padding-left:0}.row>span{position:static;transform:none;width:100%;margin-bottom:-4px}}
 @media(max-height:660px),(max-width:560px){.back{position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));margin:0;text-shadow:0 1px 8px #000}}@media(max-height:400px){#spec{padding-left:236px}}@media(max-width:400px) and (max-height:600px){#menu:not(.wake) .sub{display:none}h1{font-size:40px}}
@@ -105,13 +111,21 @@ h3{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:1
 </div>
 <div class="row" id="lightRow" hidden><span>Light</span><button data-k="night" data-v="false">Day</button><button data-k="night" data-v="true">Night</button></div>
 <div id="bikes" role="group" aria-label="Bike"></div><p id="spec"></p>
+<div id="side">
 <div id="room" aria-label="Ride with others">
 <div id="roomOff"><h2>Ride together</h2><p>Open a room and send the link. No race, just the same road.</p><div class="line"><input id="name" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><button id="open">Open a room</button></div><div class="line"><input id="code" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Room code"><button id="join">Join</button></div></div>
 <div id="roomOn" hidden><h2>Room <b id="roomCode"></b></h2><ul id="roomWho"></ul><p id="roomRule"></p><div class="line"><button id="link">Copy link</button><button id="leave">Leave</button></div></div>
 <p id="roomSay" role="status"></p></div>
+<section id="board" aria-label="Leaderboard" hidden>
+<div id="lbLists"><div><h2>Longest without a crash</h2><ol id="lbClean"></ol></div><div><h2>Most time riding</h2><ol id="lbTime"></ol></div></div>
+<p id="lbNone" hidden>Nobody is on the board yet.</p>
+<div id="lbFoot"><span id="lbOwn"></span><button id="lbOpen">Join the board</button></div>
+<form id="lbForm" hidden><div class="line"><input id="lbName" type="text" maxlength="16" autocomplete="nickname" placeholder="Name on the board" aria-label="Name on the board"><button id="lbGo">Join</button><button type="button" id="lbNo">Not now</button></div><p>Everyone sees your name and both scores. <a href="/privacy#a-breath-within-the-roar">Privacy</a></p></form>
+<p id="lbSay" role="status"></p></section>
+</div>
 <div class="start"><button class="go" id="go">Ride</button><button data-settings>Settings</button></div>
 </div>
-<div class="keys"><kbd>W</kbd>Throttle<kbd>S</kbd>Brake<kbd>A D</kbd>Lean<kbd>Space</kbd>Hold to wheelie<kbd>F</kbd>Look up at the sky<kbd>R</kbd>Change the weather<kbd>B</kbd>Dream or crisp look<kbd>G</kbd>Map on or off<kbd>V</kbd>Wipe the visor<kbd>M</kbd>Manual gears<kbd>Q E</kbd>Shift down, up<kbd>N</kbd>Day or night (pass)<kbd>H</kbd>Horn<kbd>L K</kbd>Headlight, high beam<kbd>O</kbd>Settings and sound mix<kbd>Esc</kbd>Pause</div>
+<div class="keys"><kbd>W</kbd>Throttle<kbd>S</kbd>Brake<kbd>A D</kbd>Lean<kbd>Space</kbd>Hold to wheelie<kbd>R</kbd>Change the weather<kbd>F</kbd>Look up at the sky<kbd>O</kbd>Settings, all keys<kbd>Esc</kbd>Pause</div>
 </main>
 <section id="paused" class="panel" aria-label="Paused"><div>
 <h2>Paused</h2>
@@ -143,11 +157,14 @@ h3{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:1
 <div class="row"><span>Map</span><button data-k="map" data-v="true">On</button><button data-k="map" data-v="false">Off</button></div>
 <div class="row"><span>Units</span><button data-k="mph" data-v="false">km/h</button><button data-k="mph" data-v="true">mph</button></div>
 <div class="row"><span>Quality</span><button data-k="q" data-v="auto">Auto</button><button data-k="q" data-v="low">Low</button><button data-k="q" data-v="medium">Medium</button><button data-k="q" data-v="high">High</button><button data-k="q" data-v="ultra">Ultra</button></div>
+<div id="lbSet" hidden><h3>Leaderboard</h3><div class="row"><span>Name</span><b id="lbAs"></b><button id="lbLeave">Leave the board</button></div></div>
+<div class="allKeys"><h3>Keys</h3><div><kbd>W</kbd>Throttle<kbd>S</kbd>Brake<kbd>A D</kbd>Lean<kbd>Space</kbd>Hold to wheelie<kbd>F</kbd>Look up at the sky<kbd>R</kbd>Change the weather<kbd>B</kbd>Dream or crisp look<kbd>G</kbd>Map on or off<kbd>V</kbd>Wipe the visor<kbd>M</kbd>Manual gears<kbd>Q E</kbd>Shift down, up<kbd>N</kbd>Day or night (pass)<kbd>H</kbd>Horn<kbd>L K</kbd>Headlight, high beam<kbd>O</kbd>Settings<kbd>Esc</kbd>Pause</div></div>
 </div></section>
 <canvas id="map" aria-label="Map of the road ahead with live traffic"></canvas>
 <div id="tags" aria-hidden="true"></div>
 <ul id="crew" aria-label="Riders in the room"></ul>
 <button id="meet" hidden>Catch up with <span id="meetN"></span> <kbd>T</kbd></button>
+<div id="run" aria-hidden="true"><b id="runM"></b> <span id="runB"></span></div>
 <div id="msg" role="status"></div>
 <div id="hint">W throttle, S brake, A and D lean, hold Space to wheelie, Esc to pause</div>
 <div id="touch"><div id="tS">Lean</div><button id="tG">Gas</button><button id="tB">Brake</button><button id="tW">Wheelie</button><button id="tP">Pause</button></div>
@@ -165,6 +182,7 @@ h3{font:600 20px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:1
 <script src="js/audio.js"></script>
 <script src="js/ride.js"></script>
 <script src="js/room.js"></script>
+<script src="js/board.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -68,6 +68,8 @@ kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:3px;
 .tl svg{width:34px;height:34px;overflow:visible}
 .tr{right:calc(24px + var(--sar));top:calc(18px + var(--sat));text-align:right;font-weight:600}
 .feed{margin-top:6px;font-weight:500;font-size:15px}.feed div{transition:opacity .6s}
+.mp{left:calc(24px + var(--sal));bottom:calc(92px + var(--sab));width:168px;text-align:center;font-weight:600;font-size:15px;line-height:1.25}
+#map{display:block;width:100%;aspect-ratio:1;opacity:.82;margin-bottom:7px}.mp .warn{color:var(--ember);font-weight:700}
 .mid{left:50%;top:50%;width:0;height:0}
 .dot{position:absolute;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 3px #000}
 .hit{position:absolute;left:-60px;width:120px;text-align:center;top:34px;font-weight:700;color:var(--flare);white-space:nowrap;opacity:0;transition:opacity .25s}
@@ -83,12 +85,15 @@ kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:3px;
 #touch{position:fixed;inset:0;z-index:12;touch-action:none}
 #touch button{position:absolute;border-radius:50%;background:rgba(18,7,9,.42);border:1.5px solid rgba(236,239,243,.42);font-weight:600;font-size:13px;line-height:1.05;display:grid;place-items:center;width:58px;height:58px;color:var(--snow)}
 #touch button.on{background:rgba(236,239,243,.85);color:var(--ink)}#touch button:active{background:rgba(236,239,243,.4)}
+#touch.dead>:not(.t-menu){display:none}
 #touch .fire{width:84px;height:84px;border-color:var(--ember);font-size:16px}
 #stick{position:absolute;width:120px;height:120px;border-radius:50%;border:1.5px solid rgba(236,239,243,.28);opacity:.6}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(236,239,243,.35)}
 body.touch .br{right:auto;left:calc(24px + var(--sal));bottom:calc(200px + var(--sab));text-align:left}body.touch .bl{bottom:auto;top:calc(60px + var(--sat));width:150px;font-size:14px}body.touch .br{top:calc(116px + var(--sat));bottom:auto}body.touch .am{font-size:24px}body.touch .sc{bottom:calc(8px + var(--sab));font-size:13px;gap:12px}
 body.touch #comp{width:220px;object-fit:cover}body.touch #caption{bottom:calc(290px + var(--sab));z-index:11}
-@media (orientation:portrait){body.touch #comp{width:150px;height:27px}body.touch #sc{flex-wrap:wrap;justify-content:center;gap:2px 12px;width:92vw}}
-@media (max-height:480px){body.touch #caption{bottom:calc(64px + var(--sab));width:340px;font-size:17px}#touch .t-breath{left:calc(164px + var(--sal))!important;bottom:calc(112px + var(--sab))!important}#touch .t-zin{right:calc(212px + var(--sar))!important;bottom:calc(168px + var(--sab))!important}#touch .t-zout{right:calc(212px + var(--sar))!important;bottom:calc(102px + var(--sab))!important}#touch .t-band{left:calc(190px + var(--sal))!important;top:calc(62px + var(--sat))!important}}
+body.touch .mp{bottom:auto;width:112px;font-size:14px;white-space:nowrap}body.touch #zn{width:max-content}
+@media (orientation:portrait){body.touch .mp{top:calc(208px + var(--sat))}#touch .t-band{left:calc(150px + var(--sal))!important;top:calc(226px + var(--sat))!important}body.touch #comp{width:150px;height:27px}body.touch #sc{flex-wrap:wrap;justify-content:center;gap:2px 12px;width:92vw}}
+@media (max-height:480px){body.touch #caption{bottom:calc(64px + var(--sab));width:340px;font-size:17px}#touch .t-breath{left:calc(164px + var(--sal))!important;bottom:calc(112px + var(--sab))!important}#touch .t-zin{right:calc(212px + var(--sar))!important;bottom:calc(168px + var(--sab))!important}#touch .t-zout{right:calc(212px + var(--sar))!important;bottom:calc(102px + var(--sab))!important}#touch .t-band{left:calc(190px + var(--sal))!important;top:calc(148px + var(--sat))!important}body.touch .mp{left:calc(188px + var(--sal));top:calc(12px + var(--sat));width:108px}body.touch #zn{margin-left:4px}}
+@media (max-height:480px) and (max-width:780px){body.touch #comp{width:150px}body.touch .mp{left:calc(180px + var(--sal));width:78px}}
 
 @media (max-width:760px){#menu>.shade{background:linear-gradient(0deg,rgba(18,7,9,.94) 0%,rgba(18,7,9,.80) 52%,rgba(18,7,9,0) 84%)}#menu .col{width:100%;padding-top:calc(34vh + var(--sat))}#menu .col.home{padding-top:20px}#menu h1{margin-top:auto}.nav{margin-bottom:0}}
 @media (max-height:480px){#menu h1{font-size:44px}.nav button{font-size:20px;padding:4px 0}#menu h2{margin:8px 0 10px}}
