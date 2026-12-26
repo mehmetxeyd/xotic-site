@@ -29,5 +29,5 @@ class JetDSP {
     }
   }
 }
-if (typeof registerProcessor === 'function') registerProcessor('jet', class extends AudioWorkletProcessor { constructor() { super(); this.e = new JetDSP(sampleRate); this.on = true; this.port.onmessage = m => { if (m.data === 0) this.on = false; else this.e.set(m.data); }; } process(_, o) { const c = o[0]; this.e.process(c[0], c[1], c[2], c[3], c[0].length); return this.on; } });
+if (typeof registerProcessor === 'function') registerProcessor('jet', class extends AudioWorkletProcessor { constructor() { super(); this.e = new JetDSP(sampleRate); this.on = true; this.port.onmessage = m => { if (m.data === 0) this.on = false; else this.e.set(m.data); }; } process(_, o) { const c = o[0]; this.e.process(c[0], c[1], c[2], c[0].length); return this.on; } });
 export { JetDSP };
