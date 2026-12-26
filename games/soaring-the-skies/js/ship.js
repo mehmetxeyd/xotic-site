@@ -25,7 +25,7 @@ void main(){ putDepth(); if(uCam.y<0.&&vP.y<0.) discard; int m=int(vM+.5); vec3 
   float nv=max(dot(N,V),.02),sh=cloudSh(vP)*shadow(vP,N); vec3 col=uKeyC*sh*brdf(N,V,uKeyD,c,rg,F0); vec3 R=reflect(-V,N); vec3 Fr=F0+(max(vec3(1.-rg),F0)-F0)*pow(1.-nv,5.); col+=ambient(N)*c*ao+envL(vec3(R.x,max(R.y,.02),R.z),clamp(rg*6.,.5,6.))*Fr*ao*(1.-.3*rg);
   // sodium floods from the island wash over the deck
   if(uFlood>.001){ for(int i=0;i<3;i++){ vec3 L=vec3(24.,19.,12.+float(i)*15.-vL.z*.0)-vL; float r2=dot(L,L); L*=inversesqrt(r2); vec3 Lw=mat3(uMM)*L; float fo=uFlood*620./(r2+260.); col+=uFloodC*fo*(brdf(N,V,Lw,c,max(rg,.16),F0)+c*.06*ao); } }
-  col+=localLights(vP,N,V,c,rg,F0)*mix(.4,1.,ao)+em; if(uFlash.w>0.) col+=c*uFlash.w*.05*max(N.y,.2); if(broken(col)) col=vec3(0); o=vec4(aerial(col,vP),0.); }`.replace('uniform sampler2D tDeck;', 'uniform sampler2D tDeck; uniform mat4 uMM;');
+  col+=localLights(vP,N,V,c,rg,F0)*mix(.4,1.,ao)+em; if(uFlash.w>0.) col+=c*flashOn(vP,N)*.07; if(broken(col)) col=vec3(0); o=vec4(aerial(col,vP),0.); }`.replace('uniform sampler2D tDeck;', 'uniform sampler2D tDeck; uniform mat4 uMM;');
 
 export class Ship {
   constructor(r, buf, parked) {

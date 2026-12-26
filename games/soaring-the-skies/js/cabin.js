@@ -29,7 +29,7 @@ void main(){ putDepth(); int m=int(vM+.5); vec3 V=normalize(uCam-vP),N=normalize
   float nv=max(dot(N,V),.02),sh=cloudSh(vP)*shadow(vP,N); vec3 col=uKeyC*sh*brdf(N,V,uKeyD,c,rg,F0); vec3 R=reflect(-V,N); float ro=m==23?.0:clamp(rg*5.6,.3,6.); vec3 Fr=F0+(max(vec3(1.-rg),F0)-F0)*pow(1.-nv,5.); float so=clamp(pow(nv+ao,exp2(-16.*rg-1.))-1.+ao,0.,1.); vec3 am=ambient(N)*c*ao*1.15; am+=envL(R,ro)*Fr*so*(m==23?1.:(1.-.35*rg)*ao); if(coat>0.) am+=envL(R,1.6)*(.03+.40*pow(1.-nv,5.))*so*.5;
   // amber lamps under the hood wash down over the consoles, and the screens light what is in front of them
   if(m!=16&&m!=23){ for(int i=0;i<2;i++){ float q=i==0?-1.:1.; vec3 d=vec3(q*.300,-.322,-.560)-vL; float r2=dot(d,d); vec3 L=d*inversesqrt(r2); float cone=smoothstep(-.35,.55,dot(L,normalize(vec3(-q*.25,.9,-.35)))); float w=max(dot(Nl,L)*.85+.15,0.); col+=vec3(1.,.50,.075)*uFld*c*w*cone*mix(ao,1.,.25)*(.42/(r2+.010)+.9/(r2*6.+.25)); } vec3 d=vec3(0.,-.30,-.64)-vL; float r2=dot(d,d); vec3 L=d*inversesqrt(r2); col+=(vec3(.10,.50,.26)*.55+vec3(.10,.30,.55)*.45)*uScr*c*max(dot(Nl,L),0.)*ao*.020/(r2+.02); }
-  if(uFlash.w>0.) col+=c*uFlash.w*.05*ao*max(N.y,.15); col+=am+localLights(vP,N,V,c,rg,F0)*mix(.2,1.,ao)+em; o=vec4(col,1.); }`;
+  if(uFlash.w>0.) col+=c*flashAt(uCam)*.07*ao*max(N.y,.15); col+=am+localLights(vP,N,V,c,rg,F0)*mix(.2,1.,ao)+em; o=vec4(col,1.); }`;
 
 export class Cabin {
   static async load() { const [b] = await Promise.all([fetch(new URL('../models/cabin.bin', import.meta.url)).then(r => { if (!r.ok) throw Error('cabin ' + r.status); return r.arrayBuffer(); }), Promise.race([document.fonts?.load?.('700 20px "B612 Mono"').catch(() => 0), new Promise(r => setTimeout(r, 3000))])]); return b; }

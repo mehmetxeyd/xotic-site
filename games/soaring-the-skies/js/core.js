@@ -80,7 +80,10 @@ vec3 skyLut(vec3 d){ return textureLod(tSky,skyUv(d),0.).rgb; }
 // how much air lies between here and a point d kilometres away, for each colour
 vec3 airTau(float h0,float h1,float d){ float a=min(h0,h1),b=max(h0,h1),k=b-a; float eR=k<.02?exp(-a/8.):8.*(exp(-a/8.)-exp(-b/8.))/k, eM=k<.02?exp(-a/1.2):1.2*(exp(-a/1.2)-exp(-b/1.2))/k; return (bR*eR+(bMs+bMa)*uMieK*eM)*d; }
 // rain is lit by whatever sky there is: bright grey by day, a warm murk at sunset, never black
-vec3 fogCol(vec3 rd){ vec3 c=skyLut(vec3(0,1,0))*.5+skyLut(normalize(vec3(rd.x,.12,rd.z)+1e-5))*.5; return mix(vec3(lum(c)),c,.38)*uFogC+uFlash.w*vec3(.62,.72,1.)*.02; }
+// lightning: how much of it arrives here, and from which side
+float flashAt(vec3 p){ vec3 v=p-uFlash.xyz; return uFlash.w/(1.+dot(v,v)*1.6e-7); }
+float flashOn(vec3 p,vec3 N){ return flashAt(p)*(.30+.70*max(dot(N,normalize(uFlash.xyz-p)),0.)); }
+vec3 fogCol(vec3 rd){ vec3 c=skyLut(vec3(0,1,0))*.5+skyLut(normalize(vec3(rd.x,.12,rd.z)+1e-5))*.5; return mix(vec3(lum(c)),c,.38)*uFogC+flashAt(uCam)*vec3(.62,.60,1.)*.035; }
 // everything far away takes on the colour of the sky behind it, by exactly as much air as there is in between
 vec3 aerial(vec3 c,vec3 P){ vec3 v=P-uCam; float d=length(v); vec3 rd=v/max(d,1e-3); float dk=d*1e-3; vec3 T=exp(-airTau(uCamKm,max(P.y*1e-3,0.),dk));
   float r=RG+uCamKm; float tg=hitG(r,rd.y)?-r*rd.y-sqrt(max(r*r*(rd.y*rd.y-1.)+RG*RG,0.)):raySph(r,rd.y,RT); float he=hitG(r,rd.y)?0.:60.; vec3 Tg=exp(-airTau(uCamKm,he,tg));

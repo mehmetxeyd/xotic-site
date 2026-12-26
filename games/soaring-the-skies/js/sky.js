@@ -21,7 +21,7 @@ const sunT = (h, el, mie) => { const RG = 6360, RT = 6460, r = RG + h, mu = Math
 // Where the sun stands (degrees above the horizon) decides everything else. The table keeps the picture at the brightness a camera would choose.
 const EXP = [[-90, 66], [-14, 66], [-9, 60], [-6, 30], [-4, 12], [-2, 4.6], [0, 2.1], [2, 1.32], [6, .76], [14, .49], [30, .33], [90, .29]];
 export const TIMES = {
-  dawn: { el: 1.6, az: 78, name: 'Dawn' }, day: { el: 41, az: 140, name: 'Day' }, golden: { el: 7.5, az: 246, name: 'Golden hour' }, sunset: { el: .3, az: 262, name: 'Sunset' }, dusk: { el: -4.6, az: 268, name: 'Dusk' }, night: { el: -32, az: 290, name: 'Night' },
+  dawn: { mist: 1, el: 1.6, az: 78, name: 'Dawn' }, day: { mist: .45, el: 41, az: 140, name: 'Day' }, golden: { mist: .8, el: 7.5, az: 246, name: 'Golden hour' }, sunset: { mist: .9, el: .3, az: 262, name: 'Sunset' }, dusk: { mist: .9, el: -4.6, az: 268, name: 'Dusk' }, night: { mist: .75, el: -32, az: 290, name: 'Night' },
 };
 
 // galactic frame, as in the bike game: core direction, tangent, pole

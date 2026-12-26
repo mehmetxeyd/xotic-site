@@ -45,12 +45,36 @@ vec4 clouds(vec3 ro,vec3 rd,float tmax,float j,int N,float grow,out float zc){ z
     float d=cloudDens(p,alt,ts,dt); if(d<=.0005){ empty=min(empty+.35,2.2); t+=dt*empty; continue; } if(empty>1.4){ t=max(t-dt*(empty-1.)*.62,t0); empty=1.; continue; } empty=1.;
     float s=d*uCl.w,h=sat((alt-uCl.y)/(uCl.z-uCl.y)); float tau=sunTau(p,alt); vec3 key=uCKey*transSun(RG+alt*1e-3,uCKeyD.y);
     float pw=1.-.72*exp(-d*7.); vec3 S=key*(exp(-tau)*ph.x+.52*exp(-tau*.36)*ph.y+.30*exp(-tau*.11)*ph.z)*3.1*mix(pw,1.,sat(cs*.6+.4)); S+=mix(aB,aT,h*.85+.15)*(.55+.45*exp(-d*2.5));
-    if(uFlash.w>0.){ float q=length(p-uFlash.xyz); S+=vec3(.62,.72,1.)*uFlash.w*exp(-q/900.)/(1.+q*q*2e-7); }
+    if(uFlash.w>0.){ float q=length(p-uFlash.xyz); vec2 w=p.xz+uO4-vec2(uTime*2.27556,uTime*1.13778); float n=textureLod(tNoise,w/4096.+alt*2.4e-4,0.).r*.6+textureLod(tNoise,w/1365.33+alt*5e-4,1.).g*.4; S+=mix(vec3(.80,.80,1.),vec3(.47,.36,1.),smoothstep(100.,1300.,q))*uFlash.w*(.16+2.1*sq(smoothstep(.30,.72,n)))*(.45+.55*exp(-d*3.))*(exp(-q/620.)+.13*exp(-q/2600.)); }
     if(uBurnC.b>.001){ vec3 q=uBurnP-p; S+=uBurnC*.08/(dot(q,q)+60.); }
     float a=1.-exp(-s*dt); L+=T*a*S; zs+=ts*T*a; za+=T*a; T*=1.-a; t+=dt; }
   T=max(T-.014,0.)/.986; if(za>.001) zc=zs/za; if(T<.99){ vec3 P=ro+rd*zc; vec3 q=aerial(L/max(1.-T,.001),P); L=q*(1.-T); } return vec4(L,T); }
 `;
-Object.assign(U, { tShape: { value: null }, tFine: { value: null }, tWeather: { value: null }, uCl: { value: new THREE.Vector4(.4, 1200, 3000, .05) }, uCl2: { value: new THREE.Vector4(1, .35, .7, 0) }, uWind: { value: new THREE.Vector2() }, uCKey: { value: new THREE.Vector3() }, uCKeyD: { value: new THREE.Vector3(0, 1, 0) }, uShaft: { value: 0 } });
+Object.assign(U, { tLow: { value: null }, uMist: { value: new THREE.Vector4(0, 0, 60, 0) }, tShape: { value: null }, tFine: { value: null }, tWeather: { value: null }, uCl: { value: new THREE.Vector4(.4, 1200, 3000, .05) }, uCl2: { value: new THREE.Vector4(1, .35, .7, 0) }, uWind: { value: new THREE.Vector2() }, uCKey: { value: new THREE.Vector3() }, uCKeyD: { value: new THREE.Vector3(0, 1, 0) }, uShaft: { value: 0 } });
+
+// ---- ground fog: it lies in the valleys like water in a bowl, thinner over the sea, in patches that belong to the place and only drift with the wind. Ridges stand out of it.
+// uMist: density over land, over the sea, how thick it lies in metres. tLow: the floor of the valley around each spot, and how much of the surroundings is land
+GL.mist = /* glsl */`
+uniform sampler2D tLow; uniform vec4 uMist;
+vec2 mistAt(vec2 xz,float d){ vec2 w=xz+uO,q=xz+uO4-vec2(uTime*2.27556,uTime*1.13778); vec4 l=textureLod(tLow,w/WORLD,0.); float m=l.x+l.y,e=log2(max(d/900.,1.)); vec4 a=textureLod(tNoise,q/4096.,e); float b=textureLod(tNoise,q/1024.+.37,e+2.).g,g=textureLod(tWeather,w/WORLD+.31,1.).b;
+  float k=a.r*.42+a.g*.26+g*.32; return vec2(m+uMist.z*(.22+.95*a.g+.25*(b-.5)),mix(uMist.y,uMist.x,l.z)*smoothstep(.36,.63,k)*(.55+.9*b)*smoothstep(430.,280.,m)); }
+// how much of the way from height a to height b (both seen from the top of the fog) lies in it; the top is a soft one
+float mistRamp(float y,float s){ return y<=-s?y:y>=s?0.:y-(y+s)*(y+s)/(4.*s); }
+float mistPart(float a,float b){ float s=uMist.z*.42; return abs(b-a)<.5?clamp(.5-(a+b)*.25/s,0.,1.):clamp((mistRamp(b,s)-mistRamp(a,s))/(b-a),0.,1.); }
+vec3 mistSun(vec3 rd){ float c=dot(rd,uKeyD); return uKeyC*(hg(c,.62)*.42+hg(c,.10)*.58)*2.3; }
+// the sun has to come through the fog above: bright on top, dim further down
+float mistDeep(vec2 m,float h){ float x=m.y*max(m.x-h,0.)/max(uKeyD.y,.09); return (1.+.35*x)/(1.+1.15*x+.5*x*x); }
+vec3 mistSky(vec3 rd){ return ambient(vec3(0,1,0))*.50+skyLut(normalize(vec3(rd.x,.07,rd.z)+1e-5))*.46+flashAt(uCam)*vec3(.62,.60,1.)*.035; }
+`;
+const MARCH = /* glsl */`
+// up to 140 m ahead it is one even body (the finished picture does the same sum for what stands that close), then in ever longer steps
+vec4 mist(vec3 rd,float tmax,float j,int N,bool open,out float zc){ zc=6e4; float hi=430.+uMist.z*1.6,y=uCam.y; if(uMist.x+uMist.y<1e-7) return vec4(0,0,0,1); vec2 b=slab(y,rd.y,hi); float t0=0.,t1=b.y; if(y>hi){ if(b.x<=0.) return vec4(0,0,0,1); t0=b.x; } t1=min(t1,min(tmax,t0+48000.)); if(t1<=t0) return vec4(0,0,0,1);
+  vec3 key=mistSun(rd),sky=mistSky(rd),L=vec3(0); float T=1.,zs=0.,za=0.; if(t0<140.){ float e=min(140.,t1); vec2 m=mistAt(uCam.xz,0.); float a=1.-exp(-m.y*mistPart(y+rd.y*t0-m.x,y+rd.y*e-m.x)*(e-t0)); if(a>1e-4){ L+=a*(key*cloudSh(uCam)*mistDeep(m,y)+sky); zs+=a*e*.5; za+=a; T-=a; } t0=140.; if(t1<=t0){ zc=za>1e-4?zs/za:6e4; return vec4(L,T); } }
+  float A=log(1.+(t1-t0)/220.),D=exp(A)-1.,f0=0.; for(int i=0;i<N;i++){ float f1=(exp(A*float(i+1)/float(N))-1.)/D,ta=mix(t0,t1,f0),tb=mix(t0,t1,f1),dt=tb-ta,t=ta+dt*j; f0=f1; vec3 p=uCam+rd*t; float h=altOf(p),h0=altOf(uCam+rd*ta),h1=altOf(uCam+rd*tb); if(open&&h<-6.) break; vec2 m=mistAt(p.xz,t); if(m.y<1e-7) continue; float k=mistPart(h0-m.x,h1-m.x); if(k<.002) continue;
+    if(t<3200.){ vec3 q=vec3(p.x+uO4.x-uTime*2.27556,h*1.6,p.z+uO4.y-uTime*1.13778); float n=textureLod(tFine,q/256.,0.).r*.62+textureLod(tFine,q/78.769,0.).g*.38; k*=mix(1.,.25+1.45*smoothstep(.22,.78,n),smoothstep(140.,420.,t)*smoothstep(3200.,1500.,t)); }
+    float a=1.-exp(-m.y*k*dt); L+=T*a*(key*cloudSh(vec3(p.x,h,p.z))*mistDeep(m,min(h,m.x)*.5+m.x*.5)+sky); zs+=T*a*t; za+=T*a; T*=1.-a; if(T<.02) break; }
+  if(za<1e-4) return vec4(0,0,0,1); zc=zs/za; return vec4(aerial(L/za,uCam+rd*zc)*za,1.-za); }
+`;
 
 export class Clouds {
   constructor(r) {
@@ -58,8 +82,8 @@ export class Clouds {
     U.tShape.value = mk3(96, `void main(){ vec3 p=vec3(vUv,uZ); float w1=wo(p,4.,1.)*.62+wo(p,8.,5.)*.26+wo(p,16.,9.)*.12,w2=wo(p,8.,21.)*.6+wo(p,16.,25.)*.4; float pn=sat3v(pf(p,4.,5)*1.05+.5); float pw=rm(pn,0.,1.,sat3v(w1),1.); o=vec4(pw,w2,w1,1.); }`.replace(/sat3v\(/g, 'satf(').replace('void main', 'float satf(float x){ return clamp(x,0.,1.); } void main'));
     U.tFine.value = mk3(32, `void main(){ vec3 p=vec3(vUv,uZ); o=vec4(clamp(vec3(wo(p,3.,2.)*.65+wo(p,6.,3.)*.35,wo(p,7.,7.)*.65+wo(p,13.,8.)*.35,wo(p,14.,11.)),0.,1.),1.); }`);
     { const t = rt(512, 512, { type: THREE.UnsignedByteType, ...REP, ...MIP }), m = fsMat(GL.tile + `void main(){ vec2 u=vUv; vec2 q=u+.02*vec2(fb(u,8.,51.,4),fb(u,8.,57.,4)); float a=fb(q,14.,41.,5),b=1.-voro(q,22.,43.).x,c=fb(u,5.,47.,4); float r=smoothstep(.22,.78,a*.58+b*.20+c*.22); o=vec4(r,smoothstep(.25,.75,fb(u,18.,61.,4)),smoothstep(.2,.8,fb(u,9.,71.,4)),c); }`); pass(r, m, t); r.setRenderTarget(null); m.dispose(); U.tWeather.value = t.texture; }
-    this.mMarch = fsMat(GL.air + GL.sky + GL.clouds + GL.zin + /* glsl */`layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform sampler2D tDepth; uniform vec3 uRF,uRR,uRU; uniform float uN,uGrow,uJ;
-      void main(){ vec2 q=vUv*2.-1.; vec3 r=uRF+uRR*q.x+uRU*q.y; float l=length(r); vec3 rd=r/l; float z=zIn(tDepth,vUv); float tm=z<140.||z>${'400000.'}?1e7:z*l; float j=fract(ign(gl_FragCoord.xy)+uJ*.61803399); float zc; vec4 c=clouds(uCam,rd,tm,j,int(uN),uGrow,zc); if(broken(c)) c=vec4(0,0,0,1); o0=c; o1=vec4(min(zc,6e4),min(z,6e4),0,1); }` /* half floats end at 65504 */, { tDepth: { value: null }, uRF: { value: new THREE.Vector3() }, uRR: { value: new THREE.Vector3() }, uRU: { value: new THREE.Vector3() }, uN: { value: 64 }, uGrow: { value: .03 }, uJ: { value: 0 } }, { mrt: true });
+    this.mMarch = fsMat(GL.air + GL.sky + GL.clouds + GL.mist + MARCH + GL.zin + /* glsl */`layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform sampler2D tDepth; uniform vec3 uRF,uRR,uRU; uniform float uN,uGrow,uJ;
+      void main(){ vec2 q=vUv*2.-1.; vec3 r=uRF+uRR*q.x+uRU*q.y; float l=length(r); vec3 rd=r/l; float z=zIn(tDepth,vUv); float tm=z<140.||z>${'400000.'}?1e7:z*l; float j=fract(ign(gl_FragCoord.xy)+uJ*.61803399); float zc; vec4 c=clouds(uCam,rd,tm,j,int(uN),uGrow,zc); float zm; vec4 m=mist(rd,tm,j,int(uN*.34),z<140.,zm); if(m.a<.9999){ float wm=1.-m.a,wc=1.-c.a; if(uCam.y<uCl.y){ wc*=m.a; c=vec4(m.rgb+m.a*c.rgb,m.a*c.a); } else { wm*=c.a; c=vec4(c.rgb+c.a*m.rgb,m.a*c.a); } zc=(zm*wm+zc*wc)/max(wm+wc,1e-5); } if(broken(c)) c=vec4(0,0,0,1); o0=c; o1=vec4(min(zc,6e4),min(z,6e4),0,1); }` /* half floats end at 65504 */, { tDepth: { value: null }, uRF: { value: new THREE.Vector3() }, uRR: { value: new THREE.Vector3() }, uRU: { value: new THREE.Vector3() }, uN: { value: 64 }, uGrow: { value: .03 }, uJ: { value: 0 } }, { mrt: true });
     this.mKeep = fsMat(/* glsl */`layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; uniform sampler2D tC,tZ,tH,tHZ; uniform mat4 uPVP; uniform vec3 uRF,uRR,uRU; uniform vec2 uPx; uniform float uKeep;
       void main(){ vec4 c=texture(tC,vUv),z=texture(tZ,vUv); vec4 lo=c,hi=c,m=c,m2=c*c; float zn=z.x; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ if(x==0&&y==0) continue; vec2 u=vUv+vec2(x,y)*uPx; vec4 s=texture(tC,u); lo=min(lo,s); hi=max(hi,s); m+=s; m2+=s*s; zn=min(zn,texture(tZ,u).x); } m/=9.; vec4 sd=sqrt(max(m2/9.-m*m,0.)); lo=min(lo,m-sd*1.4)-.002; hi=max(hi,m+sd*1.4)+.002;
         vec2 q=vUv*2.-1.; vec3 r=normalize(uRF+uRR*q.x+uRU*q.y); vec4 h=uPVP*vec4(uCam+r*zn,1.); vec2 hu=h.xy/h.w*.5+.5; vec2 in2=step(vec2(0.),hu)*step(hu,vec2(1.)); vec4 k=mix(c,m,.35); if(uKeep>0.&&h.w>0.&&in2.x*in2.y>0.){ vec4 p=clamp(texture(tH,hu),lo,hi); float mv=length((hu-vUv)/uPx); k=mix(k,p,uKeep*mix(1.,.82,sat(mv*.05))); } o0=k; o1=z; }`, { tC: { value: null }, tZ: { value: null }, tH: { value: null }, tHZ: { value: null }, uPVP: { value: new THREE.Matrix4() }, uRF: this.mMarch.uniforms.uRF, uRR: this.mMarch.uniforms.uRR, uRU: this.mMarch.uniforms.uRU, uPx: { value: new THREE.Vector2() }, uKeep: { value: .93 } }, { mrt: true });
@@ -77,13 +101,13 @@ export class Clouds {
   march(cam, depth, view, steps, grow) {
     if (this.first) { this.n = 0; if (!this.twice) { this.twice = true; const p = view.pvp.clone(); view.pvp.copy(view.vp); for (let i = 0; i < 2; i++) this.march(cam, depth, view, steps, grow); view.pvp.copy(p); this.twice = false; } }
     const m = this.mMarch.uniforms; m.tDepth.value = depth; m.uRF.value.copy(view.F); m.uRR.value.copy(view.R); m.uRU.value.copy(view.U); m.uN.value = steps; m.uGrow.value = grow; m.uJ.value = this.frame++ % 1024; pass(this.r, this.mMarch, this.a);
-    const k = this.mKeep.uniforms; k.tC.value = this.a.textures[0]; k.tZ.value = this.a.textures[1]; k.tH.value = this.b.textures[0]; k.uPVP.value.copy(view.pvp); k.uPx.value.set(1 / this.w, 1 / this.h); k.uKeep.value = this.first ? 0 : Math.min(.93, this.n / (this.n + 1)); this.n++; pass(this.r, this.mKeep, this.c); const t = this.b; this.b = this.c; this.c = t; this.first = false; return this.b;
+    const k = this.mKeep.uniforms; k.tC.value = this.a.textures[0]; k.tZ.value = this.a.textures[1]; k.tH.value = this.b.textures[0]; k.uPVP.value.copy(view.pvp); k.uPx.value.set(1 / this.w, 1 / this.h); const fw = U.uFlash.value.w, fd = Math.abs(fw - (this.fw || 0)) / (Math.max(fw, this.fw || 0) + .6 / Math.max(U.uExp.value, .2)); this.fw = fw; /* light that jumps must not be averaged with what was there before */ if (fd > .01) this.n = Math.min(this.n, 1 / Math.max(fd * 1.5, .08)); k.uKeep.value = this.first ? 0 : Math.min(.93, this.n / (this.n + 1)) * Math.max(1 - fd * 1.2, .1); this.n++; pass(this.r, this.mKeep, this.c); const t = this.b; this.b = this.c; this.c = t; this.first = false; return this.b;
   }
 }
 export const WEATHER = {
-  clear: { cover: .20, base: 1500, top: 2500, dens: .045, heap: 1, fray: .60, spread: .9, cirrus: .75, haze: .55, rain: 0, wind: 6, name: 'Clear' },
-  broken: { cover: .47, base: 1150, top: 3300, dens: .055, heap: 1, fray: .58, spread: .85, cirrus: .55, haze: .8, rain: 0, wind: 8, name: 'Broken clouds' },
-  sea: { cover: .90, base: 700, top: 1750, dens: .050, heap: .55, fray: .64, spread: .75, cirrus: .45, haze: .7, rain: 0, wind: 6, name: 'Sea of clouds' },
-  rain: { cover: .95, base: 780, top: 3600, dens: .050, heap: .8, fray: .58, spread: .6, cirrus: 0, haze: 2.2, rain: .75, shaft: .8, wind: 12, name: 'Rain' },
-  storm: { cover: 1.0, base: 620, top: 5200, dens: .062, heap: 1, fray: .56, spread: .8, cirrus: 0, haze: 2.8, rain: 1, shaft: 1, bolt: 1, wind: 17, name: 'Thunderstorm' },
+  clear: { mist: 1, cover: .20, base: 1500, top: 2500, dens: .045, heap: 1, fray: .60, spread: .9, cirrus: .75, haze: .55, rain: 0, wind: 6, name: 'Clear' },
+  broken: { mist: .9, cover: .47, base: 1150, top: 3300, dens: .055, heap: 1, fray: .58, spread: .85, cirrus: .55, haze: .8, rain: 0, wind: 8, name: 'Broken clouds' },
+  sea: { mist: .8, cover: .90, base: 700, top: 1750, dens: .050, heap: .55, fray: .64, spread: .75, cirrus: .45, haze: .7, rain: 0, wind: 6, name: 'Sea of clouds' },
+  rain: { mist: .75, cover: .95, base: 780, top: 3600, dens: .050, heap: .8, fray: .58, spread: .6, cirrus: 0, haze: 2.2, rain: .75, shaft: .8, wind: 12, name: 'Rain' },
+  storm: { mist: .55, cover: 1.0, base: 620, top: 5200, dens: .062, heap: 1, fray: .56, spread: .8, cirrus: 0, haze: 2.8, rain: 1, shaft: 1, bolt: 1, wind: 17, name: 'Thunderstorm' },
 };
