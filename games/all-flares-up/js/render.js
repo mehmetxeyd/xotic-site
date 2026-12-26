@@ -31,7 +31,7 @@ export class Pipeline {
     this.cu = {
       tM: { value: null }, tB2: { value: null }, mpx: { value: new THREE.Vector2() }, smoothE: { value: 0 }, lite: { value: 0 }, sharp: { value: 0 }, tS: { value: null }, uNoise: U.uNoise, res: { value: new THREE.Vector2() }, sc: { value: 1 }, time: U.uTime, expo: { value: 1 }, bloom: { value: .06 },
       sOn: { value: 0 }, sC: { value: new THREE.Vector2() }, sR: { value: .8 }, sS: { value: .85 }, sTan: { value: .05 }, eye: { value: new THREE.Vector2() }, eyeR: { value: 1 }, ret: { value: 0 }, retC: { value: new THREE.Vector3(1, .05, .02) }, retI: { value: 1 }, fogG: { value: 0 }, par: { value: new THREE.Vector2() },
-      hurt: { value: 0 }, dead: { value: 0 }, flash: { value: 0 }, fade: { value: 0 }, focus: { value: 0 }, grain: { value: 1 }, cold: { value: .3 }, sup: { value: 0 },
+      hurt: { value: 0 }, dead: { value: 0 }, flash: { value: 0 }, fade: { value: 0 }, faint: { value: 0 }, focus: { value: 0 }, grain: { value: 1 }, cold: { value: .3 }, sup: { value: 0 },
     };
     this.comp = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.cu, vertexShader: VS, fragmentShader: COMP });
     this.sD = quad(this.down); this.sU = quad(this.up); this.sC = quad(this.comp);
@@ -62,7 +62,7 @@ export class Pipeline {
 }
 
 const COMP = /* glsl */`
-uniform sampler2D tM,tB2,tS,uNoise; uniform vec2 res,sC,eye,par,mpx; uniform float smoothE,sharp,lite,sc,time,expo,bloom,sOn,sR,sS,sTan,eyeR,ret,retI,fogG,hurt,dead,flash,fade,focus,grain,cold,sup; uniform vec3 retC; varying vec2 v;
+uniform sampler2D tM,tB2,tS,uNoise; uniform vec2 res,sC,eye,par,mpx; uniform float smoothE,sharp,lite,sc,time,expo,bloom,sOn,sR,sS,sTan,eyeR,ret,retI,fogG,hurt,dead,flash,fade,faint,focus,grain,cold,sup; uniform vec3 retC; varying vec2 v;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 // Smooths stair-steps along edges and brings back the crispness a smaller picture loses, in one go.
 vec3 sq(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); }
@@ -125,7 +125,7 @@ void main(){
   c=mix(c,c*vec3(.95,.99,1.06)+vec3(.0,.002,.007),cold);
   if(hurt>.01){ float n=texture2D(uNoise,uv*vec2(asp,1.)*.9).x*.6+texture2D(uNoise,uv*vec2(asp,1.)*2.7).y*.4; float e=smoothstep(.62-hurt*.42,1.15,rv+n*.42); c=mix(c,vec3(.22,.006,.006)*(.5+n),e*min(1.,hurt*1.5)); }
   if(lite<.5){ float g=texture2D(uNoise,uv*res/256.+fract(vec2(time*7.31,time*3.77))).z-.5; c+=g*(.016+.026*(1.-smoothstep(.0,.35,lum)))*grain; }
-  c=mix(c,vec3(1.,.96,.9),flash); c*=1.-fade; gl_FragColor=vec4(c,1.);
+  c=mix(c,vec3(1.,.96,.9),flash); c*=1.-fade; if(faint>0.) c*=(1.-smoothstep(1.05-.95*faint,1.45-1.05*faint,rv))*(1.-smoothstep(.93,1.,faint)); gl_FragColor=vec4(c,1.);
 }`;
 
 // Is a graphics chip doing the drawing? Browsers may hide its name, so time a little work that any chip finishes
