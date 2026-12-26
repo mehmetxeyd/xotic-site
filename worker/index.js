@@ -6,6 +6,7 @@
 // /api/flares/*   -> All Flares Up with others, a single Durable Object ("FlareRelay", worker/flares.js)
 // /api/nights/*   -> Sleepless Nights with others, a single Durable Object ("NightRelay", worker/nights.js)
 // /api/rides/*    -> A Breath Within the Roar with others, a single Durable Object ("RideRelay", worker/rides.js)
+// /api/rides/board  -> its leaderboard, a single Durable Object ("RideBoard", worker/rideboard.js)
 // /api/skies/*    -> Soaring the Skies with others, a single Durable Object ("SkyRelay", worker/skies.js)
 // /photos/<name>  -> photos.html, with that photo's title and picture for link previews
 //
@@ -18,6 +19,7 @@ export { CanalBoard } from './canal.js';
 export { FlareRelay } from './flares.js';
 export { NightRelay } from './nights.js';
 export { RideRelay } from './rides.js';
+export { RideBoard } from './rideboard.js';
 export { SkyRelay } from './skies.js';
 
 const enc = new TextEncoder();
@@ -62,6 +64,9 @@ export default {
     }
     if (url.pathname.startsWith('/api/nights/')) {
       return env.NIGHTS.get(env.NIGHTS.idFromName('relay')).fetch(request);
+    }
+    if (url.pathname === '/api/rides/board' || url.pathname.startsWith('/api/rides/board/')) {
+      return env.RIDEBOARD.get(env.RIDEBOARD.idFromName('board')).fetch(request);
     }
     if (url.pathname.startsWith('/api/rides/')) {
       return env.RIDES.get(env.RIDES.idFromName('relay')).fetch(request);

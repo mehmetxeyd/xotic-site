@@ -2,6 +2,7 @@
 // Only players who press "Join" in the game are stored. Results are checked
 // against a signed start time, so a score can't arrive faster than the game
 // could have produced it, and starting several runs at once gains nothing.
+// worker/rideboard.js borrows the helpers marked `export`.
 //
 //   GET  /api/canal/board   top 20 for Endless and for whales saved
 //   POST /api/canal/ticket  { mode }               signed start time for a run (nothing stored)
@@ -29,31 +30,31 @@ const GAP = 9, Z0 = 30;                    // row spacing and first row, as in t
 // The most rows anyone could dodge in `ms` of play
 const maxRows = (ms) => Math.max(0, Math.floor(((ms / 1000) * VMAX - Z0) / GAP) + 2);
 
-function json(data, status = 200) {
+export function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
   });
 }
-const fail = (error, status = 400) => json({ error }, status);
+export const fail = (error, status = 400) => json({ error }, status);
 
-async function readBody(request, max = 2048) {
+export async function readBody(request, max = 2048) {
   if (Number(request.headers.get('content-length') || 0) > max) return {};
   const t = await request.text().catch(() => '');
   if (t.length > max) return {};
   try { const j = JSON.parse(t); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch (e) { return {}; }
 }
 
-function b64u(bytes) {
+export function b64u(bytes) {
   let s = '';
   new Uint8Array(bytes).forEach(b => { s += String.fromCharCode(b); });
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-function fromB64u(s) {
+export function fromB64u(s) {
   const str = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
   return Uint8Array.from(str, c => c.charCodeAt(0));
 }
-async function sha(s) {
+export async function sha(s) {
   const h = await crypto.subtle.digest('SHA-256', enc.encode(String(s)));
   return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
@@ -77,7 +78,7 @@ function rude(name) {
   return flat.split(/[^a-z]+/).some(w => RUDE_WORDS.has(w));
 }
 
-function checkName(raw) {
+export function checkName(raw) {
   const name = String(raw ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim();
   const n = Array.from(name).length;
   if (n < 2 || n > 16) return { error: 'Use 2 to 16 letters or numbers.' };

@@ -23,6 +23,7 @@ Every push to `main` deploys. A branch that adds a new Durable Object fails its 
 | All Flares Up with others (server: one Durable Object) | `worker/flares.js` |
 | Sleepless Nights with others (server: one Durable Object) | `worker/nights.js` |
 | A Breath Within the Roar with others (server: one Durable Object) | `worker/rides.js` |
+| A Breath Within the Roar leaderboard (server: one Durable Object) | `worker/rideboard.js` |
 | Soaring the Skies with others (server: one Durable Object) | `worker/skies.js` |
 | Games | `games/` (Hayu, Silver lining, Cosmic Hide & Seek, Canal Escape, All Flares Up, Einseifen, bitte!, Sleepless Nights, A Breath Within the Roar, Soaring the Skies, Puddle) |
 | Photos and share images | `images/` |
@@ -85,6 +86,9 @@ Every push to `main` deploys. A branch that adds a new Durable Object fails its 
   curl -X POST https://xotic.dev/api/canal/admin -H 'Content-Type: application/json' \
     -d '{"pass":"YOUR_HOST_KEY","id":123456,"action":"rename"}'
   ```
+- **A Breath Within the Roar leaderboard, a rude name:** the same, with
+  `https://xotic.dev/api/rides/board` and `https://xotic.dev/api/rides/board/admin`. Names go
+  back to "Rider 123456".
 - **Site log:** the dated list on the About page (`about.html`, "Site log"). The
   newest six are open, older ones go under "Earlier".
 - **Changed a page a lot?** Update its date in `sitemap.xml`.
