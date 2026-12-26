@@ -22,8 +22,11 @@ tone-matched for the game by tools/sounds.py. CC0 asks for no credit; the people
   426075  chris_dagorne      Waves                              sea
   442773  qubodup            Big water splash                   hitting the water
   529794  bruno.auzet        Dive                               going under
-  399656  bajko              Thunder blast                      near thunder
-  446753  BlueDelta          Thunder                            far thunder
+  574412  TRP                Thunder, big crack, close          thunder, near
+  336314  supercell10        Close lightning strike             thunder, near and middle
+  717907  TRP                Thunder, close crack               thunder, middle
+  367702  BlueDelta          Thunder, long rumbling, no rain    thunder, far
+  577315  TRP                Thunder, single long rolling       thunder, far
   156500  unfa               Big far explosion                  explosion
   149966  NenadSimic         Muffled distant explosion          explosion
 

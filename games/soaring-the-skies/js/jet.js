@@ -35,7 +35,7 @@ uniform vec4 uEye; void main(){ if(uIn>.5&&abs(vL.x)<uEye.w&&vL.y>uEye.y-1.05&&a
   float nv=max(dot(N,V),.02),sh=cloudSh(vP)*shadow(vP,N); vec3 col=uKeyC*sh*brdf(N,V,uKeyD,c,rg,F0); vec3 R=reflect(-V,N); float ro=clamp(rg*5.6,.3,6.); vec3 Fr=F0+(max(vec3(1.-rg),F0)-F0)*pow(1.-nv,5.); float so=clamp(pow(nv+ao,exp2(-16.*rg-1.))-1.+ao,0.,1.); vec3 am=ambient(N)*c*ao*1.25+envL(vec3(0,1,0),6.)*c*ao*.10; am+=envL(R,ro)*Fr*so*(1.-.35*rg);
   // paint has a thin clear skin of its own: a second, sharper reflection that lights up the edges
   if(m<=2||m==20||m==17){ float cf=.035+.62*pow(1.-nv,5.); am+=envL(R,1.6)*cf*so*.55; vec3 H=normalize(V+uKeyD); float nh=max(dot(N,H),0.); col+=uKeyC*sh*pow(nh,420.)*cf*3.2*step(0.,dot(N,uKeyD)); }
-  col+=am+localLights(vP,N,V,c,rg,F0)*mix(.25,1.,ao)+em; if(uFlash.w>0.) col+=c*uFlash.w*.05*ao; if(broken(col)) col=vec3(0); o=vec4(aerial(col,vP),1.); }`;
+  col+=am+localLights(vP,N,V,c,rg,F0)*mix(.25,1.,ao)+em; if(uFlash.w>0.) col+=c*flashOn(vP,N)*.07*ao; if(broken(col)) col=vec3(0); o=vec4(aerial(col,vP),1.); }`;
 const pre = `#define BURNK .13\nuniform vec4 uNoz; uniform vec2 uSoot; uniform float uIn; float hh3(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } float fb1(vec3 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ vec3 k=floor(p),f=fract(p); f=f*f*(3.-2.*f); s+=a*mix(mix(mix(hh3(k),hh3(k+vec3(1,0,0)),f.x),mix(hh3(k+vec3(0,1,0)),hh3(k+vec3(1,1,0)),f.x),f.y),mix(mix(hh3(k+vec3(0,0,1)),hh3(k+vec3(1,0,1)),f.x),mix(hh3(k+vec3(0,1,1)),hh3(k+vec3(1,1,1)),f.x),f.y),f.z); a*=.5; p=p*2.1+3.1; } return s/.9375; }\n`;
 
 const cache = {};

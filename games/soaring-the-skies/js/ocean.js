@@ -82,6 +82,7 @@ export class Ocean {
         // the carrier's bow wave, the froth along its side and the long wake behind it
         if(uShipOn>.5){ vec2 r=vX-uShip.xy; vec2 l=vec2(r.x*uShip.w+r.y*uShip.z,-r.x*uShip.z+r.y*uShip.w); if(l.y>-190.&&l.y<2600.&&abs(l.x)<420.){ float ax=abs(l.x); float hb=20.*pow(max(0.,1.-pow(max(-l.y,0.)/150.,2.2)),.8); float al=step(l.y,158.)*step(-152.,l.y); float sd=exp(-max(ax-hb,0.)/(2.2+max(l.y+150.,0.)*.022))*al*(.55+.45*smoothstep(-60.,-150.,l.y)); float vb=exp(-sq((ax-hb-6.-max(l.y+150.,0.)*.17)/(3.+max(l.y+150.,0.)*.030)))*smoothstep(-158.,-140.,l.y)*exp(-(l.y+150.)/420.)*.62; float ww=21.+max(l.y-150.,0.)*.030; float wk=smoothstep(ww,ww*.55,ax)*smoothstep(150.,172.,l.y)*exp(-(l.y-150.)/900.); float k=max(max(sd,vb),wk*.95); fa=max(fa,sat(k*1.75-(1.-fn)*1.0)); } }
         c=mix(c,vec3(.80,.86,.88)*(E*.66),fa*.92);
+        if(uFlash.w>0.){ vec3 l=uFlash.xyz-vP; float q=length(l); l/=q; float a=dot(l,R); c+=vec3(.62,.58,1.)*uFlash.w*(.9*F*(exp((a-1.)*26./(1.+sg*6.))*.55+.06)+.004*(.3+fa*3.))/(1.+q*q*4e-8); }
         c+=localLights(vP,N,V,vec3(.02)+fa*.8,mix(.20,.6,fa)+sg*.3,vec3(.025)); if(broken(c)) c=vec3(0); o=vec4(aerial(c,vP),0.); }`, { uRing: { value: new THREE.Vector2(M, tier < 1 ? 1.4 : .8) }, tRefl: U.tRefl }, {});
     const g = rings(M, 13), me = new THREE.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 1; return me;
   }
