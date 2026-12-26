@@ -2,6 +2,7 @@
 // protocol, so late joiners and dropped packets sort themselves out. Three carriers, same calls:
 //   room  – inside a Claude artifact      ws – the bundled server.mjs      local – tabs on one machine
 // A page can name its own relay address: <meta name="relay" content="/api/...">
+export const PLAYERS = 10, VERSION = 2; // people and PC snipers in one match; the version keeps pages from before an update out of new matches
 let be = null;
 export async function backend() { return be ||= (async () => {
   if (window.claude?.use) { const r = await Promise.race([window.claude.use('room'), new Promise(ok => setTimeout(() => ok(null), 70000))]).catch(() => null); return r ? { kind: 'room', join: n => r.join(n) } : null; }

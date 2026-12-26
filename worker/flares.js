@@ -11,10 +11,10 @@ import { DurableObject } from 'cloudflare:workers';
 
 const ROOM_RE = /^(hall|g-[a-z]{4})$/;
 const MAX_LEN = 8192;                 // characters in one message; the game stays under 4096
-const SOCKETS = 80;                   // connections at once, over all matches
-const IN_ROOM = 8;                    // connections in one match (four play)
-const PER_SEC = 60, BURST = 120;      // messages from one player; the game sends about 14 a second
-const TRIES = 40, WINDOW = 600000;    // new connections from one address per 10 minutes
+const SOCKETS = 120;                  // connections at once, over all matches
+const IN_ROOM = 12;                   // connections in one match (ten play)
+const PER_SEC = 60, BURST = 120;      // messages from one player; the game sends 10 to 14 a second
+const TRIES = 80, WINDOW = 600000;    // new connections from one address per 10 minutes; ten friends may share one
 const PER_DAY = 1200000;              // messages a day, so a busy evening can't use up what the rest of the site needs
 const SAVE = 5000;                    // the day's count is saved this often
 const KEEP = 1500;                    // characters of a last message that survive the object going to sleep
