@@ -18,7 +18,12 @@ tone-matched for the game by tools/sounds.py. CC0 asks for no credit; the people
   437922  craigsmith         Jet interior                       cockpit
   438632  craigsmith         Steam catapult                     catapult
   437881  craigsmith         Sonic boom                         sonic boom
-  453679  kyles              Waterfall, heavy spray             spray and rain
+  453679  kyles              Waterfall, heavy spray             spray
+  323427  seth-m             Rainfall                           rain
+  613963  Garuda1982         Car on a wet country road          rain, the shhh at speed
+  114175  ericstrausser      Cars passing on a wet road         rain, the shhh at speed
+  648786  klau78             Cars and trucks on a wet road      rain, the shhh at speed
+  18413   Tristan            Rain on a windshield, from inside  drops on the canopy when you stand still
   426075  chris_dagorne      Waves                              sea
   442773  qubodup            Big water splash                   hitting the water
   529794  bruno.auzet        Dive                               going under
