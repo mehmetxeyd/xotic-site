@@ -1,0 +1,87 @@
+Interchange: what it is built on, and whose work that is
+========================================================
+
+CARS
+  models/v10.json, models/v10.jpg
+      Made from "car1-ow1", Copyright 2004 SpeedyChonChon, part of TORCS (https://torcs.sourceforge.net).
+      Free Art License: https://artlibre.org/licence/lal/en/
+      Changed here: smoothed, its wheels, steering wheel, rain light, gearbox and rear suspension arms replaced, its colours turned into a mask so that it can wear any
+      team's. The changed model and picture stay under the same Free Art License: copy, change and pass them on under it.
+
+  models/gt.json, models/gt_far.json
+      Made from "Car Concept", from the Khronos glTF Sample Assets
+      (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), by Eric Chadwick / Darmstadt Graphics Group GmbH,
+      after a public domain model by Unity Fan. Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+      Changed here: simplified, repainted, the Khronos logos left out, tyres and the inside of the cabin replaced,
+      splitter, diffuser, exhausts, light bar and rear wing added.
+
+  The halo car (models/halo.json, models/halo_far.json) is modelled by tools/f1.py and belongs to this game.
+  Teams, sponsors and numbers are made up. The game has no link with any racing series, team, circuit or car maker.
+
+CIRCUITS (tracks/*.json)
+  Shape and width of the road
+      TUMFTM racetrack-database (https://github.com/TUMFTM/racetrack-database), Chair of Automotive Technology, Technical University of
+      Munich, from OpenStreetMap (© OpenStreetMap contributors) and satellite pictures. GNU Lesser General Public License 3.0, full text in
+      tracks/LICENSE-LGPL-3.0.txt; it builds on the GNU General Public License 3.0: https://www.gnu.org/licenses/gpl-3.0.txt
+      Changed here: turned, laid on the map and joined with heights by tools/circuits.py. The changed data stay under the same licence.
+
+  Where on Earth they lie
+      bacinger/f1-circuits (https://github.com/bacinger/f1-circuits), Copyright (c) 2019-2025 Tomislav Bacinger, MIT License (text below).
+
+  Height of the land
+      Terrain Tiles by Mapzen/Tilezen, from the Registry of Open Data on AWS (https://registry.opendata.aws/terrain-tiles/):
+      * Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich;
+      * Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers;
+      * United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved;
+      * Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration;
+      * United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+
+SOUNDS
+All recordings are in the public domain (Creative Commons Zero, CC0 1.0) and come from freesound.org. The engines were turned into steady
+loops by tools/engines.py. CC0 asks for no credit; the people who recorded them deserve it anyway.
+
+  150337  Ears68             F1 practice, Melbourne 2012        halo and V10 engine
+  181187  Ears68             F1 idle and race start             halo and V10 engine, close by
+  181161  martian            Hornet 600, on board               the engine through the seat
+  141267  escortmarius       Race car, on board                 GT engine
+  439242  FunWithSound       Wind on a car                      wind
+  71739   audible-edge       Tyre squeal                        tyres
+  718299  Marschal           Gravel road                        gravel and grass
+  278137  warrenXG           Metal scrape loop                  along the wall
+  332056  qubodup            Collision                          hits
+  332058  qubodup            Collision                          hits
+  237375  squareal           Car crash                          hits
+  453679  kyles              Waterfall, heavy spray             spray
+  323427  seth-m             Rainfall                           rain
+  613963  Garuda1982         Car on a wet country road          tyres on a wet road
+  114175  ericstrausser      Cars passing on a wet road         tyres on a wet road
+  648786  klau78             Cars and trucks on a wet road      tyres on a wet road
+  18413   Tristan            Rain on a windshield, from inside  drops on the car
+
+TYPEFACE
+B612 and B612 Mono, Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612).
+SIL Open Font License 1.1, full text in fonts/OFL-B612.txt.
+
+CODE
+three.js r180 (js/vendor), Copyright 2010-2025 Three.js Authors, MIT License (text below).
+
+----------------------------------------------------------------------
+The MIT License, for three.js (Copyright 2010-2025 three.js authors) and for f1-circuits (Copyright 2019-2025 Tomislav Bacinger)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

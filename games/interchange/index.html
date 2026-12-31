@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!-- Interchange. Copyright (c) 2026 Mehmet X. All rights reserved. Parts made by others keep their own licences: LICENSES.txt -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interchange: race an endless road through impossible places — XOTIC</title>
+<meta name="description" content="A free racing game in your browser, by Mehmet X. Drive an endless road through places that should not exist, on steep banked bends, by day, at night or in the rain, or race on seven real circuits.">
+<link rel="canonical" href="https://xotic.dev/games/interchange/">
+<meta name="theme-color" content="#0a0806">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XOTIC">
+<meta property="og:title" content="Interchange">
+<meta property="og:description" content="An endless road through places that should not exist, and seven circuits that do. Three cars, eight cameras, any weather. Free, in your browser.">
+<meta property="og:url" content="https://xotic.dev/games/interchange/">
+<meta property="og:image" content="https://xotic.dev/images/interchange/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A black and orange single-seater chases a pack of racing cars up a steeply banked bend over water. Tall concrete frames twist around the road into the haze.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="fonts/b612-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="The road ahead"></canvas>
+<div id="fade"></div>
+<div id="boot" role="status"><b>Interchange</b><span id="say">Loading</span><i><u id="bar"></u></i></div>
+<noscript><p style="padding:24px">This game needs JavaScript.</p></noscript>
+
+<div id="hud" aria-hidden="true" hidden>
+  <div id="spd"><i id="rev"><u id="revk"></u></i><b id="kmh">0</b><span><em id="gear">1</em><small id="unit">km/h</small></span></div>
+  <div id="race"><p><small id="la">Position</small><b id="va">–</b></p><p><small id="lb">Lap</small><b id="vb">–</b></p><p><small id="lc">Best</small><b id="vc">–</b></p></div>
+  <canvas id="map" width="340" height="340"></canvas>
+  <div id="near"><i></i><span id="nearm"></span></div>
+  <div id="msg"></div>
+  <div id="five"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<main id="menu" class="sheet" hidden>
+  <a class="back" href="/games">← All games</a>
+  <h1>Interchange</h1>
+  <p id="sub">An endless road through places that should not exist, and seven circuits that do.</p>
+  <div class="row"><span id="r1">Road</span><div role="group" aria-labelledby="r1" id="places"></div></div>
+  <div class="row"><span id="r2">Car</span><div role="group" aria-labelledby="r2"><button data-k="model" data-v="halo">Halo</button><button data-k="model" data-v="v10">V10</button><button data-k="model" data-v="gt">GT</button></div></div>
+  <div class="row"><span id="r3">Colours</span><div role="group" aria-labelledby="r3" id="teams"></div></div>
+  <div class="row"><span id="r4">Time</span><div role="group" aria-labelledby="r4"><button data-k="time" data-v="amber">Amber</button><button data-k="time" data-v="day">Day</button><button data-k="time" data-v="golden">Golden</button><button data-k="time" data-v="dusk">Dusk</button><button data-k="time" data-v="night">Night</button><button data-k="time" data-v="aurora">Aurora</button></div></div>
+  <div class="row"><span id="r5">Weather</span><div role="group" aria-labelledby="r5"><button data-k="weather" data-v="dry">Dry</button><button data-k="weather" data-v="damp">After rain</button><button data-k="weather" data-v="mist">Mist</button><button data-k="weather" data-v="rain">Rain</button></div></div>
+  <div class="row"><span id="r6">Camera</span><div role="group" aria-labelledby="r6" id="views"></div></div>
+  <p id="note"></p>
+  <div id="board" hidden><b></b><ol></ol><p></p></div>
+  <div class="go"><button id="play" class="big">Drive</button><button data-open="set">Settings</button><button data-open="help">Controls</button></div>
+</main>
+
+<section id="pause" class="sheet" hidden aria-label="Paused">
+  <h2>Paused</h2>
+  <p id="run"></p>
+  <p id="ptip">Drag the picture to look around the car. Scroll to come closer.</p>
+  <div class="row"><span id="p4">Time</span><div role="group" aria-labelledby="p4"><button data-k="time" data-v="amber">Amber</button><button data-k="time" data-v="day">Day</button><button data-k="time" data-v="golden">Golden</button><button data-k="time" data-v="dusk">Dusk</button><button data-k="time" data-v="night">Night</button><button data-k="time" data-v="aurora">Aurora</button></div></div>
+  <div class="row"><span id="p5">Weather</span><div role="group" aria-labelledby="p5"><button data-k="weather" data-v="dry">Dry</button><button data-k="weather" data-v="damp">After rain</button><button data-k="weather" data-v="mist">Mist</button><button data-k="weather" data-v="rain">Rain</button></div></div>
+  <div class="go"><button id="resume" class="big">Resume</button><button id="again">Restart</button><button data-open="set">Settings</button><button data-open="help">Controls</button><button id="quit">Menu</button></div>
+</section>
+
+<section id="set" class="sheet" hidden aria-label="Settings">
+  <h2>Settings</h2>
+  <div class="row"><span id="s1">Quality</span><div role="group" aria-labelledby="s1"><button data-k="q" data-v="auto">Auto</button><button data-k="q" data-v="0">Low</button><button data-k="q" data-v="1">Medium</button><button data-k="q" data-v="2">High</button><button data-k="q" data-v="3">Ultra</button></div></div>
+  <div class="row"><span id="s2">Rivals</span><div role="group" aria-labelledby="s2"><button data-k="rivals" data-v="0">None</button><button data-k="rivals" data-v="5">5</button><button data-k="rivals" data-v="10">10</button></div></div>
+  <div class="row"><span id="s3">Their pace</span><div role="group" aria-labelledby="s3"><button data-k="level" data-v="0.84">Easy</button><button data-k="level" data-v="0.92">Medium</button><button data-k="level" data-v="1">Hard</button></div></div>
+  <div class="row"><span id="s4">Driving aids</span><div role="group" aria-labelledby="s4"><button data-k="assist" data-v="2">Full</button><button data-k="assist" data-v="1">Some</button><button data-k="assist" data-v="0">None</button></div></div>
+  <div class="row"><span id="s5">Gears</span><div role="group" aria-labelledby="s5"><button data-k="manual" data-v="false">Automatic</button><button data-k="manual" data-v="true">By hand</button></div></div>
+  <div class="row"><span id="s6">Units</span><div role="group" aria-labelledby="s6"><button data-k="mph" data-v="false">km/h</button><button data-k="mph" data-v="true">mph</button></div></div>
+  <label class="row"><span>Volume</span><input type="range" data-r="vol" min="0" max="1" step=".05"></label>
+  <label class="row"><span>Engine</span><input type="range" data-r="eng" min="0" max="1.5" step=".05"></label>
+  <label class="row"><span>Road and rain</span><input type="range" data-r="road" min="0" max="1.5" step=".05"></label>
+  <label class="row"><span>Other cars</span><input type="range" data-r="cars" min="0" max="1.5" step=".05"></label>
+  <label class="row"><span>Motion blur</span><input type="range" data-r="blur" min="0" max="1.5" step=".1"></label>
+  <label class="row"><span>Camera shake</span><input type="range" data-r="shake" min="0" max="1.5" step=".1"></label>
+  <label class="row"><span>Head movement</span><input type="range" data-r="head" min="0" max="1.5" step=".1"></label>
+  <label class="row"><span>Field of view</span><input type="range" data-r="fov" min="-12" max="20" step="1"></label>
+  <div class="go"><button class="big" data-back>Done</button></div>
+</section>
+
+<section id="help" class="sheet" hidden aria-label="Controls">
+  <h2>Controls</h2>
+  <dl id="keys">
+    <dt>W S or ↑ ↓</dt><dd>Throttle, brake, reverse</dd><dt>A D or ← →</dt><dd>Steer</dd><dt>C, 1–8</dt><dd>Next camera, or pick one</dd><dt>V</dt><dd>Look back (hold)</dd><dt>N</dt><dd>Night and day</dd><dt>G</dt><dd>Change the weather</dd><dt>L</dt><dd>Headlights: off, low, high</dd><dt>W + S</dt><dd>Hold both standing still, let go of S to launch</dd><dt>T</dt><dd>Let the car drive itself</dd><dt>E Q</dt><dd>Gear up, gear down</dd><dt>R</dt><dd>Back on the road</dd><dt>H</dt><dd>Hide the numbers</dd><dt>M</dt><dd>Mute</dd><dt>Esc</dt><dd>Pause</dd>
+  </dl>
+  <p>Gamepad: left stick steers, triggers are the pedals, Y changes camera, B looks back, X toggles night, Start pauses. Touch: slide the left thumb to steer, hold the pedals on the right.</p>
+  <p id="credits">V10 car by SpeedyChonChon for TORCS (Free Art License). GT from Car Concept, Khronos (CC BY 4.0). Circuits from the TUMFTM racetrack database (LGPL) and © OpenStreetMap contributors, on open terrain data. Sounds from freesound.org. <a href="LICENSES.txt" target="_blank" rel="noopener">All credits</a></p>
+  <div class="go"><button class="big" data-back>Done</button></div>
+</section>
+
+<div id="touch" hidden><div id="tl"><i></i></div><button id="tb" aria-label="Brake">Brake</button><button id="tg" aria-label="Throttle">Throttle</button><nav><button id="tv">Camera</button><button id="tn">Night</button><button id="tp">Pause</button></nav></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
