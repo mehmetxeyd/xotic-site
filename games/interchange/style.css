@@ -1,0 +1,54 @@
+@font-face { font-family: B612; font-weight: 400; src: url(fonts/b612-latin-400-normal.woff2) format('woff2'); font-display: swap }
+@font-face { font-family: B612; font-weight: 700; src: url(fonts/b612-latin-700-normal.woff2) format('woff2'); font-display: swap }
+@font-face { font-family: B612; font-weight: 700; font-style: italic; src: url(fonts/b612-latin-700-italic.woff2) format('woff2'); font-display: swap }
+@font-face { font-family: 'B612 Mono'; font-weight: 700; src: url(fonts/b612-mono-latin-700-normal.woff2) format('woff2'); font-display: swap }
+:root { --ink: #f4eee4; --dim: #b9afa1; --amber: #d9301a; --line: rgba(244, 238, 228, .22); color-scheme: dark }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+html, body { margin: 0; height: 100%; background: #0a0806; color: var(--ink); font: 400 15px/1.45 B612, system-ui, sans-serif; overflow: hidden; overscroll-behavior: none }
+[hidden] { display: none !important }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0 }
+#fade { position: fixed; inset: 0; background: #060504; opacity: 1; pointer-events: none; transition: opacity .28s }
+#boot { position: fixed; left: clamp(20px, 6vw, 84px); bottom: clamp(28px, 10vh, 96px); width: min(320px, 78vw); display: grid; gap: 10px }
+#boot b { font: italic 700 clamp(30px, 5vw, 46px)/1 B612, sans-serif } #boot span { color: var(--dim) }
+#boot i { display: block; height: 2px; background: var(--line) } #bar { display: block; height: 100%; width: 0; background: var(--amber); transition: width .25s }
+body:has(#menu:not([hidden])) #boot { inset: 0 0 auto 0; width: auto; display: block } body:has(#menu:not([hidden])) #boot :is(b, span) { display: none } body:has(#menu:not([hidden])) #boot i { height: 3px }
+/* sheets lie on the picture itself; the picture only gets darker behind them */
+.sheet { position: fixed; inset: 0 auto 0 0; width: min(660px, 100%); --pad: clamp(14px, 4vh, 56px); --side: clamp(20px, 5vw, 72px); padding: var(--pad) var(--side); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; background: linear-gradient(90deg, rgba(8, 6, 4, .86) 0, rgba(8, 6, 4, .70) 62%, rgba(8, 6, 4, 0) 100%) }
+.sheet > * { flex: none } .sheet::before, .sheet::after { content: ''; margin-top: auto }
+h1 { font: italic 700 clamp(36px, 5.6vw, 62px)/1 B612, sans-serif; margin: 0; letter-spacing: -.01em } h2 { font: italic 700 30px/1.1 B612, sans-serif; margin: 0 }
+.sheet p { margin: 0; color: var(--dim); max-width: 46ch } #note { min-height: 1.4em }
+#run:empty { display: none } #run { color: var(--ink) }
+#board { display: grid; gap: 4px } #board ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; width: min(300px, 100%) } #board li { display: grid; grid-template-columns: 1.2fr 1fr 1fr; color: var(--dim) } #board li b { font: 700 15px/1.5 'B612 Mono', monospace; color: var(--ink) } #board p:empty { display: none }
+@media (min-width: 1080px) { #board { position: fixed; right: clamp(24px, 4vw, 64px); bottom: clamp(24px, 5vh, 56px); width: 300px; text-shadow: 0 1px 3px rgba(0, 0, 0, .8), 0 0 16px rgba(0, 0, 0, .6) } #board li, #board p { color: var(--ink) } }
+.back { justify-self: start; align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; color: var(--dim); text-decoration: none } .back:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px } @media (pointer: coarse) { .back { min-height: 44px } }
+#credits { font-size: 13px; padding-top: 6px } a { color: var(--ink) }
+.row { display: grid; grid-template-columns: 104px 1fr; gap: 12px; align-items: start } .row > span { color: var(--dim); padding: 7px 0 }
+.row > div { display: flex; flex-wrap: wrap; gap: 6px }
+button { font: inherit; color: var(--ink); background: rgba(244, 238, 228, .07); border: 1px solid transparent; border-radius: 6px; padding: 7px 12px; min-height: 36px; cursor: pointer }
+button:hover { background: rgba(244, 238, 228, .16) } button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px }
+button[aria-pressed=true] { background: var(--ink); color: #14100b } button:disabled { opacity: .45; cursor: default }
+#teams button { width: 36px; padding: 0; background: linear-gradient(135deg, var(--a) 0 55%, var(--b) 55%); border: 2px solid rgba(255, 255, 255, .18) } #teams button[aria-pressed=true] { border-color: #fff; box-shadow: 0 0 0 2px #14100b, 0 0 0 4px var(--amber) }
+/* the way on is always in reach, however long the sheet */
+.go { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; bottom: calc(-1 * var(--pad)); padding: 12px 0 max(14px, var(--pad)); margin-bottom: calc(-1 * var(--pad)); }
+.go::before { content: ''; position: absolute; z-index: -1; inset: -12px 0 0 calc(-1 * var(--side)); background: rgba(10, 8, 6, .95); -webkit-mask: linear-gradient(90deg, #000 45%, transparent 96%), linear-gradient(transparent, #000 20px); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000 45%, transparent 96%), linear-gradient(transparent, #000 20px); mask-composite: intersect } .big { background: var(--amber); color: #fff; font-weight: 700; padding: 10px 26px; min-height: 46px } .big:hover { background: #ee4630 }
+input[type=range] { width: 100%; max-width: 300px; accent-color: var(--amber); height: 36px; margin: 0 }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 7px 22px; margin: 0 } dt { font: 700 14px/1.5 'B612 Mono', monospace } dd { margin: 0; color: var(--dim) }
+/* numbers */
+#hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 14px rgba(0, 0, 0, .45) }
+#spd { position: absolute; right: clamp(16px, 3vw, 44px); bottom: clamp(14px, 4vh, 38px); display: grid; grid-template-columns: auto auto; column-gap: 12px; align-items: end }
+#kmh { font: 700 clamp(44px, 6vw, 74px)/.9 'B612 Mono', monospace; min-width: 3ch; text-align: right } #spd span { display: grid; justify-items: start } #gear { font: 700 clamp(22px, 2.6vw, 32px)/1 'B612 Mono', monospace; font-style: normal; color: var(--ink) } #unit { color: var(--ink) }
+#rev { grid-column: 1 / -1; height: 5px; background: rgba(255, 255, 255, .22); margin-bottom: 9px; border-radius: 3px; overflow: hidden } #revk { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0) } #revk.hot { background: #ff4a2e }
+#race { position: absolute; left: clamp(16px, 3vw, 44px); top: clamp(12px, 3vh, 32px); display: flex; gap: 28px } #race p { margin: 0; display: grid } #race small { font-size: 13px } #race b { font: 700 24px/1.15 'B612 Mono', monospace }
+#map { position: absolute; left: clamp(12px, 2.4vw, 36px); bottom: clamp(12px, 3vh, 30px); width: clamp(96px, 13vw, 170px); height: auto; aspect-ratio: 1 }
+#near { position: absolute; left: 50%; bottom: clamp(18px, 5vh, 44px); transform: translate(-50%, 0); display: grid; justify-items: center; gap: 3px; font: 700 14px/1 'B612 Mono', monospace; opacity: 0; transition: opacity .15s } #near i { width: 0; height: 0; border: 9px solid transparent; border-top: 0; border-bottom: 15px solid var(--ink); filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .8)) } #near.by i { border-bottom-color: #ff4a2e }
+.thumbs #near { bottom: 96px }
+#msg { position: absolute; left: 0; right: 0; top: 27%; text-align: center; font: italic 700 clamp(20px, 2.6vw, 32px)/1.2 B612, sans-serif; opacity: 0; transition: opacity .25s } #msg.on { opacity: 1 }
+#five { position: absolute; left: 50%; top: 11%; transform: translateX(-50%); display: none; gap: 12px; padding: 12px 16px; background: rgba(6, 5, 4, .8); border-radius: 10px } #five.on { display: flex } #five i { width: clamp(24px, 3.4vw, 38px); aspect-ratio: 1; border-radius: 50%; background: #2a1410 } #five i.r { background: #ff2314; box-shadow: 0 0 22px #ff2314 }
+/* thumbs */
+#touch { position: fixed; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none } #touch > * { pointer-events: auto; touch-action: none } #tl { position: absolute; left: 0; bottom: 0; top: 22%; width: 50% } #tl i { position: absolute; left: 50%; bottom: 18%; width: min(60%, 190px); height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .28); transform: translateX(-50%) } #tl i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .5); transform: translate(calc(-50% + var(--x, 0) * 80px), -50%) }
+#tb, #tg { position: absolute; bottom: 9%; background: rgba(12, 10, 8, .5); border: 1px solid rgba(255, 255, 255, .4) } #tb { right: calc(5% + 104px); width: 84px; height: 84px } #tg { right: 5%; width: 90px; height: 128px } #tb.on, #tg.on { background: rgba(217, 48, 26, .6) }
+#touch nav { position: absolute; right: 12px; top: 10px; display: flex; gap: 6px } #touch nav button { background: rgba(12, 10, 8, .55); min-height: 42px }
+.thumbs #spd { right: auto; left: 50%; transform: translateX(-50%); bottom: 12px } .thumbs #map { bottom: auto; top: 74px; width: 92px } .thumbs #race { gap: 16px } .thumbs #race b { font-size: 18px }
+@media (max-width: 620px) { .sheet { background: rgba(8, 6, 4, .74); --pad: 18px; --side: 16px } .go::before { -webkit-mask: linear-gradient(transparent, #000 20px); mask: linear-gradient(transparent, #000 20px); right: -16px } .row { grid-template-columns: 1fr; gap: 2px } .row > span { padding: 2px 0 } h1 { font-size: 34px } #race { gap: 16px } #race b { font-size: 18px } .thumbs #race { top: 62px } .thumbs #map { top: 116px } .thumbs #five { left: auto; right: 12px; top: 124px; transform: none } }
+@media (max-height: 820px) and (min-width: 621px) { .sheet { gap: 7px; width: min(760px, 100%) } #sub { display: none } h1 { font-size: 34px } .sheet button { min-height: 32px; padding: 4px 10px } .row > span { padding: 4px 0 } #teams button { width: 32px; padding: 0 } .sheet .big { min-height: 40px; padding: 6px 24px } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
